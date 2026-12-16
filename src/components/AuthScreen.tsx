@@ -1,9 +1,21 @@
 import React, { useState } from 'react';
-import { AlertCircle, CheckCircle2, Compass, Loader2, Lock, Mail, ShieldCheck, User } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Compass,
+  Loader2,
+  Lock,
+  Mail,
+  PhoneCall,
+  ShieldAlert,
+  ShieldCheck,
+  User,
+} from 'lucide-react';
 import { supabase } from '../services/supabaseClient';
 
 interface AuthScreenProps {
   onAuthenticated?: () => void;
+  onOpenEmergencyOffline?: () => void;
 }
 
 function translateAuthError(msg: string): string {
@@ -26,7 +38,10 @@ function translateAuthError(msg: string): string {
   return msg;
 }
 
-export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
+export const AuthScreen: React.FC<AuthScreenProps> = ({
+  onAuthenticated,
+  onOpenEmergencyOffline,
+}) => {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -80,8 +95,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         if (data.session) {
           onAuthenticated?.();
         } else {
+          const baseMsg =
+            'Akun berhasil didaftarkan! Silakan cek kotak masuk email Anda untuk konfirmasi lalu Masuk.';
           setInfoMsg(
-            'Akun berhasil didaftarkan! Silakan cek kotak masuk email Anda untuk konfirmasi lalu Masuk. (Tips Uji Internal: matikan "Confirm email" di Supabase -> Authentication -> Providers -> Email agar akun langsung aktif tanpa verifikasi email).'
+            import.meta.env.DEV
+              ? `${baseMsg} (Mode Dev: nonaktifkan "Confirm email" di Supabase Auth Providers jika ingin login instan).`
+              : baseMsg
           );
           setMode('login');
         }
@@ -264,7 +283,37 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         </div>
       </div>
 
-      <div className="mt-5 px-5">
+      <div className="mt-5 space-y-2.5 px-5">
+        {onOpenEmergencyOffline && (
+          <div className="rounded-2xl border border-[#FECDD3] bg-[#FFF5F6] p-3.5 text-xs text-rose-950">
+            <div className="flex items-start gap-2">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <p className="font-extrabold">Kondisi Mendesak atau Tanpa Internet?</p>
+                <p className="mt-0.5 text-[11px] leading-snug text-rose-900/90">
+                  Anda tetap bisa memeriksa tanda bahaya 5 gejala utama secara offline tanpa perlu masuk akun.
+                </p>
+              </div>
+            </div>
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={onOpenEmergencyOffline}
+                className="min-h-10 rounded-xl bg-white px-3 py-2 text-[11px] font-extrabold text-rose-800 border border-rose-200 active:scale-[0.98]"
+              >
+                Triase Offline
+              </button>
+              <a
+                href="tel:119"
+                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3 py-2 text-[11px] font-extrabold text-white active:scale-[0.98]"
+              >
+                <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
+                Panggil 119
+              </a>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-start gap-2.5 rounded-2xl border border-[#D8ECFF] bg-[#EFF7FF] p-3.5 text-[11px] leading-relaxed text-slate-700">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0b6e99]" aria-hidden="true" />
           <span>

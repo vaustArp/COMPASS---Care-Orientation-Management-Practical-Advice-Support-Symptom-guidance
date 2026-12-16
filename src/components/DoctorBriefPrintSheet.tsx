@@ -176,13 +176,26 @@ export const DoctorBriefPrintSheet: React.FC<DoctorBriefPrintSheetProps> = ({
             </p>
           </div>
           <div className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-right">
-            <p className="text-[11px] font-semibold text-slate-600">Kepatuhan Obat Rutin Hari Ini</p>
+            <p className="text-[11px] font-semibold text-slate-600">
+              Kepatuhan Obat ({analytics.rangeDays} Hari / Hari Ini)
+            </p>
             <p className="text-base font-extrabold text-slate-900">
-              {analytics.adherence.adherenceTodayPercent}% ({analytics.adherence.doneTodayCount}/
-              {analytics.adherence.activeSchedulesCount} jadwal)
+              {analytics.adherence.activeSchedulesCount > 0 ? (
+                <>
+                  {analytics.adherence.adherenceWindowPercent !== null
+                    ? `${analytics.adherence.adherenceWindowPercent}%`
+                    : '-'}{' '}
+                  <span className="text-xs font-bold text-slate-600">
+                    (Hari ini: {analytics.adherence.adherenceTodayPercent}% ·{' '}
+                    {analytics.adherence.doneTodayCount}/{analytics.adherence.activeSchedulesCount})
+                  </span>
+                </>
+              ) : (
+                'Belum ada jadwal'
+              )}
             </p>
             <p className="text-[11px] text-slate-600">
-              Jadwal Terlewat (&gt;30 mnt): {analytics.adherence.overdueTodayCount}
+              Jadwal Terlewat Hari Ini (&gt;30 mnt): {analytics.adherence.overdueTodayCount}
             </p>
           </div>
         </div>
@@ -265,6 +278,20 @@ export const DoctorBriefPrintSheet: React.FC<DoctorBriefPrintSheetProps> = ({
                     </td>
                   </tr>
                 ))}
+                {analytics.otherSymptom && (
+                  <tr>
+                    <td className="px-2.5 py-1 font-medium text-slate-800">
+                      {analytics.otherSymptom.label}
+                    </td>
+                    <td className="px-2 py-1 text-center">{analytics.otherSymptom.windowAvg}</td>
+                    <td className="px-2 py-1 text-center font-bold">
+                      {analytics.otherSymptom.windowPeak}
+                    </td>
+                    <td className="px-2 py-1 text-center">
+                      <span className="text-[10px] text-slate-500">Tambahan</span>
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

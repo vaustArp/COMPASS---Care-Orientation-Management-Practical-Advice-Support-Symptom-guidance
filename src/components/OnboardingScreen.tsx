@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { HeartHandshake, Loader2, LogOut, Phone, UserCheck } from 'lucide-react';
 import type { AccountRole, EmergencyContact, PatientProfile } from '../types/clinical';
+import { generateEntityId } from '../utils/idUtils';
 
 interface OnboardingScreenProps {
   userEmail: string;
@@ -59,7 +60,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
 
       if (doctorPhone.trim()) {
         contacts.push({
-          id: `ec-doc-${Date.now()}`,
+          id: generateEntityId('ec-doc'),
           role: role === 'patient_self' ? 'Kontak Medis / Keluarga' : 'Dokter / Tim Paliatif',
           name: doctorName.trim() || 'Dokter / Kontak Darurat',
           phone: doctorPhone.trim(),

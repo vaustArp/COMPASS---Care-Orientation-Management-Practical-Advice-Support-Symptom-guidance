@@ -26,6 +26,7 @@ import {
   saveTriageSessionLocalAndCloud,
   updateTriageSessionLocalAndCloud,
 } from '../services/cloudSync';
+import { db } from '../db/database';
 import {
   getRescueCountLast24Hours,
   speakTriageGuidance,
@@ -33,6 +34,7 @@ import {
   submitHybridTriage,
 } from '../services/triageEngine';
 import { formatDateTimeID, getTimeBlock } from '../utils/dateUtils';
+import { generateEntityId, sanitizePhoneForTel } from '../utils/idUtils';
 import { BreathingPacer } from './BreathingPacer';
 import {
   DuotoneBreathIcon,
@@ -126,9 +128,10 @@ export const TriageTab: React.FC<TriageTabProps> = ({
   const [recorderError, setRecorderError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hybridResult, setHybridResult] = useState<{
-    result: StructuredTriageResponse;
+    result: StructuredTriageResponse | null;
     source: TriageSession['source'];
     usedFallback: boolean;
+    audioUnprocessed?: boolean;
   } | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
@@ -139,25 +142,47 @@ export const TriageTab: React.FC<TriageTabProps> = ({
 
   // Deterministic FSM state
   const [trees, setTrees] = useState<DecisionTree[]>([]);
+  const [isLoadingTrees, setIsLoadingTrees] = useState<boolean>(true);
+  const [treesLoadError, setTreesLoadError] = useState<string | null>(null);
   const [activeTree, setActiveTree] = useState<DecisionTree | null>(null);
   const [currentNodeId, setCurrentNodeId] = useState<string>('Q1_RED_FLAGS');
+  const [nodeHistory, setNodeHistory] = useState<string[]>([]);
   const [checkedRedFlags, setCheckedRedFlags] = useState<string[]>([]);
   const [fsmPath, setFsmPath] = useState<string[]>([]);
   const [recordedPreScore, setRecordedPreScore] = useState<number>(8);
   const [reassessSliderScore, setReassessSliderScore] = useState<number>(5);
   const [activeFsmSessionId, setActiveFsmSessionId] = useState<string | null>(null);
 
+  const loadDecisionTrees = async () => {
+    setIsLoadingTrees(true);
+    setTreesLoadError(null);
+    try {
+      const cached = await db.decision_trees.toArray();
+      if (cached.length > 0) {
+        setTrees(cached);
+        setIsLoadingTrees(false);
+        return;
+      }
+      const res = await fetch('/clinical/decision_trees.json');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as DecisionTreesPayload;
+      if (Array.isArray(data.trees) && data.trees.length > 0) {
+        setTrees(data.trees);
+        await db.decision_trees.bulkPut(data.trees);
+      } else {
+        throw new Error('Empty trees payload');
+      }
+    } catch {
+      setTreesLoadError(
+        'Panduan 5 Gejala Offline belum tersimpan di memori perangkat. Periksa koneksi sekali untuk memuat ulang, atau hubungi 119 jika darurat.'
+      );
+    } finally {
+      setIsLoadingTrees(false);
+    }
+  };
+
   useEffect(() => {
-    fetch('/clinical/decision_trees.json')
-      .then((res) => res.json())
-      .then((data: DecisionTreesPayload) => {
-        if (Array.isArray(data.trees)) {
-          setTrees(data.trees);
-        }
-      })
-      .catch(() => {
-        // Offline cache handled by service worker
-      });
+    void loadDecisionTrees();
   }, []);
 
   useEffect(() => {
@@ -188,11 +213,22 @@ export const TriageTab: React.FC<TriageTabProps> = ({
     setIsSpeaking(false);
     setActiveTree(tree);
     setCurrentNodeId(tree.initial_node);
+    setNodeHistory([]);
     setCheckedRedFlags([]);
     setFsmPath([`${tree.symptom_label} -> ${tree.initial_node}`]);
     setRecordedPreScore(8);
     setReassessSliderScore(5);
     setActiveFsmSessionId(null);
+  };
+
+  const handleFsmStepBack = () => {
+    if (nodeHistory.length === 0) return;
+    stopSpeakingGuidance();
+    setIsSpeaking(false);
+    const previousNodeId = nodeHistory[nodeHistory.length - 1];
+    setNodeHistory((prev) => prev.slice(0, -1));
+    setFsmPath((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
+    setCurrentNodeId(previousNodeId);
   };
 
   const logFsmOutcomeToDb = async (
@@ -214,7 +250,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
       return;
     }
 
-    const sessionId = `fsm-${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`;
+    const sessionId = generateEntityId('fsm');
     const session: TriageSession = {
       session_id: sessionId,
       timestamp: now.toISOString(),
@@ -254,6 +290,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
     }
 
     const updatedPath = [...fsmPath, stepSummary];
+    setNodeHistory((prev) => [...prev, currentNodeId]);
     setFsmPath(updatedPath);
     setCurrentNodeId(nextId);
 
@@ -398,6 +435,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
         result: outcome.result,
         source: outcome.source,
         usedFallback: outcome.usedFallback,
+        audioUnprocessed: outcome.audioUnprocessed,
       });
     } finally {
       setIsSubmitting(false);
@@ -501,7 +539,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
                 .map((c) => (
                   <a
                     key={c.id}
-                    href={`tel:${c.phone}`}
+                    href={`tel:${sanitizePhoneForTel(c.phone)}`}
                     className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-rose-100 px-3.5 py-2.5 text-xs font-bold text-rose-950 hover:bg-rose-200"
                   >
                     <PhoneCall className="h-3.5 w-3.5" />
@@ -702,7 +740,49 @@ export const TriageTab: React.FC<TriageTabProps> = ({
             </button>
           </form>
 
-          {hybridResult &&
+          {hybridResult?.audioUnprocessed && (
+            <div
+              role="alert"
+              className="mt-4 rounded-3xl border-2 border-amber-400 bg-amber-50 p-5 text-slate-950 shadow-md"
+            >
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-950">
+                    Rekaman Suara Belum Dapat Diproses (Mode Offline / AI Tidak Merespons)
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-800">
+                    Demi keamanan pasien, COMPASS <strong>tidak</strong> menampilkan status aman tanpa mendengar isi keluhan Anda. Silakan pilih langsung gejala di bawah untuk pemeriksaan tanda bahaya 100% offline, atau ketik singkat keluhan di kotak teks.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-3.5 flex flex-wrap gap-2">
+                {trees.map((tree) => (
+                  <button
+                    key={tree.tree_id}
+                    type="button"
+                    onClick={() => {
+                      setSubMode('fsm');
+                      startFsmTree(tree);
+                    }}
+                    className="min-h-11 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-extrabold text-slate-900 shadow-2xs hover:bg-amber-100"
+                  >
+                    {tree.symptom_label}
+                  </button>
+                ))}
+                <a
+                  href="tel:119"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs"
+                >
+                  <PhoneCall className="h-3.5 w-3.5" />
+                  Darurat 119
+                </a>
+              </div>
+            </div>
+          )}
+
+          {hybridResult?.result &&
             renderUrgencyCard(
               hybridResult.result,
               hybridResult.source === 'offline_local'
@@ -729,47 +809,86 @@ export const TriageTab: React.FC<TriageTabProps> = ({
               </p>
 
               <div className="mt-4 grid grid-cols-1 gap-2.5">
-                {trees.map((tree) => {
-                  const vis = TREE_VISUALS[tree.tree_id] ?? {
-                    Icon: DuotonePainIcon,
-                    pastelBg: 'bg-[#EFF7FF] border-[#D8ECFF]',
-                  };
-                  const Icon = vis.Icon;
-                  return (
-                    <button
-                      key={tree.tree_id}
-                      type="button"
-                      onClick={() => startFsmTree(tree)}
-                      className="compass-subtle flex min-h-20 items-center gap-3.5 rounded-2xl p-3.5 text-left transition active:scale-[0.99]"
-                    >
-                      <div
-                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${vis.pastelBg}`}
+                {isLoadingTrees ? (
+                  <div className="compass-subtle flex items-center justify-center gap-2 rounded-2xl p-6 text-xs font-semibold compass-ink-secondary">
+                    <Loader2 className="h-4 w-4 animate-spin text-sky-700" />
+                    <span>Memuat 5 panduan gejala offline...</span>
+                  </div>
+                ) : treesLoadError ? (
+                  <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
+                    <p className="font-bold">{treesLoadError}</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void loadDecisionTrees()}
+                        className="min-h-11 rounded-xl bg-sky-700 px-4 py-2 font-extrabold text-white"
                       >
-                        <Icon className="h-6 w-6" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-bold compass-ink">{tree.symptom_label}</p>
-                        <p className="mt-0.5 text-xs compass-ink-secondary">{tree.short_desc}</p>
-                      </div>
-                    </button>
-                  );
-                })}
+                        Coba Muat Ulang
+                      </button>
+                      <a
+                        href="tel:119"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 font-extrabold text-white"
+                      >
+                        <PhoneCall className="h-3.5 w-3.5" />
+                        Panggil 119
+                      </a>
+                    </div>
+                  </div>
+                ) : (
+                  trees.map((tree) => {
+                    const vis = TREE_VISUALS[tree.tree_id] ?? {
+                      Icon: DuotonePainIcon,
+                      pastelBg: 'bg-[#EFF7FF] border-[#D8ECFF]',
+                    };
+                    const Icon = vis.Icon;
+                    return (
+                      <button
+                        key={tree.tree_id}
+                        type="button"
+                        onClick={() => startFsmTree(tree)}
+                        className="compass-subtle flex min-h-20 items-center gap-3.5 rounded-2xl p-3.5 text-left transition active:scale-[0.99]"
+                      >
+                        <div
+                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${vis.pastelBg}`}
+                        >
+                          <Icon className="h-6 w-6" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold compass-ink">{tree.symptom_label}</p>
+                          <p className="mt-0.5 text-xs compass-ink-secondary">{tree.short_desc}</p>
+                        </div>
+                      </button>
+                    );
+                  })
+                )}
               </div>
             </div>
           ) : (
             <div>
-              <div className="flex items-center justify-between gap-2 border-b border-slate-200/70 pb-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    stopSpeakingGuidance();
-                    setActiveTree(null);
-                  }}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-sky-700 hover:underline"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  Pilih Gejala Lain
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stopSpeakingGuidance();
+                      setActiveTree(null);
+                      setNodeHistory([]);
+                    }}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-sky-700 hover:underline"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    Daftar Gejala
+                  </button>
+                  {nodeHistory.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleFsmStepBack}
+                      className="compass-subtle inline-flex min-h-10 items-center rounded-xl px-2.5 text-xs font-bold compass-ink"
+                    >
+                      Langkah Sebelumnya
+                    </button>
+                  )}
+                </div>
                 <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-extrabold text-sky-900">
                   Alur: {activeTree.symptom_label}
                 </span>

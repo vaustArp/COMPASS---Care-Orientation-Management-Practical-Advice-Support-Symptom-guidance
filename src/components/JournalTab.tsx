@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Bell,
@@ -44,6 +44,7 @@ import {
   type EvaluatedScheduleStatus,
 } from '../services/medicationEngine';
 import { formatDateTimeID, getLocalDateKey, getTimeBlock } from '../utils/dateUtils';
+import { generateEntityId, sanitizePhoneForWhatsApp } from '../utils/idUtils';
 import { DoctorBriefPrintSheet } from './DoctorBriefPrintSheet';
 
 export type JournalSubTab = 'esas' | 'meds' | 'notes' | 'brief';
@@ -122,12 +123,45 @@ export const JournalTab: React.FC<JournalTabProps> = ({
 
   // Agenda Consultation Note State
   const [newQuestion, setNewQuestion] = useState('');
+  const [feedbackDrafts, setFeedbackDrafts] = useState<Record<string, string>>({});
+  const feedbackTimersRef = useRef<Record<string, number>>({});
+  const [pendingDeleteKey, setPendingDeleteKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timers = feedbackTimersRef.current;
+    return () => {
+      Object.values(timers).forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
+
+  const handleFeedbackChange = (noteId: string, value: string) => {
+    setFeedbackDrafts((prev) => ({ ...prev, [noteId]: value }));
+    const existingTimer = feedbackTimersRef.current[noteId];
+    if (existingTimer) window.clearTimeout(existingTimer);
+    feedbackTimersRef.current[noteId] = window.setTimeout(() => {
+      void updateConsultationNoteLocalAndCloud(noteId, { doctor_feedback: value });
+      delete feedbackTimersRef.current[noteId];
+    }, 600);
+  };
+
+  const handleFeedbackBlur = (noteId: string) => {
+    const existingTimer = feedbackTimersRef.current[noteId];
+    if (existingTimer) {
+      window.clearTimeout(existingTimer);
+      delete feedbackTimersRef.current[noteId];
+    }
+    if (noteId in feedbackDrafts) {
+      void updateConsultationNoteLocalAndCloud(noteId, {
+        doctor_feedback: feedbackDrafts[noteId],
+      });
+    }
+  };
 
   const handleSaveEsas = async (e: React.FormEvent) => {
     e.preventDefault();
     const now = new Date();
     const entry: EsasLog = {
-      log_id: `esas-${now.getTime()}`,
+      log_id: generateEntityId('esas'),
       timestamp: now.toISOString(),
       date_key: getLocalDateKey(now),
       filled_by: filledBy,
@@ -149,6 +183,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
     } else {
       setSevereAlertSymptom(null);
     }
+    setScores({ ...INITIAL_SCORES });
     setNotes('');
   };
 
@@ -156,7 +191,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
     e.preventDefault();
     if (!newMedName.trim() || !newMedTime) return;
     const sched: MedicationSchedule = {
-      schedule_id: `sched-${Date.now()}`,
+      schedule_id: generateEntityId('sched'),
       med_name: newMedName.trim(),
       dose_label:
         newDoseLabel.trim() || 'Sesuai aturan pakai pada etiket resep dokter (Jangan ubah dosis)',
@@ -174,6 +209,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
 
   const handleDeleteSchedule = async (scheduleId: string) => {
     await deleteMedScheduleLocalAndCloud(scheduleId);
+    setPendingDeleteKey(null);
     onShowToast('Jadwal obat dihapus.');
   };
 
@@ -182,7 +218,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
     if (!rescueMedName.trim()) return;
     const now = new Date();
     const event: MedicationEvent = {
-      med_event_id: `rescue-${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
+      med_event_id: generateEntityId('rescue'),
       timestamp: now.toISOString(),
       date_key: getLocalDateKey(now),
       schedule_id: null,
@@ -199,20 +235,25 @@ export const JournalTab: React.FC<JournalTabProps> = ({
     onShowToast('Pemberian obat ekstra (rescue dose) tercatat. Evaluasi kembali skor dalam 60 menit.');
   };
 
-  const handleSavePost60mScore = async (medEventId: string) => {
-    const val = postScoreDrafts[medEventId] ?? 3;
+  const handleSavePost60mScore = async (medEventId: string, displayedDefaultVal: number) => {
+    const val = postScoreDrafts[medEventId] ?? displayedDefaultVal;
     await updateMedEventLocalAndCloud(medEventId, {
       post_score_60m: val,
       post_recorded_at: new Date().toISOString(),
     });
-    onShowToast('Skor evaluasi 60 menit (ΔS) tersimpan.');
+    setPostScoreDrafts((prev) => {
+      const next = { ...prev };
+      delete next[medEventId];
+      return next;
+    });
+    onShowToast(`Skor evaluasi 60 menit (${val}/10) tersimpan.`);
   };
 
   const handleAddConsultationNote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newQuestion.trim()) return;
     const note: ConsultationNote = {
-      note_id: `note-${Date.now()}`,
+      note_id: generateEntityId('note'),
       created_at: new Date().toISOString(),
       question_text: newQuestion.trim(),
       is_discussed: false,
@@ -284,9 +325,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
     const doctorContact = profile.emergency_contacts.find(
       (c) => c.role.toLowerCase().includes('dokter') || c.role.toLowerCase().includes('paliatif')
     );
-    const cleanPhone = doctorContact
-      ? doctorContact.phone.replace(/[^0-9]/g, '').replace(/^0/, '62')
-      : '';
+    const cleanPhone = doctorContact ? sanitizePhoneForWhatsApp(doctorContact.phone) : '';
     const url = cleanPhone
       ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`
       : `https://wa.me/?text=${encodeURIComponent(text)}`;
@@ -500,14 +539,37 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                         {log.notes ? ` — "${log.notes}"` : ''}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => deleteEsasLogLocalAndCloud(log.log_id)}
-                      aria-label={`Hapus catatan ESAS ${log.date_key}`}
-                      className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    {pendingDeleteKey === `esas:${log.log_id}` ? (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await deleteEsasLogLocalAndCloud(log.log_id);
+                            setPendingDeleteKey(null);
+                            onShowToast('Catatan ESAS-R dihapus.');
+                          }}
+                          className="min-h-9 rounded-lg bg-rose-600 px-2.5 text-[11px] font-bold text-white"
+                        >
+                          Hapus
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteKey(null)}
+                          className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 text-[11px] font-semibold text-slate-700"
+                        >
+                          Batal
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setPendingDeleteKey(`esas:${log.log_id}`)}
+                        aria-label={`Hapus catatan ESAS ${log.date_key}`}
+                        className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
@@ -756,14 +818,33 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                             </button>
                           </>
                         )}
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteSchedule(schedule.schedule_id)}
-                          aria-label={`Hapus jadwal ${schedule.med_name}`}
-                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-rose-600 hover:bg-rose-100/60"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                        {pendingDeleteKey === `sched:${schedule.schedule_id}` ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => void handleDeleteSchedule(schedule.schedule_id)}
+                              className="min-h-10 rounded-xl bg-rose-600 px-2.5 text-[11px] font-bold text-white"
+                            >
+                              Hapus
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPendingDeleteKey(null)}
+                              className="min-h-10 rounded-xl border border-slate-300 bg-white px-2 text-[11px] font-semibold text-slate-700"
+                            >
+                              Batal
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setPendingDeleteKey(`sched:${schedule.schedule_id}`)}
+                            aria-label={`Hapus jadwal ${schedule.med_name}`}
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-rose-600 hover:bg-rose-100/60"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -908,7 +989,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                           />
                           <button
                             type="button"
-                            onClick={() => handleSavePost60mScore(ev.med_event_id)}
+                            onClick={() => handleSavePost60mScore(ev.med_event_id, draftVal)}
                             className="min-h-10 rounded-xl bg-sky-700 px-3 py-1.5 text-[11px] font-bold text-white"
                           >
                             Simpan ΔS
@@ -984,25 +1065,45 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                   </p>
                   <input
                     type="text"
-                    value={note.doctor_feedback}
-                    onChange={(e) =>
-                      updateConsultationNoteLocalAndCloud(note.note_id, {
-                        doctor_feedback: e.target.value,
-                      })
-                    }
+                    value={feedbackDrafts[note.note_id] ?? note.doctor_feedback}
+                    onChange={(e) => handleFeedbackChange(note.note_id, e.target.value)}
+                    onBlur={() => handleFeedbackBlur(note.note_id)}
                     placeholder="Catatan jawaban dokter saat kontrol..."
                     aria-label="Catatan jawaban dokter"
                     className="mt-1.5 w-full border-b border-slate-300/70 bg-transparent py-1 text-[11px] compass-ink-secondary focus:outline-none"
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => deleteConsultationNoteLocalAndCloud(note.note_id)}
-                  aria-label="Hapus pertanyaan agenda"
-                  className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl text-rose-600"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                {pendingDeleteKey === `note:${note.note_id}` ? (
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await deleteConsultationNoteLocalAndCloud(note.note_id);
+                        setPendingDeleteKey(null);
+                        onShowToast('Pertanyaan dihapus.');
+                      }}
+                      className="min-h-9 rounded-lg bg-rose-600 px-2.5 text-[11px] font-bold text-white"
+                    >
+                      Hapus
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPendingDeleteKey(null)}
+                      className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 text-[11px] font-semibold text-slate-700"
+                    >
+                      Batal
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setPendingDeleteKey(`note:${note.note_id}`)}
+                    aria-label="Hapus pertanyaan agenda"
+                    className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl text-rose-600"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
               </div>
             ))}
           </div>

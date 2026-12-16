@@ -25,11 +25,11 @@ CREATE TABLE IF NOT EXISTS public.compass_esas_logs (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   timestamp TIMESTAMPTZ NOT NULL,
   date_key TEXT NOT NULL,
-  filled_by TEXT NOT NULL,
+  filled_by TEXT NOT NULL CHECK (filled_by IN ('Keluarga', 'Pasien', 'Dibantu Nakes')),
   scores JSONB NOT NULL,
   other_label TEXT NOT NULL DEFAULT '',
   notes TEXT NOT NULL DEFAULT '',
-  time_block TEXT NOT NULL
+  time_block TEXT NOT NULL CHECK (time_block IN ('Pagi', 'Siang', 'Sore', 'Malam'))
 );
 CREATE INDEX IF NOT EXISTS idx_compass_esas_user_date ON public.compass_esas_logs(user_id, date_key);
 
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS public.compass_med_schedules (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   med_name TEXT NOT NULL,
   dose_label TEXT NOT NULL,
-  category TEXT NOT NULL,
+  category TEXT NOT NULL CHECK (category IN ('Rutin', 'Pendukung')),
   time_hhmm TEXT NOT NULL,
   active_flag BOOLEAN NOT NULL DEFAULT true,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -54,12 +54,12 @@ CREATE TABLE IF NOT EXISTS public.compass_med_events (
   date_key TEXT NOT NULL,
   schedule_id TEXT,
   med_name TEXT NOT NULL,
-  med_type TEXT NOT NULL,
-  status TEXT NOT NULL,
+  med_type TEXT NOT NULL CHECK (med_type IN ('scheduled', 'rescue')),
+  status TEXT NOT NULL CHECK (status IN ('taken', 'snoozed', 'missed')),
   snoozed_until BIGINT,
   symptom_target TEXT,
-  pre_score INTEGER,
-  post_score_60m INTEGER,
+  pre_score INTEGER CHECK (pre_score IS NULL OR (pre_score >= 0 AND pre_score <= 10)),
+  post_score_60m INTEGER CHECK (post_score_60m IS NULL OR (post_score_60m >= 0 AND post_score_60m <= 10)),
   post_recorded_at TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS idx_compass_med_ev_user_date ON public.compass_med_events(user_id, date_key);
@@ -69,14 +69,14 @@ CREATE TABLE IF NOT EXISTS public.compass_triage_sessions (
   session_id TEXT PRIMARY KEY,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   timestamp TIMESTAMPTZ NOT NULL,
-  source TEXT NOT NULL,
+  source TEXT NOT NULL CHECK (source IN ('gemini_voice', 'gemini_text', 'offline_local', 'fsm_deterministic')),
   tree_id TEXT,
   symptom_label TEXT NOT NULL,
-  urgency_result TEXT NOT NULL,
+  urgency_result TEXT NOT NULL CHECK (urgency_result IN ('RED', 'YELLOW', 'GREEN')),
   headline TEXT NOT NULL,
   transcript_or_path JSONB NOT NULL DEFAULT '[]'::jsonb,
   reassess_outcome TEXT,
-  time_block TEXT NOT NULL
+  time_block TEXT NOT NULL CHECK (time_block IN ('Pagi', 'Siang', 'Sore', 'Malam'))
 );
 CREATE INDEX IF NOT EXISTS idx_compass_triage_user ON public.compass_triage_sessions(user_id);
 

@@ -15,9 +15,11 @@ import {
   X,
 } from 'lucide-react';
 import type { ContentManifest, PatientProfile } from '../types/clinical';
-import { db, seedHistoricalSampleData } from '../db/database';
+import { seedHistoricalSampleData } from '../db/database';
 import {
+  clearAllUserLogsLocalAndCloud,
   pushAllLocalDataToCloud,
+  replaceCloudDataAfterBackupImport,
   updateProfileFieldsLocalAndCloud,
 } from '../services/cloudSync';
 import {
@@ -25,6 +27,8 @@ import {
   importEncryptedDatabase,
 } from '../services/cryptoBackup';
 import { getLocalDateKey } from '../utils/dateUtils';
+
+const MAX_BACKUP_FILE_BYTES = 5 * 1024 * 1024; // 5 MB safety limit
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -60,6 +64,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   } | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [isSyncingCloud, setIsSyncingCloud] = useState(false);
+  const [confirmClearLogs, setConfirmClearLogs] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -67,6 +72,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setNickname(profile.nickname);
     setCaregiverName(profile.caregiver_name);
   }, [profile.nickname, profile.caregiver_name]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -155,6 +169,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_BACKUP_FILE_BYTES) {
+      setSelectedBackupText(null);
+      setSelectedFileName('');
+      setCryptoMessage({
+        type: 'err',
+        text: 'Ukuran file backup melebihi batas 5 MB. Pilih file .teduh.enc.json yang valid.',
+      });
+      return;
+    }
     setSelectedFileName(file.name);
     const text = await file.text();
     setSelectedBackupText(text);
@@ -174,7 +197,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setIsBusy(true);
     try {
       const res = await importEncryptedDatabase(selectedBackupText, importPin);
-      await pushAllLocalDataToCloud();
+      await replaceCloudDataAfterBackupImport();
       setCryptoMessage({
         type: 'ok',
         text: `Data berhasil dipulihkan & disinkronkan (${res.restoredCounts.esas_logs} log ESAS-R, ${res.restoredCounts.med_schedules} jadwal obat).`,
@@ -192,20 +215,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   const handleClearLogsOnly = async () => {
-    await db.transaction(
-      'rw',
-      [db.esas_logs, db.med_schedules, db.med_events, db.triage_sessions, db.consultation_notes],
-      async () => {
-        await Promise.all([
-          db.esas_logs.clear(),
-          db.med_schedules.clear(),
-          db.med_events.clear(),
-          db.triage_sessions.clear(),
-          db.consultation_notes.clear(),
-        ]);
-      }
+    const res = await clearAllUserLogsLocalAndCloud();
+    setConfirmClearLogs(false);
+    onShowToast(
+      res.cloudCleared
+        ? 'Seluruh catatan lokal dan cloud berhasil dibersihkan.'
+        : 'Catatan lokal dibersihkan (penghapusan cloud akan disinkronkan saat online).'
     );
-    onShowToast('Catatan lokal di perangkat ini dibersihkan.');
   };
 
   const handleSeed6DaysHistory = async () => {
@@ -219,6 +235,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Pengaturan Akun, Sinkronisasi Cloud, dan Backup"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 backdrop-blur-xs"
     >
       <div className="compass-surface pb-safe-sheet max-h-[88dvh] w-full max-w-[430px] overflow-y-auto rounded-t-[28px] px-4 pt-3 shadow-2xl">
@@ -263,7 +282,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
             {schemaMissing && (
               <p className="mt-2.5 rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-[11px] font-medium text-amber-950">
-                <strong>Langkah Setup 1x:</strong> Buka Supabase Dashboard &rarr; <strong>SQL Editor</strong> &rarr; jalankan isi file <code>supabase/schema.sql</code> agar tabel penyimpanan cloud aktif.
+                {import.meta.env.DEV ? (
+                  <>
+                    <strong>Langkah Setup 1x (Dev):</strong> Buka Supabase Dashboard &rarr;{' '}
+                    <strong>SQL Editor</strong> &rarr; jalankan isi file{' '}
+                    <code>supabase/schema.sql</code> agar tabel penyimpanan cloud aktif.
+                  </>
+                ) : (
+                  <>
+                    <strong>Sinkronisasi Cloud Belum Aktif:</strong> Data Anda tetap tersimpan aman secara lokal di perangkat ini. Anda dapat membuat cadangan terenkripsi kapan saja di bawah.
+                  </>
+                )}
               </p>
             )}
 
@@ -437,27 +466,56 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </form>
           </div>
 
-          {/* 3. Data Demo & Reset Tools */}
+          {/* 3. Manajemen Data & Dev Seeder */}
           <div className="compass-subtle space-y-2.5 rounded-2xl p-3.5">
-            <h3 className="text-xs font-extrabold compass-ink">Alat Uji Prototipe</h3>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={handleSeed6DaysHistory}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#D8ECFF] bg-[#EFF7FF] px-2.5 py-2 text-xs font-bold text-[#0b6e99]"
-              >
-                <Database className="h-3.5 w-3.5 shrink-0" />
-                Contoh 6 Hari
-              </button>
-              <button
-                type="button"
-                onClick={handleClearLogsOnly}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-2 text-xs font-bold text-rose-800"
-              >
-                <RotateCcw className="h-3.5 w-3.5 shrink-0" />
-                Bersihkan Log
-              </button>
-            </div>
+            <h3 className="text-xs font-extrabold compass-ink">Manajemen Data Perawatan</h3>
+            {confirmClearLogs ? (
+              <div className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-950">
+                <p className="font-bold">
+                  Yakin ingin menghapus seluruh log ESAS-R, jadwal obat, sesi triase, dan agenda?
+                </p>
+                <p className="mt-0.5 text-[11px] opacity-90">
+                  Tindakan ini tidak dapat dibatalkan. Buat backup terenkripsi dulu bila masih diperlukan.
+                </p>
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleClearLogsOnly()}
+                    className="min-h-10 rounded-xl bg-rose-600 px-3 py-2 text-xs font-extrabold text-white"
+                  >
+                    Ya, Hapus Semua
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClearLogs(false)}
+                    className="min-h-10 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800"
+                  >
+                    Batal
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className={`grid gap-2 ${import.meta.env.DEV ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                {import.meta.env.DEV && (
+                  <button
+                    type="button"
+                    onClick={handleSeed6DaysHistory}
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#D8ECFF] bg-[#EFF7FF] px-2.5 py-2 text-xs font-bold text-[#0b6e99]"
+                  >
+                    <Database className="h-3.5 w-3.5 shrink-0" />
+                    Contoh 6 Hari (Dev)
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setConfirmClearLogs(true)}
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-2 text-xs font-bold text-rose-800"
+                >
+                  <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+                  Bersihkan Semua Catatan
+                </button>
+              </div>
+            )}
           </div>
 
           {/* 4. Clinical Governance Footer */}

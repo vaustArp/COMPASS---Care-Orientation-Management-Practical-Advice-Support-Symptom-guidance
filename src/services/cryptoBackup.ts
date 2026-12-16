@@ -8,10 +8,16 @@ import type {
 } from '../types/clinical';
 import { db } from '../db/database';
 
+export const DEFAULT_PBKDF2_ITERATIONS = 600_000;
+export const LEGACY_PBKDF2_ITERATIONS = 100_000;
+const MIN_PBKDF2_ITERATIONS = 100_000;
+const MAX_PBKDF2_ITERATIONS = 2_000_000;
+
 export interface EncryptedBackupEnvelope {
   version: 2;
   app: 'COMPASS_TEDUH_PALIATIF';
   exported_at: string;
+  iterations?: number; // PBKDF2-HMAC-SHA256 iterations (default 600k for new exports, 100k legacy)
   salt: string; // Base64 16 bytes
   iv: string;   // Base64 12 bytes
   ciphertext: string; // Base64 AES-GCM 256-bit
@@ -44,7 +50,11 @@ function base64ToBytes(base64: string): Uint8Array {
   return bytes;
 }
 
-async function deriveAesGcmKey(passphrase: string, salt: Uint8Array): Promise<CryptoKey> {
+async function deriveAesGcmKey(
+  passphrase: string,
+  salt: Uint8Array,
+  iterations: number = DEFAULT_PBKDF2_ITERATIONS
+): Promise<CryptoKey> {
   const encoder = new TextEncoder();
   const keyMaterial = await crypto.subtle.importKey(
     'raw',
@@ -58,7 +68,7 @@ async function deriveAesGcmKey(passphrase: string, salt: Uint8Array): Promise<Cr
     {
       name: 'PBKDF2',
       salt: salt as BufferSource,
-      iterations: 100_000,
+      iterations,
       hash: 'SHA-256',
     },
     keyMaterial,
@@ -72,19 +82,24 @@ async function deriveAesGcmKey(passphrase: string, salt: Uint8Array): Promise<Cr
 }
 
 /**
- * Encrypts an arbitrary backup payload object with AES-GCM 256-bit (PBKDF2 SHA-256, 100k iterations).
+ * Encrypts an arbitrary backup payload object with AES-GCM 256-bit (PBKDF2 SHA-256, 600k iterations per OWASP).
  */
 export async function encryptBackupPayload(
   payload: PlainBackupPayload,
-  passphrase: string
+  passphrase: string,
+  iterations: number = DEFAULT_PBKDF2_ITERATIONS
 ): Promise<EncryptedBackupEnvelope> {
   if (!passphrase || passphrase.trim().length < 6) {
     throw new Error('PIN atau kata sandi backup wajib minimal 6 karakter.');
   }
 
+  const safeIterations = Math.max(
+    MIN_PBKDF2_ITERATIONS,
+    Math.min(MAX_PBKDF2_ITERATIONS, Math.floor(iterations))
+  );
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveAesGcmKey(passphrase, salt);
+  const key = await deriveAesGcmKey(passphrase, salt, safeIterations);
 
   const encoder = new TextEncoder();
   const encodedJson = encoder.encode(JSON.stringify(payload));
@@ -98,6 +113,7 @@ export async function encryptBackupPayload(
     version: 2,
     app: 'COMPASS_TEDUH_PALIATIF',
     exported_at: new Date().toISOString(),
+    iterations: safeIterations,
     salt: bytesToBase64(salt),
     iv: bytesToBase64(iv),
     ciphertext: bytesToBase64(new Uint8Array(encryptedBuffer)),
@@ -172,7 +188,16 @@ export async function decryptBackupEnvelope(
     throw new Error('File backup rusak (Base64 tidak valid).');
   }
 
-  const key = await deriveAesGcmKey(passphrase, salt);
+  const envelopeIterations =
+    typeof env.iterations === 'number' && Number.isFinite(env.iterations)
+      ? Math.floor(env.iterations)
+      : LEGACY_PBKDF2_ITERATIONS;
+
+  if (envelopeIterations < MIN_PBKDF2_ITERATIONS || envelopeIterations > MAX_PBKDF2_ITERATIONS) {
+    throw new Error('Parameter enkripsi pada file backup berada di luar batas keamanan.');
+  }
+
+  const key = await deriveAesGcmKey(passphrase, salt, envelopeIterations);
 
   let decryptedBuffer: ArrayBuffer;
   try {

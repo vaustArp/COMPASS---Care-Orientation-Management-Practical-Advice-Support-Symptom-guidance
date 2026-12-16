@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { CheckCircle2, Download, PlusSquare, Share, Smartphone, X } from 'lucide-react';
 
 export interface BeforeInstallPromptEvent extends Event {
@@ -33,6 +33,15 @@ export const InstallAppSheet: React.FC<InstallAppSheetProps> = ({
   onTriggerAndroidInstall,
   isStandalone,
 }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
   const os = detectSmartphoneOS();
 
@@ -41,6 +50,9 @@ export const InstallAppSheet: React.FC<InstallAppSheetProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Pasang Aplikasi COMPASS di Smartphone iOS & Android"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-xs"
     >
       <div className="compass-surface pb-safe-sheet w-full max-w-[430px] rounded-t-[28px] px-5 pt-3 shadow-2xl">

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw, Timer, Wind } from 'lucide-react';
 
 interface BreathingPacerProps {
@@ -20,15 +20,35 @@ export const BreathingPacer: React.FC<BreathingPacerProps> = ({
   const [breathActive, setBreathActive] = useState<boolean>(showBreathing);
   const [cycleSec, setCycleSec] = useState<number>(0);
 
-  // Countdown timer in seconds
+  // Countdown timer in seconds (wall-clock anchored so tab throttling never causes drift)
   const [remainingSec, setRemainingSec] = useState<number>(
     timerMinutes ? timerMinutes * 60 : 0
   );
   const [timerRunning, setTimerRunning] = useState<boolean>(Boolean(timerMinutes));
+  const [timerCompleted, setTimerCompleted] = useState<boolean>(false);
+
+  const onReadyRef = useRef(onTimerReadyToReassess);
+  const deadlineMsRef = useRef<number | null>(
+    timerMinutes ? Date.now() + timerMinutes * 60 * 1000 : null
+  );
+  const hasFiredCompletionRef = useRef<boolean>(false);
 
   useEffect(() => {
-    setRemainingSec(timerMinutes ? timerMinutes * 60 : 0);
+    onReadyRef.current = onTimerReadyToReassess;
+  }, [onTimerReadyToReassess]);
+
+  useEffect(() => {
+    setBreathActive(showBreathing);
+    setCycleSec(0);
+  }, [showBreathing]);
+
+  useEffect(() => {
+    const initialSec = timerMinutes ? timerMinutes * 60 : 0;
+    setRemainingSec(initialSec);
     setTimerRunning(Boolean(timerMinutes));
+    setTimerCompleted(false);
+    hasFiredCompletionRef.current = false;
+    deadlineMsRef.current = initialSec > 0 ? Date.now() + initialSec * 1000 : null;
   }, [timerMinutes]);
 
   useEffect(() => {
@@ -40,19 +60,34 @@ export const BreathingPacer: React.FC<BreathingPacerProps> = ({
   }, [showBreathing, breathActive]);
 
   useEffect(() => {
-    if (!timerRunning || remainingSec <= 0) return;
+    if (!timerRunning) {
+      deadlineMsRef.current = null;
+      return;
+    }
+
+    if (deadlineMsRef.current === null) {
+      deadlineMsRef.current = Date.now() + remainingSec * 1000;
+    }
+
     const id = window.setInterval(() => {
-      setRemainingSec((prev) => {
-        if (prev <= 1) {
-          setTimerRunning(false);
-          onTimerReadyToReassess?.();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+      if (deadlineMsRef.current === null) return;
+      const nextRemaining = Math.max(0, Math.ceil((deadlineMsRef.current - Date.now()) / 1000));
+      setRemainingSec(nextRemaining);
+      if (nextRemaining <= 0) {
+        setTimerRunning(false);
+        setTimerCompleted(true);
+      }
+    }, 500);
+
     return () => window.clearInterval(id);
-  }, [timerRunning, remainingSec, onTimerReadyToReassess]);
+  }, [timerRunning]);
+
+  useEffect(() => {
+    if (timerCompleted && !hasFiredCompletionRef.current) {
+      hasFiredCompletionRef.current = true;
+      onReadyRef.current?.();
+    }
+  }, [timerCompleted]);
 
   const isInhale = cycleSec < 2;
   const phaseCountdown = isInhale ? 2 - cycleSec : 6 - cycleSec;
@@ -142,7 +177,11 @@ export const BreathingPacer: React.FC<BreathingPacerProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  setRemainingSec(timerMinutes * 60);
+                  const fullSec = timerMinutes * 60;
+                  setRemainingSec(fullSec);
+                  setTimerCompleted(false);
+                  hasFiredCompletionRef.current = false;
+                  deadlineMsRef.current = Date.now() + fullSec * 1000;
                   setTimerRunning(true);
                 }}
                 aria-label="Ulangi pengatur waktu"

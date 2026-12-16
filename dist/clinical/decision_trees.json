@@ -1,0 +1,577 @@
+{
+  "clinical_version": "2026.12-ID-PAL-v2",
+  "clinical_reviewer": "Tim Konsensus Paliatif Onkologi COMPASS (dr. R. Suryadinata, Sp.PD-KHOM & Ns. D. Kartika, M.Kep)",
+  "last_reviewed": "2026-12-01",
+  "review_expiry_date": "2027-11-30",
+  "trees": [
+    {
+      "tree_id": "nyeri_mendadak",
+      "symptom_label": "Nyeri Mendadak",
+      "short_desc": "Nyeri baru atau lonjakan nyeri hebat di sela jadwal obat rutin",
+      "icon": "activity",
+      "accent": "rose",
+      "initial_node": "Q1_RED_FLAGS",
+      "nodes": {
+        "Q1_RED_FLAGS": {
+          "node_id": "Q1_RED_FLAGS",
+          "type": "red_flag_check",
+          "question": "Apakah pasien mengalami SALAH SATU tanda bahaya berikut saat ini?",
+          "helper_note": "Periksa segera. Jika ada satu saja tanda di bawah ini, pasien memerlukan evaluasi IGD segera.",
+          "red_flag_items": [
+            "Nyeri dada tipikal (seperti ditekan beban berat, menjalar ke lengan kiri/rahang/punggung)",
+            "Kelemahan mendadak pada kedua tungkai kaki ATAU tiba-tiba tidak bisa menahan BAB/BAK",
+            "Perut teraba sangat keras seperti papan disertai nyeri hebat",
+            "Penurunan kesadaran (sulit dibangunkan, tampak sangat mengantuk tidak biasa, atau pingsan)"
+          ],
+          "on_any_checked": "OUTCOME_RED",
+          "on_none_checked": "Q2_SEVERITY_AND_RESCUE"
+        },
+        "Q2_SEVERITY_AND_RESCUE": {
+          "node_id": "Q2_SEVERITY_AND_RESCUE",
+          "type": "question",
+          "auto_rescue_24h_threshold": 3,
+          "auto_rescue_exceeded_target": "OUTCOME_YELLOW_RESCUE_LOAD",
+          "question": "Seberapa berat nyeri pasien saat ini (skala 0–10), dan apakah tersedia obat nyeri ekstra (rescue dose) sesuai resep dokter?",
+          "options": [
+            {
+              "label": "Skor nyeri berat (7–10) DAN TIDAK ada obat ekstra (rescue dose) dari resep dokter",
+              "next_node": "OUTCOME_YELLOW_NO_RESCUE",
+              "recorded_pre_score": 8
+            },
+            {
+              "label": "Skor nyeri berat (7–10) dan TERSEDIA obat ekstra (rescue dose) sesuai resep dokter",
+              "next_node": "OUTCOME_GREEN_PROTOCOL",
+              "recorded_pre_score": 8
+            },
+            {
+              "label": "Skor nyeri ringan–sedang (1–6), pasien sadar penuh dan napas tenang",
+              "next_node": "OUTCOME_GREEN_PROTOCOL",
+              "recorded_pre_score": 5
+            }
+          ]
+        },
+        "OUTCOME_RED": {
+          "node_id": "OUTCOME_RED",
+          "type": "outcome",
+          "urgency": "RED",
+          "headline": "Tanda Bahaya Nyeri Terdeteksi — Segera ke IGD / Hubungi 119",
+          "calming_message": "Tarik napas, tetap dampingi pasien. Kondisi ini membutuhkan pemeriksaan medis darurat di rumah sakit.",
+          "immediate_actions": [
+            "Hubungi IGD rumah sakit rujukan atau ambulans 119 sekarang.",
+            "Posisikan pasien senyaman mungkin dan jangan paksa berjalan jika tungkai terasa lemah.",
+            "Bawa daftar obat rutin (termasuk jadwal opioid terakhir yang diminum) ke IGD."
+          ],
+          "avoid_actions": [
+            "JANGAN memberikan dosis obat nyeri tambahan berulang-ulang tanpa instruksi dokter jaga.",
+            "JANGAN menggerus tablet lepas lambat (sustained-release) atau menggandakan dosis sendiri.",
+            "JANGAN menunda keberangkatan ke IGD."
+          ],
+          "escalate_trigger": "Eskalasi darurat langsung: bawa ke IGD / hubungi 119 segera."
+        },
+        "OUTCOME_YELLOW_RESCUE_LOAD": {
+          "node_id": "OUTCOME_YELLOW_RESCUE_LOAD",
+          "type": "outcome",
+          "urgency": "YELLOW",
+          "headline": "Obat Ekstra (Rescue Dose) Sudah ≥ 3x dalam 24 Jam — Kontak Dokter",
+          "calming_message": "Catatan aplikasi menunjukkan pasien sudah memerlukan obat ekstra 3 kali atau lebih dalam 24 jam terakhir. Ini sinyal penting bagi dokter untuk mengevaluasi jadwal obat dasar.",
+          "immediate_actions": [
+            "Hubungi Dokter Onkologi atau Tim Paliatif dalam 2–12 jam untuk evaluasi penyesuaian resep dasar.",
+            "Bantu pasien mencari posisi paling nyaman dengan bantal penyangga.",
+            "Siapkan Doctor Visit Brief dari aplikasi ini saat berbicara dengan dokter/perawat."
+          ],
+          "avoid_actions": [
+            "JANGAN menaikkan dosis obat rutin atau memperpendek jarak minum obat tanpa instruksi dokter.",
+            "JANGAN menggandakan dosis sendiri."
+          ],
+          "escalate_trigger": "Segera ke IGD bila muncul sesak berat, penurunan kesadaran, kelemahan kedua kaki, atau nyeri tak tertahankan."
+        },
+        "OUTCOME_YELLOW_NO_RESCUE": {
+          "node_id": "OUTCOME_YELLOW_NO_RESCUE",
+          "type": "outcome",
+          "urgency": "YELLOW",
+          "headline": "Nyeri Berat (7–10) Tanpa Obat Ekstra Resep — Hubungi Dokter 2–12 Jam",
+          "calming_message": "Pasien mengalami nyeri berat dan belum memiliki obat nyeri ekstra (rescue) yang diresepkan. Tim medis perlu dihubungi agar nyeri tertangani dengan aman.",
+          "immediate_actions": [
+            "Hubungi Dokter Onkologi atau Tim Paliatif dalam 2–12 jam untuk konsultasi tata laksana nyeri.",
+            "Gunakan bantal penyangga di bawah lutut atau punggung untuk mengurangi regangan otot.",
+            "Berikan kompres hangat lembut pada area pegal (hindari area kulit pasca-radiasi atau luka terbuka)."
+          ],
+          "avoid_actions": [
+            "JANGAN memberikan obat keras milik orang lain atau menaikkan dosis obat rutin sendiri.",
+            "JANGAN memijat keras pada area benjolan tumor atau tulang yang nyeri."
+          ],
+          "escalate_trigger": "Segera ke IGD jika nyeri disertai keringat dingin hebat, sesak napas, kelemahan kaki, atau kesadaran menurun."
+        },
+        "OUTCOME_GREEN_PROTOCOL": {
+          "node_id": "OUTCOME_GREEN_PROTOCOL",
+          "type": "outcome",
+          "urgency": "GREEN",
+          "headline": "Protokol Nyaman di Rumah & Evaluasi Ulang 60 Menit",
+          "calming_message": "Tidak ditemukan tanda bahaya darurat. Mari bantu redakan nyeri pasien secara bertahap dan pantau kembali dalam 60 menit.",
+          "timer_minutes": 60,
+          "reassess_node": "Q4_REASSESS",
+          "immediate_actions": [
+            "Bila dokter meresepkan obat nyeri ekstra (rescue dose) untuk nyeri sela, berikan TEPAT sesuai aturan resep (jangan ubah dosis) dan catat di Pelacak Obat.",
+            "Atur posisi tubuh dengan bantal penyangga lembut untuk menopang bagian yang nyeri.",
+            "Berikan kompres hangat aman (bukan panas menyengat, hindari area luka/radiasi) dan ciptakan suasana kamar tenang.",
+            "Nyalakan pengatur waktu 60 menit di bawah untuk menilai ulang skor nyeri pasien."
+          ],
+          "avoid_actions": [
+            "JANGAN menggerus atau membelah tablet nyeri lepas lambat (sustained/modified release).",
+            "JANGAN menggandakan dosis sendiri bila belum waktunya."
+          ],
+          "escalate_trigger": "Jika setelah 60 menit skor nyeri turun kurang dari 2 poin atau tetap ≥ 7, hubungi dokter/tim paliatif."
+        },
+        "Q4_REASSESS": {
+          "node_id": "Q4_REASSESS",
+          "type": "reassess_score",
+          "question": "Evaluasi 60 Menit: Berapa skor nyeri pasien sekarang (0–10)?",
+          "min_drop_required": 2,
+          "max_safe_post_score": 6,
+          "escalate_outcome": "OUTCOME_YELLOW_REASSESS_FAIL",
+          "resolved_outcome": "OUTCOME_GREEN_RESOLVED"
+        },
+        "OUTCOME_YELLOW_REASSESS_FAIL": {
+          "node_id": "OUTCOME_YELLOW_REASSESS_FAIL",
+          "type": "outcome",
+          "urgency": "YELLOW",
+          "headline": "Respons Nyeri Belum Memadai Setelah 60 Menit — Kontak Dokter",
+          "calming_message": "Nyeri belum turun minimal 2 poin atau masih berada di skor ≥ 7 setelah 60 menit. Pasien memerlukan panduan dari dokter/tim paliatif.",
+          "immediate_actions": [
+            "Hubungi Dokter Onkologi atau Perawat Paliatif (2–12 jam) dan sampaikan skor nyeri sebelum & sesudah 60 menit.",
+            "Pastikan catatan rescue dose sudah tersimpan agar dokter melihat respons ΔS di laporan.",
+            "Tetap dampingi pasien dalam posisi istirahat tenang."
+          ],
+          "avoid_actions": [
+            "JANGAN langsung menambah dosis obat ekstra lagi di luar jarak waktu yang tertulis pada resep dokter."
+          ],
+          "escalate_trigger": "Segera ke IGD jika nyeri makin tak tertahankan atau muncul tanda bahaya baru."
+        },
+        "OUTCOME_GREEN_RESOLVED": {
+          "node_id": "OUTCOME_GREEN_RESOLVED",
+          "type": "outcome",
+          "urgency": "GREEN",
+          "headline": "Nyeri Membaik — Lanjutkan Pemantauan & Jadwal Rutin",
+          "calming_message": "Syukurlah, nyeri pasien sudah berkurang secara bermakna. Biarkan pasien beristirahat dengan tenang.",
+          "immediate_actions": [
+            "Pertahankan posisi nyaman pasien dan lanjutkan jadwal obat rutin tepat waktu.",
+            "Catat skor harian pada Jurnal ESAS-R agar tren perbaikan terekam."
+          ],
+          "avoid_actions": [
+            "JANGAN menghentikan jadwal obat nyeri rutin secara mendadak meskipun nyeri saat ini sudah reda."
+          ],
+          "escalate_trigger": "Ulangi triase kapan saja bila nyeri mendadak muncul kembali."
+        }
+      }
+    },
+    {
+      "tree_id": "sesak_napas",
+      "symptom_label": "Sesak Napas",
+      "short_desc": "Napas terasa pendek, berat, atau ngos-ngosan saat istirahat",
+      "icon": "wind",
+      "accent": "sky",
+      "initial_node": "Q1_RED_FLAGS",
+      "nodes": {
+        "Q1_RED_FLAGS": {
+          "node_id": "Q1_RED_FLAGS",
+          "type": "red_flag_check",
+          "question": "Periksa pasien sekarang: Apakah tampak SALAH SATU tanda bahaya napas berikut?",
+          "helper_note": "Tanda di bawah menunjukkan kekurangan oksigen akut yang membutuhkan penanganan IGD segera.",
+          "red_flag_items": [
+            "Bibir, lidah, atau ujung jari tampak kebiruan / pucat keabu-abuan (sianosis)",
+            "Tidak mampu mengucapkan 2–3 kata dalam satu tarikan napas",
+            "Pasien tampak sangat gelisah, bingung mendadak, atau mengantuk berat sulit dibangunkan",
+            "Disertai nyeri dada tajam mendadak",
+            "Saturasi oksigen (SpO2) di bawah 90% pada alat oximeter (jika tersedia di rumah)"
+          ],
+          "on_any_checked": "OUTCOME_RED",
+          "on_none_checked": "OUTCOME_GREEN_PROTOCOL"
+        },
+        "OUTCOME_RED": {
+          "node_id": "OUTCOME_RED",
+          "type": "outcome",
+          "urgency": "RED",
+          "headline": "Darurat Sesak Napas — Segera ke IGD / Panggil 119",
+          "calming_message": "Tetap tenang di dekat pasien agar pasien tidak makin panik. Segera minta anggota keluarga lain menyiapkan transport IGD atau hubungi 119.",
+          "immediate_actions": [
+            "Hubungi 119 atau bawa segera ke IGD terdekat.",
+            "Selama menunggu, dudukkan pasien agak tegak bersandar bantal (45 derajat), jangan dibaringkan rata.",
+            "Longgarkan kancing baju, kerah, atau ikat pinggang; pasang oksigen rumah sesuai dosis resep dokter bila sudah tersedia."
+          ],
+          "avoid_actions": [
+            "JANGAN membaringkan pasien telentang datar karena akan memperberat sesak.",
+            "JANGAN memutar naik aliran tabung oksigen melebihi batas instruksi dokter.",
+            "JANGAN meninggalkan pasien sendirian."
+          ],
+          "escalate_trigger": "Eskalasi darurat aktif — menuju IGD sekarang."
+        },
+        "OUTCOME_GREEN_PROTOCOL": {
+          "node_id": "OUTCOME_GREEN_PROTOCOL",
+          "type": "outcome",
+          "urgency": "GREEN",
+          "headline": "Protokol Pereda Sesak di Rumah (Kipas Wajah & Pursed-Lip) — 20 Menit",
+          "calming_message": "Tidak ada tanda sianosis atau gawat napas akut. Ikuti langkah posisi, kipas angin wajah, dan panduan napas 2–4 detik di bawah selama 20 menit.",
+          "timer_minutes": 20,
+          "enable_breathing_pacer": true,
+          "reassess_node": "Q3_REASSESS",
+          "immediate_actions": [
+            "Atur posisi duduk setengah bersandar (semi-Fowler 45°) ditopang bantal di punggung dan bawah lengan.",
+            "Longgarkan pakaian di area leher, dada, dan perut; buka jendela agar sirkulasi udara segar masuk.",
+            "Arahkan kipas angin genggam / kipas meja putaran lembut langsung ke area pipi dan hidung dari jarak ±15–20 cm (terbukti klinis meredakan sinyal sesak ke otak).",
+            "Ikuti animasi Pursed-Lip Breathing di layar: tarik napas tenang lewat hidung 2 detik, embuskan perlahan lewat bibir mencucu 4 detik.",
+            "Bila dokter sudah meresepkan obat pereda sesak ekstra, berikan sesuai aturan resep."
+          ],
+          "avoid_actions": [
+            "JANGAN menyuruh pasien menarik napas terlalu dalam dan cepat (hiperventilasi).",
+            "JANGAN mengerumuni pasien dengan banyak orang di dalam kamar."
+          ],
+          "escalate_trigger": "Jika setelah 20 menit sesak sama sekali tidak membaik atau terasa memberat, eskalasi ke kontak dokter."
+        },
+        "Q3_REASSESS": {
+          "node_id": "Q3_REASSESS",
+          "type": "question",
+          "question": "Evaluasi setelah 20 menit protokol rumah: Bagaimana kondisi napas pasien sekarang?",
+          "options": [
+            {
+              "label": "Sesak TIDAK membaik setelah 20 menit ATAU terasa makin berat",
+              "next_node": "OUTCOME_YELLOW"
+            },
+            {
+              "label": "Muncul bibir biru, nyeri dada, atau pasien tak sanggup bicara 2–3 kata",
+              "next_node": "OUTCOME_RED"
+            },
+            {
+              "label": "Napas pasien mulai lebih lega dan tenang",
+              "next_node": "OUTCOME_GREEN_RESOLVED"
+            }
+          ]
+        },
+        "OUTCOME_YELLOW": {
+          "node_id": "OUTCOME_YELLOW",
+          "type": "outcome",
+          "urgency": "YELLOW",
+          "headline": "Sesak Belum Mereda Setelah 20 Menit — Hubungi Dokter / Tim Paliatif",
+          "calming_message": "Pasien masih merasa sesak meski sudah melakukan posisi semi-Fowler dan terapi kipas 20 menit. Konsultasikan segera dengan dokter.",
+          "immediate_actions": [
+            "Hubungi Dokter Onkologi atau Perawat Paliatif (target 2–12 jam, lebih cepat lebih baik).",
+            "Pertahankan posisi duduk bersandar 45° dan aliran kipas angin lembut ke pipi.",
+            "Catat skor sesak di Jurnal ESAS-R dan frekuensi serangan hari ini."
+          ],
+          "avoid_actions": [
+            "JANGAN mengubah dosis obat/oksigen di luar instruksi dokter."
+          ],
+          "escalate_trigger": "Segera ke IGD / panggil 119 jika bibir membiru, SpO2 < 90%, atau pasien sulit bicara/gelisah hebat."
+        },
+        "OUTCOME_GREEN_RESOLVED": {
+          "node_id": "OUTCOME_GREEN_RESOLVED",
+          "type": "outcome",
+          "urgency": "GREEN",
+          "headline": "Napas Lebih Tenang — Pertahankan Posisi Nyaman",
+          "calming_message": "Bagus sekali. Aliran udara lembut dan ritme napas perlahan berhasil membantu pasien merasa lebih lega.",
+          "immediate_actions": [
+            "Biarkan pasien beristirahat dalam posisi bersandar nyaman dan hemat energi untuk aktivitas berikutnya.",
+            "Catat episode ini pada Jurnal ESAS-R hari ini."
+          ],
+          "avoid_actions": [
+            "JANGAN langsung mengajak pasien beraktivitas fisik berat setelah sesak mereda."
+          ],
+          "escalate_trigger": "Ulangi pemeriksaan bila sesak kembali muncul."
+        }
+      }
+    },
+    {
+      "tree_id": "mual_muntah",
+      "symptom_label": "Mual & Muntah",
+      "short_desc": "Perut mual, muntah berulang, atau sulit menelan cairan/obat",
+      "icon": "droplets",
+      "accent": "amber",
+      "initial_node": "Q1_RED_FLAGS",
+      "nodes": {
+        "Q1_RED_FLAGS": {
+          "node_id": "Q1_RED_FLAGS",
+          "type": "red_flag_check",
+          "question": "Apakah terdapat SALAH SATU tanda bahaya pada keluhan mual/muntah pasien?",
+          "helper_note": "Perhatikan warna muntahan, kemampuan minum, dan kondisi perut pasien.",
+          "red_flag_items": [
+            "Muntah bercampur darah segar ATAU berwarna hitam pekat seperti bubuk kopi",
+            "Tidak bisa menahan cairan sama sekali selama > 24 jam disertai lemas berat atau linglung",
+            "Nyeri perut hebat mendadak atau perut tampak membuncit keras disertai tidak bisa buang angin/BAB"
+          ],
+          "on_any_checked": "OUTCOME_RED",
+          "on_none_checked": "Q2_YELLOW_CHECK"
+        },
+        "Q2_YELLOW_CHECK": {
+          "node_id": "Q2_YELLOW_CHECK",
+          "type": "question",
+          "question": "Apakah pasien mengalami salah satu kondisi berikut?",
+          "options": [
+            {
+              "label": "Muntah berulang sudah berlangsung > 12 jam",
+              "next_node": "OUTCOME_YELLOW"
+            },
+            {
+              "label": "Obat nyeri rutin baru saja ikut dimuntahkan utuh/segera setelah diminum",
+              "next_node": "OUTCOME_YELLOW"
+            },
+            {
+              "label": "Urine sangat sedikit dan berwarna kuning tua/pekat dalam 12 jam terakhir",
+              "next_node": "OUTCOME_YELLOW"
+            },
+            {
+              "label": "Tidak ada kondisi di atas (mual ringan–sedang atau muntah sesekali)",
+              "next_node": "OUTCOME_GREEN"
+            }
+          ]
+        },
+        "OUTCOME_RED": {
+          "node_id": "OUTCOME_RED",
+          "type": "outcome",
+          "urgency": "RED",
+          "headline": "Tanda Bahaya Muntah / Dehidrasi Berat — Segera ke IGD",
+          "calming_message": "Kondisi ini berisiko menyebabkan perdarahan saluran cerna atau dehidrasi berat sehingga memerlukan cairan infus dan evaluasi IGD segera.",
+          "immediate_actions": [
+            "Segera bawa pasien ke IGD atau hubungi 119.",
+            "Miringkan kepala/tubuh pasien bila muntah agar muntahan tidak tersedak ke paru-paru.",
+            "Simpan foto atau contoh warna muntahan untuk ditunjukkan kepada dokter IGD."
+          ],
+          "avoid_actions": [
+            "JANGAN memaksa pasien minum banyak sekaligus atau makan makanan padat.",
+            "JANGAN memberikan obat pereda nyeri anti-radang (NSAID) tanpa instruksi dokter."
+          ],
+          "escalate_trigger": "Menuju IGD segera."
+        },
+        "OUTCOME_YELLOW": {
+          "node_id": "OUTCOME_YELLOW",
+          "type": "outcome",
+          "urgency": "YELLOW",
+          "headline": "Risiko Dehidrasi / Obat Rutin Terganggu — Kontak Dokter 2–12 Jam",
+          "calming_message": "Muntah lebih dari 12 jam atau obat rutin yang ikut keluar memerlukan arahan dokter agar kontrol nyeri dan cairan tubuh tetap terjaga.",
+          "immediate_actions": [
+            "Hubungi Dokter Onkologi atau Tim Paliatif dalam 2–12 jam (tanyakan apakah perlu penggantian jalur obat antimual/nyeri).",
+            "Berikan tegukan kecil cairan bening/oralit 1 sendok teh setiap 10–15 menit bila pasien sadar penuh.",
+            "Bantu pasien berkumur air bersih setelah muntah dan duduk tegak 30–45 menit."
+          ],
+          "avoid_actions": [
+            "JANGAN langsung meminumkan ulang dosis penuh obat nyeri yang dimuntahkan tanpa bertanya dulu ke dokter/apoteker (Jangan menggandakan dosis sendiri).",
+            "JANGAN memaksa makan porsi besar."
+          ],
+          "escalate_trigger": "Segera ke IGD bila muncul muntah darah/hitam kopi, pasien mulai linglung, atau tidak bisa masuk cairan > 24 jam."
+        },
+        "OUTCOME_GREEN": {
+          "node_id": "OUTCOME_GREEN",
+          "type": "outcome",
+          "urgency": "GREEN",
+          "headline": "Protokol Pereda Mual Aman di Rumah",
+          "calming_message": "Tidak ada tanda dehidrasi berat atau perdarahan. Istirahatkan lambung sejenak dan berikan cairan bertahap.",
+          "immediate_actions": [
+            "Hentikan makanan padat sementara selama 1–2 jam setelah muntah.",
+            "Berikan cairan bening sejuk (air putih, teh manis encer hangat, kaldu jernih, atau air jahe encer) 1–2 sendok setiap 10 menit.",
+            "Jauhkan bau masakan menyengat, parfum, atau asap dari kamar pasien; sajikan makanan suhu ruang saat mual reda.",
+            "Cek apakah dokter telah meresepkan obat antimual; jika ada, berikan sesuai jadwal resep."
+          ],
+          "avoid_actions": [
+            "JANGAN memaksa pasien menghabiskan porsi makan besar karena dapat memicu muntah ulang.",
+            "JANGAN langsung membaringkan pasien datar seusai minum/makan (duduk bersandar minimal 30 menit)."
+          ],
+          "escalate_trigger": "Hubungi dokter jika muntah berlanjut > 12 jam atau obat rutin tidak bisa masuk; ke IGD bila muntah hitam/darah."
+        }
+      }
+    },
+    {
+      "tree_id": "delirium",
+      "symptom_label": "Delirium / Gelisah",
+      "short_desc": "Kebingungan baru, bicara melantur, halusinasi, atau gelisah malam hari",
+      "icon": "brain",
+      "accent": "violet",
+      "initial_node": "Q1_RED_FLAGS",
+      "nodes": {
+        "Q1_RED_FLAGS": {
+          "node_id": "Q1_RED_FLAGS",
+          "type": "red_flag_check",
+          "question": "Apakah kegelisahan atau kebingungan pasien disertai SALAH SATU tanda bahaya ini?",
+          "helper_note": "Kebingungan mendadak dapat dipicu oleh kondisi fisik akut yang perlu segera dikenali.",
+          "red_flag_items": [
+            "Disertai sesak napas berat atau bibir tampak kebiruan",
+            "Disertai demam tinggi atau menggigil hebat",
+            "Terjadi kejang atau kelemahan separuh anggota gerak",
+            "Baru mengalami jatuh / benturan cedera kepala",
+            "Gelisah sangat agresif hingga berisiko melukai diri sendiri atau orang di sekitarnya"
+          ],
+          "on_any_checked": "OUTCOME_RED",
+          "on_none_checked": "Q2_YELLOW_CHECK"
+        },
+        "Q2_YELLOW_CHECK": {
+          "node_id": "Q2_YELLOW_CHECK",
+          "type": "question",
+          "question": "Bagaimana pola kebingungan atau gangguan istirahat yang tampak pada pasien?",
+          "options": [
+            {
+              "label": "Kebingungan atau bicara tidak nyambung BARU muncul mendadak dalam < 24 jam terakhir",
+              "next_node": "OUTCOME_YELLOW"
+            },
+            {
+              "label": "Pasien mengalami halusinasi yang tampak menakutkan atau membuatnya sangat cemas",
+              "next_node": "OUTCOME_YELLOW"
+            },
+            {
+              "label": "Pasien hampir tidak bisa tidur sama sekali selama > 48 jam",
+              "next_node": "OUTCOME_YELLOW"
+            },
+            {
+              "label": "Gelisah ringan menjelang malam, pasien masih mudah ditenangkan dengan suara keluarga",
+              "next_node": "OUTCOME_GREEN"
+            }
+          ]
+        },
+        "OUTCOME_RED": {
+          "node_id": "OUTCOME_RED",
+          "type": "outcome",
+          "urgency": "RED",
+          "headline": "Kegawatdaruratan Delirium Akut — Segera ke IGD / Panggil 119",
+          "calming_message": "Amankan lingkungan sekitar pasien terlebih dahulu, lalu segera hubungi bantuan darurat medis.",
+          "immediate_actions": [
+            "Singkirkan benda tajam, gelas kaca, atau barang yang berisiko melukai dari jangkauan pasien.",
+            "Hubungi IGD rumah sakit atau 119 segera; minta minimal satu anggota keluarga mendampingi.",
+            "Bawa seluruh daftar obat yang dikonsumsi 48 jam terakhir ke rumah sakit."
+          ],
+          "avoid_actions": [
+            "JANGAN mengikat tubuh pasien secara paksa karena dapat memperparah kepanikan dan cedera.",
+            "JANGAN memasukkan benda/sendok ke dalam mulut pasien bila terjadi kejang."
+          ],
+          "escalate_trigger": "Eskalasi darurat aktif — segera menuju IGD."
+        },
+        "OUTCOME_YELLOW": {
+          "node_id": "OUTCOME_YELLOW",
+          "type": "outcome",
+          "urgency": "YELLOW",
+          "headline": "Kebingungan Baru / Halusinasi Mengganggu — Kontak Dokter 2–12 Jam",
+          "calming_message": "Kebingungan mendadak sering kali memiliki pemicu fisik yang bisa dibantu dokter (seperti efek obat, sembelit, infeksi ringan, atau kurang cairan).",
+          "immediate_actions": [
+            "Hubungi Dokter Onkologi atau Tim Paliatif dalam 2–12 jam dan laporkan kapan kebingungan mulai muncul.",
+            "Cek pemicu ketidaknyamanan fisik dasar: apakah pasien menahan BAK (kandung kemih penuh), belum BAB beberapa hari, haus, atau menahan nyeri.",
+            "Hadirkan 1–2 wajah keluarga yang paling dikenalnya dengan pencahayaan kamar hangat dan tenang."
+          ],
+          "avoid_actions": [
+            "JANGAN mendebat atau memarahi pasien saat ia mengatakan melihat sesuatu (validasi perasaannya dengan lembut: 'Ibu aman di sini bersama saya').",
+            "JANGAN memberikan obat tidur bebas tanpa konsultasi dokter karena sebagian obat tidur justru memperberat delirium."
+          ],
+          "escalate_trigger": "Segera ke IGD jika muncul kejang, demam tinggi, sesak berat, atau pasien berisiko melukai diri."
+        },
+        "OUTCOME_GREEN": {
+          "node_id": "OUTCOME_GREEN",
+          "type": "outcome",
+          "urgency": "GREEN",
+          "headline": "Protokol Orientasi Lembut & Lingkungan Tenang di Rumah",
+          "calming_message": "Hadirkan suasana yang menenangkan dan familiar agar pasien kembali merasa aman.",
+          "immediate_actions": [
+            "Gunakan cahaya lampu kamar hangat yang lembut (tidak gelap gulita agar tidak memicu bayangan membingungkan, dan tidak silau).",
+            "Bicara dengan nada suara pelan, gunakan kalimat pendek sederhana, dan sebutkan waktu/tempat secara lembut.",
+            "Jangan mendebat halusinasi; alihkan perhatian dengan sentuhan tangan lembut atau doa/musik tenang yang disukai pasien.",
+            "Periksa kebutuhan dasar: apakah pasien merasa nyeri, haus, popok basah, atau ingin BAK/BAB."
+          ],
+          "avoid_actions": [
+            "JANGAN menyalakan TV keras atau mengganti-ganti banyak pengunjung sekaligus.",
+            "JANGAN mengubah dosis obat rutin tanpa petunjuk dokter."
+          ],
+          "escalate_trigger": "Hubungi dokter bila kebingungan memburuk cepat, halusinasi makin menakutkan, atau pasien tidak tidur > 48 jam."
+        }
+      }
+    },
+    {
+      "tree_id": "demam_infeksi",
+      "symptom_label": "Demam / Infeksi",
+      "short_desc": "Suhu tubuh meningkat ≥ 38,0°C, meriang, atau tanda infeksi lokal",
+      "icon": "thermometer",
+      "accent": "emerald",
+      "initial_node": "Q1_RED_FLAGS",
+      "nodes": {
+        "Q1_RED_FLAGS": {
+          "node_id": "Q1_RED_FLAGS",
+          "type": "red_flag_check",
+          "question": "Ukur suhu dengan termometer. Apakah terdapat SALAH SATU kondisi darurat berikut?",
+          "helper_note": "PERHATIAN KHUSUS: Demam pada pasien kemoterapi dapat merupakan Demam Neutropenia yang wajib ditangani di IGD dalam hitungan jam.",
+          "red_flag_items": [
+            "Suhu ≥ 38,0°C pada pasien yang SEDANG atau BARU menjalani kemoterapi (dalam 2–4 minggu terakhir)",
+            "Menggigil hebat hingga tubuh bergetar tak terkendali",
+            "Tampak linglung mendadak, sangat lemas tidak mampu duduk, atau tekanan darah turun drastis (hipotensi)",
+            "Disertai sesak napas cepat atau bibir pucat/kebiruan"
+          ],
+          "on_any_checked": "OUTCOME_RED",
+          "on_none_checked": "Q2_YELLOW_CHECK"
+        },
+        "Q2_YELLOW_CHECK": {
+          "node_id": "Q2_YELLOW_CHECK",
+          "type": "question",
+          "question": "Untuk pasien yang TIDAK sedang menjalani kemoterapi, apakah ada kondisi berikut?",
+          "options": [
+            {
+              "label": "Suhu ≥ 38,0°C yang bertahan > 24 jam",
+              "next_node": "OUTCOME_YELLOW"
+            },
+            {
+              "label": "Ada tanda infeksi lokal (luka/selang bernanah/kemerahan, nyeri saat BAK, atau batuk dahak kuning/hijau)",
+              "next_node": "OUTCOME_YELLOW"
+            },
+            {
+              "label": "Hangat ringan (< 38,0°C) atau baru muncul < 24 jam tanpa kemoterapi & pasien sadar baik",
+              "next_node": "OUTCOME_GREEN"
+            }
+          ]
+        },
+        "OUTCOME_RED": {
+          "node_id": "OUTCOME_RED",
+          "type": "outcome",
+          "urgency": "RED",
+          "headline": "Darurat Risiko Neutropenia / Sepsis — Segera ke IGD Sekarang",
+          "calming_message": "Demam ≥ 38,0°C pasca-kemoterapi atau disertai menggigil hebat/linglung adalah keadaan darurat onkologi yang tidak boleh ditunggu di rumah.",
+          "immediate_actions": [
+            "Segera berangkat ke IGD rumah sakit atau hubungi 119 sekarang.",
+            "Setibanya di triase IGD, langsung sampaikan kalimat penting ini: 'Pasien kanker sedang/baru kemoterapi dan mengalami demam ≥ 38 derajat'.",
+            "Bawa kartu/jadwal kemoterapi terakhir serta daftar obat rutin pasien."
+          ],
+          "avoid_actions": [
+            "JANGAN hanya memberi obat penurun panas lalu menunggu sampai besok pagi karena dapat menyamarkan tanda infeksi serius.",
+            "JANGAN mengompres dengan air es atau alkohol."
+          ],
+          "escalate_trigger": "Eskalasi darurat langsung — menuju IGD."
+        },
+        "OUTCOME_YELLOW": {
+          "node_id": "OUTCOME_YELLOW",
+          "type": "outcome",
+          "urgency": "YELLOW",
+          "headline": "Demam ≥ 38,0°C > 24 Jam / Tanda Infeksi Lokal — Kontak Dokter 2–12 Jam",
+          "calming_message": "Sumber demam perlu diperiksa oleh dokter agar pasien mendapatkan penanganan yang tepat.",
+          "immediate_actions": [
+            "Hubungi Dokter Onkologi atau Tim Paliatif dalam 2–12 jam; sampaikan hasil ukur suhu dan gejala lokal yang terlihat.",
+            "Berikan kompres air hangat (suam-suam kuku) di lipat ketiak atau dahi dan kenakan pakaian tipis menyerap keringat.",
+            "Bantu pasien minum air putih/cairan lebih sering sedikit demi sedikit dan ukur ulang suhu tiap 2 jam."
+          ],
+          "avoid_actions": [
+            "JANGAN memulai antibiotik sisa di rumah tanpa resep/instruksi dokter.",
+            "JANGAN mengompres dengan air es/dingin atau alkohol karena memicu menggigil dan penyempitan pembuluh darah."
+          ],
+          "escalate_trigger": "Segera ke IGD bila muncul menggigil hebat, linglung, sesak napas, atau pasien riwayat kemo baru."
+        },
+        "OUTCOME_GREEN": {
+          "node_id": "OUTCOME_GREEN",
+          "type": "outcome",
+          "urgency": "GREEN",
+          "headline": "Perawatan Nyaman Demam Ringan di Rumah & Cek Suhu Tiap 2 Jam",
+          "calming_message": "Tidak ada riwayat kemoterapi baru maupun tanda sepsis. Lakukan perawatan nyaman dan pantau suhu secara berkala.",
+          "timer_minutes": 120,
+          "immediate_actions": [
+            "Kompres lembut menggunakan AIR HANGAT (suam-suam kuku) di dahi atau lipatan ketiak.",
+            "Ganti pakaian pasien dengan bahan katun tipis yang nyaman dan jaga suhu kamar sejuk berventilasi baik.",
+            "Perbanyak asupan cairan (air putih, kuah sup hangat, atau teh encer) sedikit-sedikit tapi sering.",
+            "Cek ulang suhu tubuh dengan termometer setiap 2 jam dan catat perkembangannya."
+          ],
+          "avoid_actions": [
+            "DILARANG mengompres dengan air es atau alkohol gosok.",
+            "JANGAN menyelimuti pasien dengan selimut tebal berlapis-lapis saat suhu tubuh sedang naik."
+          ],
+          "escalate_trigger": "Hubungi dokter bila suhu mencapai ≥ 38,0°C lebih dari 24 jam; segera ke IGD bila menggigil hebat, linglung, atau baru kemoterapi."
+        }
+      }
+    }
+  ]
+}

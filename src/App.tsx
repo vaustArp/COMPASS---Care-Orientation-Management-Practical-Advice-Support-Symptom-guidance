@@ -3,11 +3,13 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import type { Session } from '@supabase/supabase-js';
 import {
   Activity,
+  ArrowLeft,
   BookOpen,
   ClipboardList,
   Compass,
   Home,
   Loader2,
+  PhoneCall,
 } from 'lucide-react';
 import {
   clearLocalUserData,
@@ -37,7 +39,8 @@ import {
 } from './services/medicationEngine';
 import { downloadMedicationAlarmIcs } from './services/calendarAlarm';
 import { runClinicalAnalytics } from './services/analyticsEngine';
-import { getCurrentHHMM, getLocalDateKey } from './utils/dateUtils';
+import { getLocalDateKey } from './utils/dateUtils';
+import { generateEntityId } from './utils/idUtils';
 import { AuthScreen } from './components/AuthScreen';
 import { OnboardingScreen } from './components/OnboardingScreen';
 import { HomeTab } from './components/HomeTab';
@@ -59,8 +62,10 @@ const CONSENT_STORAGE_KEY = 'compass_prototype_consent_v2';
 
 function checkIsStandalonePwa(): boolean {
   if (typeof window === 'undefined') return false;
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('standalone') === '1') return true;
+  if (import.meta.env.DEV) {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('standalone') === '1') return true;
+  }
   const iosStandalone = Boolean(
     (window.navigator as unknown as { standalone?: boolean }).standalone
   );
@@ -70,8 +75,10 @@ function checkIsStandalonePwa(): boolean {
 
 function checkInitialConsent(): boolean {
   if (typeof window === 'undefined') return true;
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('skip_consent') === '1') return true;
+  if (import.meta.env.DEV) {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('skip_consent') === '1') return true;
+  }
   try {
     return localStorage.getItem(CONSENT_STORAGE_KEY) === 'accepted';
   } catch {
@@ -85,6 +92,7 @@ export function App() {
   const [authChecking, setAuthChecking] = useState<boolean>(Boolean(supabase));
   const [hydratingCloud, setHydratingCloud] = useState<boolean>(false);
   const [schemaMissing, setSchemaMissing] = useState<boolean>(false);
+  const [emergencyOfflineMode, setEmergencyOfflineMode] = useState<boolean>(false);
   const hydratedUserIdRef = useRef<string | null>(null);
 
   // Main Navigation State
@@ -110,7 +118,12 @@ export function App() {
   const [manifest, setManifest] = useState<ContentManifest | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [dueBannerSchedule, setDueBannerSchedule] = useState<MedicationSchedule | null>(null);
+  const [dueBannerQueue, setDueBannerQueue] = useState<MedicationSchedule[]>([]);
+  const dueBannerSchedule = dueBannerQueue[0] ?? null;
+
+  const dismissBannerSchedule = (scheduleId: string) => {
+    setDueBannerQueue((prev) => prev.filter((s) => s.schedule_id !== scheduleId));
+  };
 
   const notifiedTodayRef = useRef<Set<string>>(new Set());
 
@@ -193,7 +206,9 @@ export function App() {
           res.restoredCounts.esasLogs +
           res.restoredCounts.medSchedules +
           res.restoredCounts.triageSessions;
-        if (res.onboardingCompleted && totalRestored > 0) {
+        if (res.partialError) {
+          showToast('Sebagian data cloud gagal dimuat. Menggunakan catatan lokal yang tersedia.');
+        } else if (res.onboardingCompleted && totalRestored > 0) {
           showToast(`Data perawatan Anda berhasil dipulihkan dari akun.`);
         }
       })
@@ -266,33 +281,47 @@ export function App() {
 
   useEffect(() => {
     if (!isOnboardingCompleted || !profile.notif_enabled) return;
-    const currentHHMM = getCurrentHHMM(nowTick);
+
+    const newlyDue: MedicationSchedule[] = [];
 
     for (const item of evaluatedSchedules) {
-      if (item.status === 'DONE') continue;
-      const notifKey = `${todayKey}-${item.schedule.schedule_id}-${currentHHMM}`;
+      if (item.status === 'DONE' || item.status === 'SNOOZED') continue;
 
-      const latestSnoozeExpired = todayEvents.some(
+      const scheduleKey = `${todayKey}-${item.schedule.schedule_id}`;
+      // Trigger within 0..5 min window so brief tab sleep never drops an exact-minute reminder
+      const isWithinDueWindow = item.status === 'DUE' && item.deltaMinutes >= 0 && item.deltaMinutes <= 5;
+
+      const expiredSnooze = todayEvents.find(
         (ev) =>
           ev.schedule_id === item.schedule.schedule_id &&
           ev.status === 'snoozed' &&
           typeof ev.snoozed_until === 'number' &&
           ev.snoozed_until <= nowTick.getTime() &&
-          nowTick.getTime() - ev.snoozed_until < 60_000
+          nowTick.getTime() - ev.snoozed_until < 5 * 60_000
       );
 
-      if (
-        (item.schedule.time_hhmm === currentHHMM || latestSnoozeExpired) &&
-        !notifiedTodayRef.current.has(notifKey)
-      ) {
-        notifiedTodayRef.current.add(notifKey);
-        setDueBannerSchedule(item.schedule);
-        playSoftMedicationChime();
-        triggerNativeMedicationNotification(
-          item.schedule.med_name,
-          item.schedule.dose_label
-        );
-        break;
+      const snoozeKey = expiredSnooze
+        ? `${scheduleKey}-snooze-${expiredSnooze.snoozed_until}`
+        : null;
+
+      if (snoozeKey && !notifiedTodayRef.current.has(snoozeKey)) {
+        notifiedTodayRef.current.add(snoozeKey);
+        newlyDue.push(item.schedule);
+      } else if (isWithinDueWindow && !notifiedTodayRef.current.has(scheduleKey)) {
+        notifiedTodayRef.current.add(scheduleKey);
+        newlyDue.push(item.schedule);
+      }
+    }
+
+    if (newlyDue.length > 0) {
+      setDueBannerQueue((prev) => {
+        const existingIds = new Set(prev.map((s) => s.schedule_id));
+        const additions = newlyDue.filter((s) => !existingIds.has(s.schedule_id));
+        return additions.length > 0 ? [...prev, ...additions] : prev;
+      });
+      playSoftMedicationChime();
+      for (const sched of newlyDue) {
+        triggerNativeMedicationNotification(sched.med_name, sched.dose_label);
       }
     }
   }, [
@@ -312,9 +341,10 @@ export function App() {
         medSchedules,
         medEvents,
         triageSessions,
+        topKeys: profile.top_3_symptoms,
         nowDate: nowTick,
       }),
-    [rangeDays, esasLogs, medSchedules, medEvents, triageSessions, nowTick]
+    [rangeDays, esasLogs, medSchedules, medEvents, triageSessions, profile.top_3_symptoms, nowTick]
   );
 
   const triggerHaptic = () => {
@@ -377,7 +407,7 @@ export function App() {
     triggerHaptic();
     const now = new Date();
     const ev: MedicationEvent = {
-      med_event_id: `medev-${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
+      med_event_id: generateEntityId('medev'),
       timestamp: now.toISOString(),
       date_key: getLocalDateKey(now),
       schedule_id: schedule.schedule_id,
@@ -387,9 +417,7 @@ export function App() {
       snoozed_until: null,
     };
     await saveMedEventLocalAndCloud(ev);
-    if (dueBannerSchedule?.schedule_id === schedule.schedule_id) {
-      setDueBannerSchedule(null);
-    }
+    dismissBannerSchedule(schedule.schedule_id);
     setNowTick(new Date());
     showToast(`${schedule.med_name} ditandai sudah diminum.`);
   };
@@ -399,7 +427,7 @@ export function App() {
     const now = new Date();
     const snoozeTarget = now.getTime() + 15 * 60_000;
     const ev: MedicationEvent = {
-      med_event_id: `snooze-${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
+      med_event_id: generateEntityId('snooze'),
       timestamp: now.toISOString(),
       date_key: getLocalDateKey(now),
       schedule_id: schedule.schedule_id,
@@ -409,9 +437,7 @@ export function App() {
       snoozed_until: snoozeTarget,
     };
     await saveMedEventLocalAndCloud(ev);
-    if (dueBannerSchedule?.schedule_id === schedule.schedule_id) {
-      setDueBannerSchedule(null);
-    }
+    dismissBannerSchedule(schedule.schedule_id);
     setNowTick(new Date());
     showToast(`Pengingat ${schedule.med_name} ditunda 15 menit.`);
   };
@@ -464,11 +490,51 @@ export function App() {
     );
   }
 
-  // 2. Authentication Gate: Require Login / Sign Up before accessing COMPASS
+  // 2. Authentication Gate with Immediate Offline Emergency Triage Escape Hatch
   if (supabase && !session) {
+    if (emergencyOfflineMode) {
+      return (
+        <div className="smartphone-shell min-h-[100dvh] px-3.5 pt-safe-top pb-8">
+          <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-rose-950">
+            <button
+              type="button"
+              onClick={() => setEmergencyOfflineMode(false)}
+              className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-white px-3 text-xs font-bold text-slate-800 border border-slate-200"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Masuk Akun
+            </button>
+            <a
+              href="tel:119"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 text-xs font-extrabold text-white"
+            >
+              <PhoneCall className="h-3.5 w-3.5" />
+              Darurat 119
+            </a>
+          </div>
+          <TriageTab
+            profile={DEFAULT_PATIENT_PROFILE}
+            recentSessions={triageSessions}
+            initialMode="fsm"
+            initialTreeId={null}
+            onClearInitialTree={() => {}}
+          />
+          <FirstRunDisclaimerModal
+            isOpen={!hasAcceptedConsent}
+            onAccept={handleAcceptConsent}
+          />
+        </div>
+      );
+    }
+
     return (
       <>
-        <AuthScreen />
+        <AuthScreen
+          onOpenEmergencyOffline={() => {
+            triggerHaptic();
+            setEmergencyOfflineMode(true);
+          }}
+        />
         <FirstRunDisclaimerModal
           isOpen={!hasAcceptedConsent}
           onAccept={handleAcceptConsent}
@@ -525,7 +591,11 @@ export function App() {
           dueSchedule={dueBannerSchedule}
           onMarkTaken={handleMarkMedTaken}
           onSnooze15m={handleSnoozeMed15m}
-          onDismiss={() => setDueBannerSchedule(null)}
+          onDismiss={() => {
+            if (dueBannerSchedule) {
+              dismissBannerSchedule(dueBannerSchedule.schedule_id);
+            }
+          }}
         />
 
         {toastMessage && (
@@ -644,6 +714,7 @@ export function App() {
                 <button
                   key={id}
                   type="button"
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => {
                     triggerHaptic();
                     setActiveTab(id);

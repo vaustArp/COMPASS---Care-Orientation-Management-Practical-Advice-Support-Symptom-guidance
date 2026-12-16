@@ -50,12 +50,20 @@ export function buildMedicationCalendarIcs(
 
   for (const sched of active) {
     const dtStart = formatIcsLocalDateTime(baseDate, sched.time_hhmm);
-    // 15-minute event window
+    // 15-minute event window with proper midnight rollover (RFC 5545 compliant DTEND > DTSTART)
     const [hNum, mNum] = sched.time_hhmm.split(':').map((v) => Number.parseInt(v, 10) || 0);
-    const totalEndMin = (hNum * 60 + mNum + 15) % (24 * 60);
-    const endHH = String(Math.floor(totalEndMin / 60)).padStart(2, '0');
-    const endMM = String(totalEndMin % 60).padStart(2, '0');
-    const dtEnd = formatIcsLocalDateTime(baseDate, `${endHH}:${endMM}`);
+    const endDate = new Date(
+      baseDate.getFullYear(),
+      baseDate.getMonth(),
+      baseDate.getDate(),
+      hNum,
+      mNum + 15,
+      0,
+      0
+    );
+    const endHH = String(endDate.getHours()).padStart(2, '0');
+    const endMM = String(endDate.getMinutes()).padStart(2, '0');
+    const dtEnd = formatIcsLocalDateTime(endDate, `${endHH}:${endMM}`);
 
     const summary = escapeIcsText(`Obat ${patientNickname}: ${sched.med_name}`);
     const description = escapeIcsText(

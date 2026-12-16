@@ -67,7 +67,16 @@ export interface AdherenceAnalytics {
   activeSchedulesCount: number;
   doneTodayCount: number;
   overdueTodayCount: number;
-  adherenceTodayPercent: number;
+  adherenceTodayPercent: number | null;
+  windowTakenCount: number;
+  windowExpectedCount: number;
+  adherenceWindowPercent: number | null;
+}
+
+export interface OtherSymptomAnalytics {
+  label: string;
+  windowAvg: number;
+  windowPeak: number;
 }
 
 export interface TodayComparisonMetric {
@@ -83,6 +92,7 @@ export interface FullClinicalAnalytics {
   startDateKey: string;
   endDateKey: string;
   dimensions: DimensionAnalytics[];
+  otherSymptom: OtherSymptomAnalytics | null;
   top3Dimensions: DimensionAnalytics[];
   deterioratingDimensions: DimensionAnalytics[];
   rescue: RescueAnalytics;
@@ -163,6 +173,7 @@ export function runClinicalAnalytics(params: {
   medSchedules: MedicationSchedule[];
   medEvents: MedicationEvent[];
   triageSessions: TriageSession[];
+  topKeys?: Array<keyof EsasScores>;
   nowDate?: Date;
 }): FullClinicalAnalytics {
   const nowDate = params.nowDate ?? new Date();
@@ -247,6 +258,19 @@ export function runClinicalAnalytics(params: {
     : dimensions.slice(0, 3);
 
   const deterioratingDimensions = dimensions.filter((d) => d.deteriorationFlag);
+
+  // 10th ESAS-R Dimension ("Gejala Tambahan" e.g. Sembelit / Konstipasi)
+  const otherEntries = windowEsas.filter((l) => (l.scores.other_score ?? 0) > 0);
+  const otherSymptom: OtherSymptomAnalytics | null =
+    otherEntries.length > 0
+      ? {
+          label:
+            otherEntries.find((l) => l.other_label.trim())?.other_label.trim() ||
+            'Gejala Tambahan',
+          windowAvg: mean(otherEntries.map((l) => l.scores.other_score)) ?? 0,
+          windowPeak: Math.max(...otherEntries.map((l) => l.scores.other_score)),
+        }
+      : null;
 
   // ENGINE 2: Breakthrough Load & Rescue Effectiveness (ΔS)
   const cutoff24hIso = new Date(nowDate.getTime() - 24 * 60 * 60 * 1000).toISOString();
@@ -340,7 +364,7 @@ export function runClinicalAnalytics(params: {
   const dominantTimeBlock =
     dominantCandidate && dominantCandidate.count > 0 ? dominantCandidate : null;
 
-  // ENGINE 4: Medication Adherence Engine
+  // ENGINE 4: Medication Adherence Engine (Today + Selected Range Window)
   const activeSchedules = params.medSchedules.filter((s) => s.active_flag);
   const todayEvents = params.medEvents.filter((e) => e.date_key === endDateKey);
   const evaluatedToday = activeSchedules.map((s) =>
@@ -351,7 +375,38 @@ export function runClinicalAnalytics(params: {
   const adherenceTodayPercent =
     activeSchedules.length > 0
       ? Math.round((doneTodayCount / activeSchedules.length) * 100)
-      : 100;
+      : null;
+
+  let windowExpectedCount = 0;
+  let windowTakenCount = 0;
+  const takenScheduledKeys = new Set(
+    params.medEvents
+      .filter(
+        (ev) =>
+          ev.med_type === 'scheduled' &&
+          ev.status === 'taken' &&
+          ev.schedule_id &&
+          ev.date_key >= startDateKey &&
+          ev.date_key <= endDateKey
+      )
+      .map((ev) => `${ev.date_key}:${ev.schedule_id}`)
+  );
+
+  for (const sched of activeSchedules) {
+    const createdDate = new Date(sched.created_at);
+    const createdKey = Number.isNaN(createdDate.getTime())
+      ? startDateKey
+      : getLocalDateKey(createdDate);
+    for (const dk of dateKeysInWindow) {
+      if (dk < createdKey) continue;
+      windowExpectedCount += 1;
+      if (takenScheduledKeys.has(`${dk}:${sched.schedule_id}`)) {
+        windowTakenCount += 1;
+      }
+    }
+  }
+  const adherenceWindowPercent =
+    windowExpectedCount > 0 ? Math.round((windowTakenCount / windowExpectedCount) * 100) : null;
 
   const urgentTriageSessions = windowTriage
     .filter((t) => t.urgency_result === 'RED' || t.urgency_result === 'YELLOW')
@@ -380,6 +435,7 @@ export function runClinicalAnalytics(params: {
     startDateKey,
     endDateKey,
     dimensions,
+    otherSymptom,
     top3Dimensions,
     deterioratingDimensions,
     rescue,
@@ -390,9 +446,16 @@ export function runClinicalAnalytics(params: {
       doneTodayCount,
       overdueTodayCount,
       adherenceTodayPercent,
+      windowTakenCount,
+      windowExpectedCount,
+      adherenceWindowPercent,
     },
     urgentTriageSessions,
-    todayComparison: computeTodayComparison(params.esasLogs, ['pain', 'sob', 'tired'], nowDate),
+    todayComparison: computeTodayComparison(
+      params.esasLogs,
+      params.topKeys && params.topKeys.length > 0 ? params.topKeys : ['pain', 'sob', 'tired'],
+      nowDate
+    ),
     priorityFlags,
   };
 }
@@ -413,9 +476,14 @@ export function generateWhatsAppBriefText(params: {
   lines.push(`Pasien: *${profile.nickname}*`);
   lines.push(`Pendamping: ${profile.caregiver_name}`);
   lines.push(`Periode: ${analytics.startDateKey} s/d ${analytics.endDateKey} (${analytics.rangeDays} Hari)`);
-  lines.push(
-    `Kepatuhan Obat Hari Ini: ${analytics.adherence.adherenceTodayPercent}% (${analytics.adherence.doneTodayCount}/${analytics.adherence.activeSchedulesCount} jadwal, Terlewat >30m: ${analytics.adherence.overdueTodayCount})`
-  );
+  const adherenceText =
+    analytics.adherence.activeSchedulesCount > 0
+      ? `Hari ini ${analytics.adherence.adherenceTodayPercent}% (${analytics.adherence.doneTodayCount}/${analytics.adherence.activeSchedulesCount} jadwal, Terlewat >30m: ${analytics.adherence.overdueTodayCount})` +
+        (analytics.adherence.adherenceWindowPercent !== null
+          ? ` | Periode ${analytics.rangeDays} Hr: ${analytics.adherence.adherenceWindowPercent}% (${analytics.adherence.windowTakenCount}/${analytics.adherence.windowExpectedCount})`
+          : '')
+      : 'Belum ada jadwal obat rutin tercatat';
+  lines.push(`Kepatuhan Obat: ${adherenceText}`);
 
   if (analytics.priorityFlags.length > 0) {
     lines.push('');
@@ -432,6 +500,11 @@ export function generateWhatsAppBriefText(params: {
       );
     }
   });
+  if (analytics.otherSymptom) {
+    lines.push(
+      `• ${analytics.otherSymptom.label}: Rata ${analytics.otherSymptom.windowAvg}/10 | Puncak ${analytics.otherSymptom.windowPeak}/10`
+    );
+  }
 
   if (analytics.dominantTimeBlock) {
     lines.push(

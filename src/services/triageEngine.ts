@@ -5,7 +5,9 @@ import type {
 } from '../types/clinical';
 import { db } from '../db/database';
 import { saveTriageSessionLocalAndCloud } from './cloudSync';
+import { supabase } from './supabaseClient';
 import { getTimeBlock } from '../utils/dateUtils';
+import { generateEntityId } from '../utils/idUtils';
 
 export const SYMPTOM_LABELS: Record<DetectedSymptomKey, string> = {
   nyeri_mendadak: 'Nyeri Mendadak',
@@ -16,48 +18,171 @@ export const SYMPTOM_LABELS: Record<DetectedSymptomKey, string> = {
   lainnya: 'Keluhan Umum Paliatif',
 };
 
-const RED_FLAG_PATTERNS: Array<{ keyword: string; label: string; symptom?: DetectedSymptomKey }> = [
-  { keyword: 'biru', label: 'Bibir/jari tampak kebiruan (sianosis)', symptom: 'sesak_napas' },
-  { keyword: 'sianosis', label: 'Tanda sianosis (kekurangan oksigen akut)', symptom: 'sesak_napas' },
-  { keyword: 'nyeri dada', label: 'Nyeri dada akut', symptom: 'nyeri_mendadak' },
-  { keyword: 'pingsan', label: 'Penurunan kesadaran / pingsan', symptom: 'delirium' },
-  { keyword: 'tidak sadar', label: 'Pasien tidak sadar / sulit dibangunkan', symptom: 'delirium' },
-  { keyword: 'sulit dibangunkan', label: 'Penurunan kesadaran akut', symptom: 'delirium' },
-  { keyword: 'kejang', label: 'Kejang akut', symptom: 'delirium' },
-  { keyword: 'muntah darah', label: 'Muntah bercampur darah segar', symptom: 'mual_muntah' },
-  { keyword: 'muntah hitam', label: 'Muntah berwarna hitam pekat (seperti kopi)', symptom: 'mual_muntah' },
-  { keyword: 'seperti kopi', label: 'Muntah hitam seperti bubuk kopi', symptom: 'mual_muntah' },
-  { keyword: 'kemo', label: 'Keluhan akut / risiko demam neutropenia pasca-kemoterapi', symptom: 'demam_infeksi' },
-  { keyword: 'kemoterapi', label: 'Keluhan akut pada pasien sedang/baru kemoterapi', symptom: 'demam_infeksi' },
-  { keyword: 'tidak bisa bicara', label: 'Sesak berat hingga tidak mampu bicara 2–3 kata', symptom: 'sesak_napas' },
-  { keyword: '2 kata', label: 'Tidak sanggup mengucapkan 2–3 kata per napas', symptom: 'sesak_napas' },
-  { keyword: '3 kata', label: 'Tidak sanggup mengucapkan 2–3 kata per napas', symptom: 'sesak_napas' },
-  { keyword: 'kaki lemah', label: 'Kelemahan tungkai mendadak (curiga kompresi saraf tulang belakang)', symptom: 'nyeri_mendadak' },
-  { keyword: 'lumpuh', label: 'Kelemahan anggota gerak mendadak', symptom: 'nyeri_mendadak' },
-  { keyword: 'perut papan', label: 'Perut keras seperti papan', symptom: 'nyeri_mendadak' },
-  { keyword: 'spo2 8', label: 'Saturasi oksigen (SpO2) < 90%', symptom: 'sesak_napas' },
-  { keyword: 'melukai diri', label: 'Delirium agresif berisiko cedera', symptom: 'delirium' },
+interface RedFlagRule {
+  pattern: RegExp;
+  label: string;
+  symptom: DetectedSymptomKey;
+  checkNegation: boolean;
+}
+
+const NEGATION_WORD_RE = /^(?:tidak|tak|bukan|tanpa|belum|nggak|enggak|gak|ga|nihil)$/;
+const CLAUSE_BOUNDARY_RE = /[.,;!?]|\b(?:tapi|tetapi|namun|melainkan|sedangkan)\b/g;
+
+function isNegatedBefore(text: string, matchIndex: number): boolean {
+  const before = text.slice(0, matchIndex);
+  let clauseStart = 0;
+  CLAUSE_BOUNDARY_RE.lastIndex = 0;
+  let boundaryMatch: RegExpExecArray | null;
+  while ((boundaryMatch = CLAUSE_BOUNDARY_RE.exec(before)) !== null) {
+    clauseStart = boundaryMatch.index + boundaryMatch[0].length;
+  }
+
+  const clausePrefix = before.slice(clauseStart).trim();
+  if (!clausePrefix) return false;
+
+  const words = clausePrefix.split(/\s+/).slice(-3);
+  return words.some((w) => NEGATION_WORD_RE.test(w.replace(/[^a-z]/g, '')));
+}
+
+function hasAffirmativeMatch(text: string, pattern: RegExp, checkNegation: boolean): boolean {
+  const flags = pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`;
+  const re = new RegExp(pattern.source, flags);
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(text)) !== null) {
+    if (!checkNegation || !isNegatedBefore(text, match.index)) {
+      return true;
+    }
+    if (match[0].length === 0) {
+      re.lastIndex += 1;
+    }
+  }
+  return false;
+}
+
+const RED_FLAG_RULES: RedFlagRule[] = [
+  {
+    pattern: /\b(?:biru|kebiruan|membiru|sianosis)\b/,
+    label: 'Bibir/jari tampak kebiruan (sianosis)',
+    symptom: 'sesak_napas',
+    checkNegation: true,
+  },
+  {
+    pattern:
+      /\b(?:nyeri\s+dada|sakit\s+dada|dada\s+(?:nyeri|sakit|tertekan|seperti\s+ditekan|terhimpit))\b/,
+    label: 'Nyeri dada akut',
+    symptom: 'nyeri_mendadak',
+    checkNegation: true,
+  },
+  {
+    pattern: /\b(?:pingsan|koma|kolaps)\b/,
+    label: 'Penurunan kesadaran / pingsan',
+    symptom: 'delirium',
+    checkNegation: true,
+  },
+  {
+    pattern:
+      /\b(?:tidak|tak|nggak|gak)\s+(?:sadar|sadarkan\s+diri|merespons|merespon)\b|\b(?:sulit|susah)\s+dibangunkan\b|\bpenurunan\s+kesadaran\b/,
+    label: 'Pasien tidak sadar / sulit dibangunkan',
+    symptom: 'delirium',
+    checkNegation: false,
+  },
+  {
+    pattern: /\b(?:kejang|kelojotan)\b/,
+    label: 'Kejang akut',
+    symptom: 'delirium',
+    checkNegation: true,
+  },
+  {
+    pattern: /\bmuntah\s+(?:\w+\s+){0,2}darah\b/,
+    label: 'Muntah bercampur darah segar',
+    symptom: 'mual_muntah',
+    checkNegation: true,
+  },
+  {
+    pattern: /\b(?:muntah\s+(?:\w+\s+){0,2}(?:hitam|kehitaman)|seperti\s+(?:bubuk\s+)?kopi)\b/,
+    label: 'Muntah berwarna hitam pekat (seperti kopi)',
+    symptom: 'mual_muntah',
+    checkNegation: true,
+  },
+  {
+    pattern:
+      /\b(?:tidak|tak|gak|nggak|sulit|susah)\s+(?:bisa|mampu|sanggup)\s+(?:bicara|berbicara|ngomong|ucap|mengucapkan)\b|\b(?:2|3|dua|tiga)\s*kata\b/,
+    label: 'Sesak berat hingga tidak mampu bicara 2–3 kata per napas',
+    symptom: 'sesak_napas',
+    checkNegation: false,
+  },
+  {
+    pattern:
+      /\b(?:kaki\s+(?:\w+\s+){0,2}(?:lemah|lumpuh|mati\s+rasa)|(?:kelemahan|lumpuh)\s+(?:\w+\s+){0,2}(?:kaki|tungkai|separuh)|lumpuh|inkontinensia)\b/,
+    label: 'Kelemahan tungkai mendadak / curiga kompresi saraf tulang belakang',
+    symptom: 'nyeri_mendadak',
+    checkNegation: true,
+  },
+  {
+    pattern: /\b(?:tidak|tak|gak|nggak)\s+(?:bisa|mampu)\s+menahan\s+(?:bab|bak|kencing)\b/,
+    label: 'Inkontinensia akut (tidak bisa menahan BAB/BAK)',
+    symptom: 'nyeri_mendadak',
+    checkNegation: false,
+  },
+  {
+    pattern: /\bperut\s+(?:\w+\s+){0,3}(?:keras|papan)\b/,
+    label: 'Perut keras seperti papan',
+    symptom: 'nyeri_mendadak',
+    checkNegation: true,
+  },
+  {
+    pattern: /\b(?:menggigil\s+(?:hebat|keras|parah|tak\s+terkendali)|hipotensi)\b/,
+    label: 'Menggigil hebat / tanda risiko sepsis atau hipotensi',
+    symptom: 'demam_infeksi',
+    checkNegation: true,
+  },
+  {
+    pattern:
+      /\b(?:cedera\s+kepala|benturan\s+kepala|kepala\s+(?:terbentur|terantuk|berdarah))\b/,
+    label: 'Riwayat jatuh / cedera kepala akut',
+    symptom: 'delirium',
+    checkNegation: true,
+  },
+  {
+    pattern: /\b(?:melukai\s+diri|menyakiti\s+diri|mengamuk|agresif\s+(?:hebat|berbahaya))\b/,
+    label: 'Delirium agresif berisiko cedera',
+    symptom: 'delirium',
+    checkNegation: true,
+  },
 ];
 
-const YELLOW_KEYWORDS: string[] = [
-  'skala 7',
-  'skala 8',
-  'skala 9',
-  'skala 10',
-  '3x',
-  '3 kali',
-  'tiga kali',
-  'morfin',
-  'morpin',
-  'nyeri berat',
-  'nyeri hebat',
-  '12 jam',
-  '24 jam',
-  '48 jam',
-  'dimuntahkan',
-  'halusinasi',
-  'nanah',
-  'pekat',
+const CHEMO_PATTERN = /\b(?:kemo|kemoterapi)\b/;
+const FEVER_SIGN_PATTERN =
+  /\b(?:demam|panas|menggigil|meriang)\b|\b(?:suhu\s*(?:[:=]|tinggi)?\s*)?(?:3[89]|4[0-2])(?:[.,]\d)?\s*(?:°|derajat|c\b)/;
+
+const SPO2_VALUE_RE =
+  /\b(?:spo2|saturasi(?:\s+oksigen)?|oksimeter|oximeter|oksigen)\s*(?:[:=<>]|di\s*bawah|kurang\s*dari|turun(?:\s+ke)?|tinggal|cuma|hanya)?\s*(\d{2,3})\s*%?/g;
+const SPO2_EXPLICIT_LOW_RE =
+  /\b(?:spo2|saturasi(?:\s+oksigen)?)\s*(?:<\s*90|di\s*bawah\s*90|kurang\s*dari\s*90)\b/;
+
+function detectLowSpo2(normalized: string): string | null {
+  SPO2_VALUE_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = SPO2_VALUE_RE.exec(normalized)) !== null) {
+    if (isNegatedBefore(normalized, match.index)) continue;
+    const value = Number.parseInt(match[1], 10);
+    if (Number.isFinite(value) && value >= 40 && value < 90) {
+      return `Saturasi oksigen (SpO2) rendah (${value}% < 90%)`;
+    }
+  }
+  if (hasAffirmativeMatch(normalized, SPO2_EXPLICIT_LOW_RE, true)) {
+    return 'Saturasi oksigen (SpO2) < 90%';
+  }
+  return null;
+}
+
+const YELLOW_PATTERNS: Array<{ pattern: RegExp; checkNegation: boolean }> = [
+  { pattern: /\bskala\s*(?:7|8|9|10)\b/, checkNegation: true },
+  { pattern: /\b(?:3x|3\s*kali|tiga\s*kali)\b/, checkNegation: true },
+  { pattern: /\b(?:morfin|opioid)\b/, checkNegation: true },
+  { pattern: /\bnyeri\s+(?:berat|hebat)\b/, checkNegation: true },
+  { pattern: /\b(?:12|24|48)\s*jam\b/, checkNegation: true },
+  { pattern: /\b(?:dimuntahkan|halusinasi|nanah|pekat)\b/, checkNegation: true },
 ];
 
 function normalizeTriageInput(input: string): string {
@@ -65,29 +190,61 @@ function normalizeTriageInput(input: string): string {
     .toLowerCase()
     .replace(/\bmorpin\b/g, 'morfin')
     .replace(/\bsesek\b/g, 'sesak')
+    .replace(/\bnafas\b/g, 'napas')
     .replace(/\bngos[\s-]*ngosan\b/g, 'sesak')
     .replace(/\bngilu\b/g, 'nyeri')
     .replace(/\bkelojotan\b/g, 'kejang')
     .replace(/\bitem\b/g, 'hitam')
-    .replace(/\bpanas tinggi\b/g, 'demam 38')
+    .replace(/\bpanas\s+tinggi\b/g, 'demam 38 derajat')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
 export function detectSymptomCategory(normalized: string): DetectedSymptomKey {
-  if (/(sesak|napas|nafas|oksigen|spo2|biru|sianosis|ngos)/.test(normalized)) {
+  if (
+    hasAffirmativeMatch(
+      normalized,
+      /\b(?:sesak|napas|oksigen|spo2|saturasi|biru|kebiruan|membiru|sianosis|ngos)\b/,
+      true
+    )
+  ) {
     return 'sesak_napas';
   }
-  if (/(mual|muntah|enek|perut|cairan|dehidrasi)/.test(normalized)) {
+  if (
+    hasAffirmativeMatch(
+      normalized,
+      /\b(?:mual|muntah|enek|perut|cairan|dehidrasi)\b/,
+      true
+    )
+  ) {
     return 'mual_muntah';
   }
-  if (/(bingung|gelisah|melantur|halusinasi|ngaco|delirium|tidur|kejang|pingsan|sadar)/.test(normalized)) {
+  if (
+    hasAffirmativeMatch(
+      normalized,
+      /\b(?:bingung|gelisah|melantur|halusinasi|ngaco|delirium|kejang|pingsan)\b/,
+      true
+    ) ||
+    /\b(?:sulit\s+dibangunkan|(?:tidak|tak|penurunan)\s+(?:sadar|kesadaran))\b/.test(normalized)
+  ) {
     return 'delirium';
   }
-  if (/(demam|panas|suhu|38|menggigil|infeksi|nanah|kemo)/.test(normalized)) {
+  if (
+    hasAffirmativeMatch(
+      normalized,
+      /\b(?:demam|panas|suhu|38|39|menggigil|meriang|infeksi|nanah)\b/,
+      true
+    )
+  ) {
     return 'demam_infeksi';
   }
-  if (/(nyeri|sakit|pegal|morfin|opioid|rescue|dada|tulang)/.test(normalized)) {
+  if (
+    hasAffirmativeMatch(
+      normalized,
+      /\b(?:nyeri|sakit|pegal|morfin|opioid|rescue|dada|tulang)\b/,
+      true
+    )
+  ) {
     return 'nyeri_mendadak';
   }
   return 'lainnya';
@@ -199,26 +356,48 @@ function getSafeGreenProtocol(symptom: DetectedSymptomKey): {
 
 /**
  * Deterministic Local Offline Triage Rule Engine (< 1ms execution).
- * Strict Red-Flag-First evaluation + strict non-goals (No Diagnosis, No Dosage Calculation).
+ * Strict Red-Flag-First evaluation with negation awareness + strict non-goals (No Diagnosis, No Dosage Calculation).
  */
 export function runLocalOfflineTriage(
   rawInput: string,
   rescueCount24h = 0
 ): StructuredTriageResponse {
-  const cleanTranscript = rawInput.trim() || 'Keluhan suara/teks tanpa detail spesifik';
+  const cleanTranscript = rawInput.trim() || 'Keluhan teks tanpa detail spesifik';
   const normalized = normalizeTriageInput(cleanTranscript);
 
   const matchedRedFlags: string[] = [];
   let redSymptomOverride: DetectedSymptomKey | undefined;
 
-  for (const rule of RED_FLAG_PATTERNS) {
-    if (normalized.includes(rule.keyword)) {
-      if (!matchedRedFlags.includes(rule.label)) {
-        matchedRedFlags.push(rule.label);
-      }
-      if (!redSymptomOverride && rule.symptom) {
-        redSymptomOverride = rule.symptom;
-      }
+  const pushRedFlag = (label: string, symptom: DetectedSymptomKey) => {
+    if (!matchedRedFlags.includes(label)) {
+      matchedRedFlags.push(label);
+    }
+    if (!redSymptomOverride) {
+      redSymptomOverride = symptom;
+    }
+  };
+
+  // Check SpO2 < 90% numerically & explicitly
+  const lowSpo2Label = detectLowSpo2(normalized);
+  if (lowSpo2Label) {
+    pushRedFlag(lowSpo2Label, 'sesak_napas');
+  }
+
+  // Check Neutropenic Fever (chemo + fever/chills, both affirmative)
+  if (
+    hasAffirmativeMatch(normalized, CHEMO_PATTERN, true) &&
+    hasAffirmativeMatch(normalized, FEVER_SIGN_PATTERN, true)
+  ) {
+    pushRedFlag(
+      'Demam/menggigil pada pasien sedang/baru kemoterapi (risiko neutropenia darurat)',
+      'demam_infeksi'
+    );
+  }
+
+  // Check remaining Red Flag rules with negation awareness
+  for (const rule of RED_FLAG_RULES) {
+    if (hasAffirmativeMatch(normalized, rule.pattern, rule.checkNegation)) {
+      pushRedFlag(rule.label, rule.symptom);
     }
   }
 
@@ -251,8 +430,10 @@ export function runLocalOfflineTriage(
   }
 
   // 2. YELLOW CHECK (Keywords OR Rescue Dose >= 3x in 24h)
-  const matchedYellow = YELLOW_KEYWORDS.filter((kw) => normalized.includes(kw));
-  if (matchedYellow.length > 0 || rescueCount24h >= 3) {
+  const hasYellowMatch = YELLOW_PATTERNS.some((rule) =>
+    hasAffirmativeMatch(normalized, rule.pattern, rule.checkNegation)
+  );
+  if (hasYellowMatch || rescueCount24h >= 3) {
     const rescueWarning =
       rescueCount24h >= 3
         ? `Tercatat penggunaan rescue dose ${rescueCount24h}x dalam 24 jam terakhir.`
@@ -312,34 +493,75 @@ export async function getRescueCountLast24Hours(nowMs: number = Date.now()): Pro
   return events;
 }
 
+export interface GuardrailOptions {
+  originalText?: string;
+  rescueCount24h?: number;
+}
+
 /**
  * Enforces client-side Clinical Guardrails even on AI proxy responses:
- * - Re-scans transcript for missed Red Flags (never downgrade safety!)
- * - Ensures avoidance of self-dosage modification is always explicit.
+ * - Re-scans BOTH AI transcript and original user text for missed Red Flags (never downgrade safety!)
+ * - Enforces YELLOW minimum when rescueCount24h >= 3.
+ * - Defensively normalizes arrays and ensures avoidance of self-dosage modification is always explicit.
  */
 export function enforceClinicalGuardrails(
-  aiResult: StructuredTriageResponse
+  aiResult: StructuredTriageResponse,
+  options: GuardrailOptions = {}
 ): StructuredTriageResponse {
-  const localCheck = runLocalOfflineTriage(aiResult.transcript || '');
+  const rescueCount24h = options.rescueCount24h ?? 0;
+  const combinedText = [aiResult.transcript || '', options.originalText || '']
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .join('. ');
+
+  const localCheck = runLocalOfflineTriage(combinedText, rescueCount24h);
   if (localCheck.urgency_level === 'RED' && aiResult.urgency_level !== 'RED') {
-    return localCheck;
+    return {
+      ...localCheck,
+      transcript: aiResult.transcript || options.originalText || localCheck.transcript,
+    };
   }
 
-  const hasDosageGuardrail = aiResult.avoid_actions.some((a) =>
+  const rawImmediate = Array.isArray(aiResult.immediate_actions)
+    ? aiResult.immediate_actions.filter((a) => typeof a === 'string' && a.trim().length > 0)
+    : [];
+  const rawAvoid = Array.isArray(aiResult.avoid_actions)
+    ? aiResult.avoid_actions.filter((a) => typeof a === 'string' && a.trim().length > 0)
+    : [];
+  const rawRedFlags = Array.isArray(aiResult.detected_red_flags)
+    ? aiResult.detected_red_flags.filter((r) => typeof r === 'string' && r.trim().length > 0)
+    : [];
+
+  let urgency = aiResult.urgency_level;
+  let headline = aiResult.headline;
+  let calmingMessage = aiResult.calming_message;
+
+  if (rescueCount24h >= 3 && urgency === 'GREEN') {
+    urgency = 'YELLOW';
+    headline = `Frekuensi Obat Ekstra ${rescueCount24h}x/24 Jam — ${headline}`;
+    calmingMessage = `Tercatat penggunaan obat ekstra (rescue dose) ${rescueCount24h}x dalam 24 jam terakhir sehingga disarankan menghubungi dokter dalam 2–12 jam. ${calmingMessage}`;
+  }
+
+  const hasDosageGuardrail = rawAvoid.some((a) =>
     /(dosis|ganda|opioid|morfin|resep)/i.test(a)
   );
   const safeAvoid = hasDosageGuardrail
-    ? aiResult.avoid_actions
+    ? rawAvoid
     : [
-        ...aiResult.avoid_actions,
+        ...rawAvoid,
         'JANGAN mengubah atau menggandakan dosis obat sendiri tanpa instruksi dokter.',
       ];
 
   return {
     ...aiResult,
+    urgency_level: urgency,
+    headline,
+    calming_message: calmingMessage,
+    detected_red_flags: rawRedFlags,
+    immediate_actions:
+      rawImmediate.length > 0 ? rawImmediate : localCheck.immediate_actions,
     avoid_actions: safeAvoid,
-    reassess_minutes:
-      aiResult.urgency_level === 'RED' ? null : (aiResult.reassess_minutes ?? 60),
+    reassess_minutes: urgency === 'RED' ? null : (aiResult.reassess_minutes ?? 60),
   };
 }
 
@@ -350,35 +572,51 @@ export interface HybridTriageInput {
 }
 
 export interface HybridTriageOutcome {
-  result: StructuredTriageResponse;
+  result: StructuredTriageResponse | null;
   source: TriageSession['source'];
   usedFallback: boolean;
-  session: TriageSession;
+  audioUnprocessed?: boolean;
+  session: TriageSession | null;
 }
 
 /**
  * Executes Hybrid Triage (Network-Only Gemini Proxy with 8000ms timeout -> Auto-Fallback Offline Engine)
  * and persists the session automatically to IndexedDB `triage_sessions`.
+ *
+ * CLINICAL SAFETY RULE:
+ * If the user submitted ONLY an audio recording (empty text) and the device is offline or the AI proxy fails,
+ * we NEVER fabricate a GREEN ("safe") verdict for unheard audio. Instead we return `audioUnprocessed: true`
+ * so the UI directs the caregiver immediately to the offline 5-symptom Red-Flag checklist or text input.
  */
 export async function submitHybridTriage(
   input: HybridTriageInput
 ): Promise<HybridTriageOutcome> {
   const rescueCount24h = await getRescueCountLast24Hours();
   const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : false;
+  const trimmedText = input.text.trim();
+  const hasAudio = Boolean(input.audioBase64);
 
   let result: StructuredTriageResponse | null = null;
   let source: TriageSession['source'] = 'offline_local';
   let usedFallback = false;
 
-  if (isOnline && (input.text.trim().length > 0 || input.audioBase64)) {
+  if (isOnline && (trimmedText.length > 0 || hasAudio)) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 8000);
     try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (supabase) {
+        const { data } = await supabase.auth.getSession();
+        if (data.session?.access_token) {
+          headers.Authorization = `Bearer ${data.session.access_token}`;
+        }
+      }
+
       const response = await fetch('/api/triage', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
-          text: input.text.trim(),
+          text: trimmedText,
           audioBase64: input.audioBase64,
           audioMimeType: input.audioMimeType,
           rescueCount24h,
@@ -399,27 +637,45 @@ export async function submitHybridTriage(
         throw new Error('Invalid schema from triage proxy');
       }
 
-      result = enforceClinicalGuardrails(data);
-      source = input.audioBase64 ? 'gemini_voice' : 'gemini_text';
+      result = enforceClinicalGuardrails(data, {
+        originalText: trimmedText,
+        rescueCount24h,
+      });
+      source = hasAudio ? 'gemini_voice' : 'gemini_text';
     } catch {
       usedFallback = true;
-      result = runLocalOfflineTriage(
-        input.text.trim() || 'Rekaman suara keluhan (mode offline fallback)',
-        rescueCount24h
-      );
+      if (!trimmedText && hasAudio) {
+        return {
+          result: null,
+          source: 'offline_local',
+          usedFallback: true,
+          audioUnprocessed: true,
+          session: null,
+        };
+      }
+      result = runLocalOfflineTriage(trimmedText, rescueCount24h);
       source = 'offline_local';
     } finally {
       clearTimeout(timeoutId);
     }
   } else {
     usedFallback = !isOnline;
-    result = runLocalOfflineTriage(input.text, rescueCount24h);
+    if (!trimmedText && hasAudio) {
+      return {
+        result: null,
+        source: 'offline_local',
+        usedFallback: true,
+        audioUnprocessed: true,
+        session: null,
+      };
+    }
+    result = runLocalOfflineTriage(trimmedText, rescueCount24h);
     source = 'offline_local';
   }
 
   const now = new Date();
   const session: TriageSession = {
-    session_id: `trg-${now.getTime()}-${Math.random().toString(36).slice(2, 7)}`,
+    session_id: generateEntityId('trg'),
     timestamp: now.toISOString(),
     source,
     tree_id: result.detected_symptom,

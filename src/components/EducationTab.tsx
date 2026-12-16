@@ -13,10 +13,19 @@ import {
 } from 'lucide-react';
 import type { FactCheckArticle, PatientProfile } from '../types/clinical';
 import {
+  EDUCATION_CHECKLIST_STORAGE_KEY,
+  EDUCATION_ZARIT_STORAGE_KEY,
+} from '../db/database';
+import {
   saveConsultationNoteLocalAndCloud,
   updateProfileFieldsLocalAndCloud,
 } from '../services/cloudSync';
 import { searchFactChecksFuzzy } from '../services/fuzzyFactCheck';
+import {
+  generateEntityId,
+  sanitizePhoneForTel,
+  sanitizePhoneForWhatsApp,
+} from '../utils/idUtils';
 import {
   CAREGIVER_MICRO_GUIDES,
   CONVERSATION_STARTERS,
@@ -44,8 +53,8 @@ const CATEGORIES: Array<FactCheckArticle['category'] | 'SEMUA'> = [
   'Konsep Paliatif',
 ];
 
-const CHECKLIST_STORAGE_KEY = 'compass_microguide_checks_v2';
-const ZARIT_STORAGE_KEY = 'compass_zarit4_scores_v2';
+const CHECKLIST_STORAGE_KEY = EDUCATION_CHECKLIST_STORAGE_KEY;
+const ZARIT_STORAGE_KEY = EDUCATION_ZARIT_STORAGE_KEY;
 
 export const EducationTab: React.FC<EducationTabProps> = ({
   profile,
@@ -86,6 +95,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
   const [contactRole, setContactRole] = useState('Perawat Homecare');
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
+  const [pendingDeleteContactId, setPendingDeleteContactId] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialSearchQuery) {
@@ -122,7 +132,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
 
   const handleAddAgendaFromStarter = async (questionText: string) => {
     await saveConsultationNoteLocalAndCloud({
-      note_id: `note-cs-${Date.now()}`,
+      note_id: generateEntityId('note-cs'),
       created_at: new Date().toISOString(),
       question_text: questionText,
       is_discussed: false,
@@ -137,7 +147,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
     const updatedContacts = [
       ...profile.emergency_contacts,
       {
-        id: `ec-${Date.now()}`,
+        id: generateEntityId('ec'),
         role: contactRole.trim() || 'Kontak Pendamping',
         name: contactName.trim(),
         phone: contactPhone.trim(),
@@ -156,6 +166,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
     await updateProfileFieldsLocalAndCloud({
       emergency_contacts: updatedContacts,
     });
+    setPendingDeleteContactId(null);
     onShowToast('Kontak dihapus.');
   };
 
@@ -329,15 +340,16 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                   {guide.items.map((item) => {
                     const checked = Boolean(checkedItems[item.id]);
                     return (
-                      <label
+                      <button
                         key={item.id}
-                        className="compass-subtle flex min-h-12 cursor-pointer items-start gap-3 rounded-2xl p-3 text-xs"
+                        type="button"
+                        role="checkbox"
+                        aria-checked={checked}
+                        onClick={() => toggleChecklist(item.id)}
+                        className="compass-subtle flex min-h-12 w-full cursor-pointer items-start gap-3 rounded-2xl p-3 text-left text-xs transition active:scale-[0.99]"
                       >
-                        <button
-                          type="button"
-                          role="checkbox"
-                          aria-checked={checked}
-                          onClick={() => toggleChecklist(item.id)}
+                        <span
+                          aria-hidden="true"
                           className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border ${
                             checked
                               ? 'border-emerald-600 bg-emerald-600 text-white'
@@ -345,16 +357,15 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                           }`}
                         >
                           {checked && <Check className="h-3.5 w-3.5" />}
-                        </button>
+                        </span>
                         <span
-                          onClick={() => toggleChecklist(item.id)}
                           className={`leading-relaxed ${
                             checked ? 'line-through compass-ink-muted' : 'compass-ink'
                           }`}
                         >
                           {item.text}
                         </span>
-                      </label>
+                      </button>
                     );
                   })}
                 </div>
@@ -381,8 +392,12 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                 <button
                   type="button"
                   onClick={async () => {
-                    await navigator.clipboard.writeText(cs.script_text);
-                    onShowToast('Skrip komunikasi disalin.');
+                    try {
+                      await navigator.clipboard.writeText(cs.script_text);
+                      onShowToast('Skrip komunikasi disalin.');
+                    } catch {
+                      onShowToast('Browser tidak mengizinkan salin otomatis. Silakan salin manual teks di atas.');
+                    }
                   }}
                   className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-800"
                 >
@@ -473,7 +488,8 @@ export const EducationTab: React.FC<EducationTabProps> = ({
             </h2>
             <div className="mt-3 space-y-2">
               {profile.emergency_contacts.map((c) => {
-                const cleanWa = c.phone.replace(/[^0-9]/g, '').replace(/^0/, '62');
+                const cleanTel = sanitizePhoneForTel(c.phone);
+                const cleanWa = sanitizePhoneForWhatsApp(c.phone);
                 return (
                   <div
                     key={c.id}
@@ -487,13 +503,13 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                     </div>
                     <div className="flex items-center gap-1.5">
                       <a
-                        href={`tel:${c.phone}`}
+                        href={`tel:${cleanTel}`}
                         className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-sky-700 px-3 py-1.5 text-xs font-bold text-white"
                       >
                         <PhoneCall className="h-3.5 w-3.5" />
                         Telepon
                       </a>
-                      {c.phone.length > 5 && (
+                      {cleanWa.length > 5 && (
                         <a
                           href={`https://wa.me/${cleanWa}`}
                           target="_blank"
@@ -503,16 +519,34 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                           WA
                         </a>
                       )}
-                      {c.phone !== '119' && (
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteContact(c.id)}
-                          aria-label={`Hapus kontak ${c.name}`}
-                          className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl text-rose-600"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      )}
+                      {c.phone !== '119' &&
+                        (pendingDeleteContactId === c.id ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => void handleDeleteContact(c.id)}
+                              className="min-h-9 rounded-lg bg-rose-600 px-2.5 text-[11px] font-bold text-white"
+                            >
+                              Hapus
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPendingDeleteContactId(null)}
+                              className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 text-[11px] font-semibold text-slate-700"
+                            >
+                              Batal
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setPendingDeleteContactId(c.id)}
+                            aria-label={`Hapus kontak ${c.name}`}
+                            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl text-rose-600"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        ))}
                     </div>
                   </div>
                 );
@@ -577,7 +611,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                     </p>
                   </div>
                   <a
-                    href={`tel:${dir.phone}`}
+                    href={`tel:${sanitizePhoneForTel(dir.phone)}`}
                     className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-sky-300 bg-sky-50 px-3 py-1.5 font-bold text-sky-900"
                   >
                     <PhoneCall className="h-3.5 w-3.5" />

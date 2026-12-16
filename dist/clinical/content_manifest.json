@@ -1,0 +1,19 @@
+{
+  "manifest_version": "2.0.0",
+  "clinical_version": "2026.12-ID-PAL-v2",
+  "clinical_reviewer": "Tim Konsensus Paliatif Onkologi COMPASS (dr. R. Suryadinata, Sp.PD-KHOM & Ns. D. Kartika, M.Kep)",
+  "last_reviewed": "2026-12-01",
+  "review_expiry_date": "2027-11-30",
+  "resources": {
+    "decision_trees": {
+      "path": "/clinical/decision_trees.json",
+      "version": "2.0.0",
+      "count": 5
+    },
+    "fact_checks": {
+      "path": "/clinical/fact_checks.json",
+      "version": "2.0.0",
+      "count": 12
+    }
+  }
+}
