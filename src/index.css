@@ -1,0 +1,210 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-night="true"], [data-night="true"] *));
+
+:root {
+  --bg-outer: #e4ecf5;
+  --bg-canvas: #f4f7fb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8fafd;
+  --border-card: #e6eef6;
+  --ink-primary: #122033;
+  --ink-secondary: #4b5c73;
+  --ink-muted: #6e8098;
+  --brand-primary: #0b6e99;
+  --brand-cyan: #0ea5e9;
+  --brand-teal: #0e9384;
+  --shadow-card: 0 2px 6px rgba(15, 35, 65, 0.025), 0 10px 24px -8px rgba(15, 35, 65, 0.055);
+}
+
+[data-night="true"] {
+  --bg-outer: #050a12;
+  --bg-canvas: #0b121e;
+  --bg-surface: #121d2f;
+  --bg-subtle: #17253a;
+  --border-card: #21344f;
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #8ea0b8;
+  --brand-primary: #38bdf8;
+  --brand-cyan: #0284c7;
+  --brand-teal: #14b8a6;
+  --shadow-card: 0 10px 26px -8px rgba(0, 0, 0, 0.48);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-outer);
+  color: var(--ink-primary);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Roboto', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+  overflow-x: hidden;
+}
+
+@media (max-width: 450px) {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+  }
+}
+
+.smartphone-shell {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin-left: auto;
+  margin-right: auto;
+  background-color: var(--bg-canvas);
+  overflow-x: clip;
+}
+
+@media (min-width: 451px) {
+  .smartphone-shell {
+    box-shadow: 0 0 0 1px var(--border-card), 0 24px 56px -14px rgba(12, 32, 58, 0.18);
+  }
+}
+
+.pt-safe-top {
+  padding-top: max(0.85rem, env(safe-area-inset-top, 0px));
+}
+
+.pb-safe-nav {
+  padding-bottom: max(0.45rem, env(safe-area-inset-bottom, 0px));
+}
+
+.pb-safe-sheet {
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+}
+
+.main-scroll-pad {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Prevent iOS Safari automatic zoom on form input focus */
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  font-size: 16px !important;
+}
+
+button,
+a,
+label,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+.compass-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  box-shadow: var(--shadow-card);
+}
+
+.compass-subtle {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-card);
+}
+
+.compass-ink {
+  color: var(--ink-primary);
+}
+
+.compass-ink-secondary {
+  color: var(--ink-secondary);
+}
+
+.compass-ink-muted {
+  color: var(--ink-muted);
+}
+
+/* Single Signature Hero Metric Card (Calm Ocean-Teal Wave) */
+.compass-wave-card {
+  background: linear-gradient(132deg, #0b6e99 0%, #0d859c 55%, #0e9384 100%);
+  color: #ffffff;
+  box-shadow: 0 12px 26px -10px rgba(11, 110, 153, 0.34);
+}
+
+[data-night="true"] .compass-wave-card {
+  background: linear-gradient(132deg, #0e4a68 0%, #0c5c70 55%, #115e59 100%);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  box-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.52);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2.5px solid #0b6e99;
+  outline-offset: 2px;
+}
+
+input[type="range"].compass-slider {
+  accent-color: #0b6e99;
+  height: 10px;
+  cursor: pointer;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.print-only-brief {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 9mm 10mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 10pt !important;
+    overflow: visible !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-brief {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}

@@ -1,0 +1,699 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import type { Session } from '@supabase/supabase-js';
+import {
+  Activity,
+  BookOpen,
+  ClipboardList,
+  Compass,
+  Home,
+  Loader2,
+} from 'lucide-react';
+import {
+  clearLocalUserData,
+  db,
+  DEFAULT_PATIENT_PROFILE,
+  initializeCompassDatabase,
+} from './db/database';
+import type {
+  ContentManifest,
+  DetectedSymptomKey,
+  MedicationEvent,
+  MedicationSchedule,
+  PatientProfile,
+} from './types/clinical';
+import { supabase } from './services/supabaseClient';
+import {
+  pullUserDataFromCloud,
+  pushAllLocalDataToCloud,
+  saveMedEventLocalAndCloud,
+  saveProfileLocalAndCloud,
+  updateProfileFieldsLocalAndCloud,
+} from './services/cloudSync';
+import {
+  calculateScheduleStatus,
+  playSoftMedicationChime,
+  triggerNativeMedicationNotification,
+} from './services/medicationEngine';
+import { downloadMedicationAlarmIcs } from './services/calendarAlarm';
+import { runClinicalAnalytics } from './services/analyticsEngine';
+import { getCurrentHHMM, getLocalDateKey } from './utils/dateUtils';
+import { AuthScreen } from './components/AuthScreen';
+import { OnboardingScreen } from './components/OnboardingScreen';
+import { HomeTab } from './components/HomeTab';
+import { TriageTab } from './components/TriageTab';
+import { JournalTab, type JournalSubTab } from './components/JournalTab';
+import { EducationTab } from './components/EducationTab';
+import { HeadsUpMedBanner } from './components/HeadsUpMedBanner';
+import { SettingsModal } from './components/SettingsModal';
+import {
+  InstallAppSheet,
+  type BeforeInstallPromptEvent,
+} from './components/InstallAppSheet';
+import { FirstRunDisclaimerModal } from './components/FirstRunDisclaimerModal';
+import { DoctorBriefPrintSheet } from './components/DoctorBriefPrintSheet';
+
+type MainTab = 'home' | 'triage' | 'journal' | 'education';
+
+const CONSENT_STORAGE_KEY = 'compass_prototype_consent_v2';
+
+function checkIsStandalonePwa(): boolean {
+  if (typeof window === 'undefined') return false;
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('standalone') === '1') return true;
+  const iosStandalone = Boolean(
+    (window.navigator as unknown as { standalone?: boolean }).standalone
+  );
+  const displayModeStandalone = window.matchMedia?.('(display-mode: standalone)').matches ?? false;
+  return iosStandalone || displayModeStandalone;
+}
+
+function checkInitialConsent(): boolean {
+  if (typeof window === 'undefined') return true;
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('skip_consent') === '1') return true;
+  try {
+    return localStorage.getItem(CONSENT_STORAGE_KEY) === 'accepted';
+  } catch {
+    return false;
+  }
+}
+
+export function App() {
+  // Auth & Cloud Hydration State
+  const [session, setSession] = useState<Session | null>(null);
+  const [authChecking, setAuthChecking] = useState<boolean>(Boolean(supabase));
+  const [hydratingCloud, setHydratingCloud] = useState<boolean>(false);
+  const [schemaMissing, setSchemaMissing] = useState<boolean>(false);
+  const hydratedUserIdRef = useRef<string | null>(null);
+
+  // Main Navigation State
+  const [activeTab, setActiveTab] = useState<MainTab>('home');
+  const [triageMode, setTriageMode] = useState<'hybrid' | 'fsm'>('hybrid');
+  const [targetTreeId, setTargetTreeId] = useState<DetectedSymptomKey | null>(null);
+  const [journalSubTab, setJournalSubTab] = useState<JournalSubTab>('esas');
+  const [factSearchQuery, setFactSearchQuery] = useState('');
+  const [rangeDays, setRangeDays] = useState<7 | 14 | 30>(7);
+
+  const [isOnline, setIsOnline] = useState<boolean>(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [isStandalone, setIsStandalone] = useState<boolean>(() => checkIsStandalonePwa());
+  const [hasAcceptedConsent, setHasAcceptedConsent] = useState<boolean>(() =>
+    checkInitialConsent()
+  );
+  const [deferredInstallPrompt, setDeferredInstallPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstallSheetOpen, setIsInstallSheetOpen] = useState(false);
+
+  const [nowTick, setNowTick] = useState<Date>(() => new Date());
+  const [manifest, setManifest] = useState<ContentManifest | null>(null);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [dueBannerSchedule, setDueBannerSchedule] = useState<MedicationSchedule | null>(null);
+
+  const notifiedTodayRef = useRef<Set<string>>(new Set());
+
+  const storedProfile = useLiveQuery(() => db.patient_profile.get('primary'), []);
+  const profile = storedProfile ?? DEFAULT_PATIENT_PROFILE;
+  const isOnboardingCompleted = Boolean(storedProfile?.onboarding_completed);
+
+  const esasLogs = useLiveQuery(
+    () => db.esas_logs.orderBy('timestamp').reverse().toArray(),
+    [],
+    []
+  );
+  const medSchedules = useLiveQuery(
+    () => db.med_schedules.orderBy('time_hhmm').toArray(),
+    [],
+    []
+  );
+  const medEvents = useLiveQuery(() => db.med_events.toArray(), [], []);
+  const triageSessions = useLiveQuery(
+    () => db.triage_sessions.orderBy('timestamp').reverse().toArray(),
+    [],
+    []
+  );
+  const consultationNotes = useLiveQuery(
+    () => db.consultation_notes.orderBy('created_at').reverse().toArray(),
+    [],
+    []
+  );
+  const factArticles = useLiveQuery(() => db.fact_checks.toArray(), [], []);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    window.setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? null : prev));
+    }, 3400);
+  };
+
+  useEffect(() => {
+    initializeCompassDatabase().then(({ manifest: loadedManifest }) => {
+      if (loadedManifest) setManifest(loadedManifest);
+    });
+  }, []);
+
+  // Supabase Session Watcher & Cloud Data Recovery
+  useEffect(() => {
+    if (!supabase) {
+      setAuthChecking(false);
+      return;
+    }
+
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setAuthChecking(false);
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      setAuthChecking(false);
+      if (!nextSession) {
+        hydratedUserIdRef.current = null;
+      }
+    });
+
+    return () => {
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Pull user care history from Supabase Cloud upon sign-in (recovers data when browser cache is wiped!)
+  useEffect(() => {
+    const userId = session?.user?.id;
+    if (!userId || hydratedUserIdRef.current === userId) return;
+
+    hydratedUserIdRef.current = userId;
+    setHydratingCloud(true);
+    pullUserDataFromCloud(userId)
+      .then((res) => {
+        setSchemaMissing(res.schemaMissing);
+        const totalRestored =
+          res.restoredCounts.esasLogs +
+          res.restoredCounts.medSchedules +
+          res.restoredCounts.triageSessions;
+        if (res.onboardingCompleted && totalRestored > 0) {
+          showToast(`Data perawatan Anda berhasil dipulihkan dari akun.`);
+        }
+      })
+      .finally(() => {
+        setHydratingCloud(false);
+      });
+  }, [session?.user?.id]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute(
+      'data-night',
+      profile.dark_mode_2am ? 'true' : 'false'
+    );
+  }, [profile.dark_mode_2am]);
+
+  useEffect(() => {
+    const onUp = () => {
+      setIsOnline(true);
+      if (session?.user?.id) {
+        void pushAllLocalDataToCloud(session.user.id);
+      }
+    };
+    const onDown = () => setIsOnline(false);
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onAppInstalled = () => {
+      setIsStandalone(true);
+      setDeferredInstallPrompt(null);
+      setIsInstallSheetOpen(false);
+    };
+
+    window.addEventListener('online', onUp);
+    window.addEventListener('offline', onDown);
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+    return () => {
+      window.removeEventListener('online', onUp);
+      window.removeEventListener('offline', onDown);
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, [session?.user?.id]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [activeTab]);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setNowTick(new Date());
+    }, 30_000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const todayKey = getLocalDateKey(nowTick);
+  const todayEvents = useMemo(
+    () => medEvents.filter((e) => e.date_key === todayKey),
+    [medEvents, todayKey]
+  );
+
+  const evaluatedSchedules = useMemo(
+    () =>
+      medSchedules
+        .filter((s) => s.active_flag)
+        .map((s) => calculateScheduleStatus(s, todayEvents, nowTick)),
+    [medSchedules, todayEvents, nowTick]
+  );
+
+  useEffect(() => {
+    if (!isOnboardingCompleted || !profile.notif_enabled) return;
+    const currentHHMM = getCurrentHHMM(nowTick);
+
+    for (const item of evaluatedSchedules) {
+      if (item.status === 'DONE') continue;
+      const notifKey = `${todayKey}-${item.schedule.schedule_id}-${currentHHMM}`;
+
+      const latestSnoozeExpired = todayEvents.some(
+        (ev) =>
+          ev.schedule_id === item.schedule.schedule_id &&
+          ev.status === 'snoozed' &&
+          typeof ev.snoozed_until === 'number' &&
+          ev.snoozed_until <= nowTick.getTime() &&
+          nowTick.getTime() - ev.snoozed_until < 60_000
+      );
+
+      if (
+        (item.schedule.time_hhmm === currentHHMM || latestSnoozeExpired) &&
+        !notifiedTodayRef.current.has(notifKey)
+      ) {
+        notifiedTodayRef.current.add(notifKey);
+        setDueBannerSchedule(item.schedule);
+        playSoftMedicationChime();
+        triggerNativeMedicationNotification(
+          item.schedule.med_name,
+          item.schedule.dose_label
+        );
+        break;
+      }
+    }
+  }, [
+    evaluatedSchedules,
+    isOnboardingCompleted,
+    nowTick,
+    profile.notif_enabled,
+    todayEvents,
+    todayKey,
+  ]);
+
+  const analytics = useMemo(
+    () =>
+      runClinicalAnalytics({
+        rangeDays,
+        esasLogs,
+        medSchedules,
+        medEvents,
+        triageSessions,
+        nowDate: nowTick,
+      }),
+    [rangeDays, esasLogs, medSchedules, medEvents, triageSessions, nowTick]
+  );
+
+  const triggerHaptic = () => {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(10);
+      } catch {
+        // Ignore on iOS Safari
+      }
+    }
+  };
+
+  const handleAcceptConsent = () => {
+    triggerHaptic();
+    try {
+      localStorage.setItem(CONSENT_STORAGE_KEY, 'accepted');
+    } catch {
+      // Ignore storage restrictions
+    }
+    setHasAcceptedConsent(true);
+  };
+
+  const handleCompleteOnboarding = async (newProfile: PatientProfile) => {
+    await saveProfileLocalAndCloud(newProfile);
+    const syncCheck = await pushAllLocalDataToCloud();
+    if (syncCheck.schemaMissing) {
+      setSchemaMissing(true);
+    }
+    showToast(`Profil ${newProfile.nickname} siap didampingi.`);
+  };
+
+  const handleSignOut = async () => {
+    triggerHaptic();
+    setIsSettingsOpen(false);
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    await clearLocalUserData();
+    document.documentElement.setAttribute('data-night', 'false');
+    setSession(null);
+    setActiveTab('home');
+  };
+
+  const handleSyncCalendarAlarm = () => {
+    triggerHaptic();
+    if (!isStandalone) {
+      setIsInstallSheetOpen(true);
+      showToast('Pasang aplikasi ke layar utama HP dulu untuk mengaktifkan alarm terkunci.');
+      return;
+    }
+    try {
+      downloadMedicationAlarmIcs(medSchedules, profile.nickname);
+      showToast('File Alarm Kalender (.ics) dibuka — konfirmasi Tambahkan Semua di Kalender HP.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Tambahkan jadwal obat dulu sebelum pasang alarm.');
+    }
+  };
+
+  const handleMarkMedTaken = async (schedule: MedicationSchedule) => {
+    triggerHaptic();
+    const now = new Date();
+    const ev: MedicationEvent = {
+      med_event_id: `medev-${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
+      timestamp: now.toISOString(),
+      date_key: getLocalDateKey(now),
+      schedule_id: schedule.schedule_id,
+      med_name: schedule.med_name,
+      med_type: 'scheduled',
+      status: 'taken',
+      snoozed_until: null,
+    };
+    await saveMedEventLocalAndCloud(ev);
+    if (dueBannerSchedule?.schedule_id === schedule.schedule_id) {
+      setDueBannerSchedule(null);
+    }
+    setNowTick(new Date());
+    showToast(`${schedule.med_name} ditandai sudah diminum.`);
+  };
+
+  const handleSnoozeMed15m = async (schedule: MedicationSchedule) => {
+    triggerHaptic();
+    const now = new Date();
+    const snoozeTarget = now.getTime() + 15 * 60_000;
+    const ev: MedicationEvent = {
+      med_event_id: `snooze-${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
+      timestamp: now.toISOString(),
+      date_key: getLocalDateKey(now),
+      schedule_id: schedule.schedule_id,
+      med_name: schedule.med_name,
+      med_type: 'scheduled',
+      status: 'snoozed',
+      snoozed_until: snoozeTarget,
+    };
+    await saveMedEventLocalAndCloud(ev);
+    if (dueBannerSchedule?.schedule_id === schedule.schedule_id) {
+      setDueBannerSchedule(null);
+    }
+    setNowTick(new Date());
+    showToast(`Pengingat ${schedule.med_name} ditunda 15 menit.`);
+  };
+
+  const handleToggleNightMode = async () => {
+    triggerHaptic();
+    const next = !profile.dark_mode_2am;
+    await updateProfileFieldsLocalAndCloud({
+      dark_mode_2am: next,
+    });
+    showToast(
+      next
+        ? 'Mode Malam 2 AM aktif (cahaya teduh ramah mata).'
+        : 'Mode Siang Cerah aktif.'
+    );
+  };
+
+  const handleAndroidInstall = async () => {
+    if (!deferredInstallPrompt) return;
+    await deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice.outcome === 'accepted') {
+      setDeferredInstallPrompt(null);
+      setIsInstallSheetOpen(false);
+      showToast('COMPASS sedang dipasang ke layar utama HP Anda.');
+    }
+  };
+
+  const undiscussedNotes = useMemo(
+    () => consultationNotes.filter((n) => !n.is_discussed),
+    [consultationNotes]
+  );
+
+  // 1. Initial Auth Session Check / Cloud Hydration Loader
+  if (authChecking || hydratingCloud) {
+    return (
+      <div className="smartphone-shell flex min-h-[100dvh] flex-col items-center justify-center gap-3 px-6 text-center">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF7FF] text-[#0b6e99] border border-[#D8ECFF]">
+          <Compass className="h-6 w-6 animate-pulse" />
+        </div>
+        <div className="flex items-center gap-2 text-xs font-bold compass-ink">
+          <Loader2 className="h-4 w-4 animate-spin text-[#0b6e99]" />
+          <span>
+            {hydratingCloud
+              ? 'Memulihkan data perawatan dari akun...'
+              : 'Memeriksa sesi akun COMPASS...'}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. Authentication Gate: Require Login / Sign Up before accessing COMPASS
+  if (supabase && !session) {
+    return (
+      <>
+        <AuthScreen />
+        <FirstRunDisclaimerModal
+          isOpen={!hasAcceptedConsent}
+          onAccept={handleAcceptConsent}
+        />
+      </>
+    );
+  }
+
+  // 3. First-Time Patient Onboarding Gate (Patient Self vs Caregiver)
+  if (!isOnboardingCompleted) {
+    const userEmail = session?.user?.email ?? '';
+    const metaName =
+      (session?.user?.user_metadata?.full_name as string | undefined) ?? '';
+    return (
+      <>
+        <OnboardingScreen
+          userEmail={userEmail}
+          userFullName={metaName}
+          onComplete={handleCompleteOnboarding}
+          onSignOut={handleSignOut}
+        />
+        <FirstRunDisclaimerModal
+          isOpen={!hasAcceptedConsent}
+          onAccept={handleAcceptConsent}
+        />
+      </>
+    );
+  }
+
+  const navItems: Array<{
+    id: MainTab;
+    label: string;
+    Icon: React.FC<{ className?: string }>;
+  }> = [
+    { id: 'home', label: 'Beranda', Icon: Home },
+    { id: 'triage', label: 'Tanggap', Icon: Activity },
+    { id: 'journal', label: 'Jurnal', Icon: ClipboardList },
+    { id: 'education', label: 'Pustaka', Icon: BookOpen },
+  ];
+
+  // 4. Main Authenticated & Onboarded Smartphone Application
+  return (
+    <>
+      <div className="print-only-brief">
+        <DoctorBriefPrintSheet
+          profile={profile}
+          analytics={analytics}
+          undiscussedNotes={undiscussedNotes}
+        />
+      </div>
+
+      <div className="no-print smartphone-shell">
+        <HeadsUpMedBanner
+          dueSchedule={dueBannerSchedule}
+          onMarkTaken={handleMarkMedTaken}
+          onSnooze15m={handleSnoozeMed15m}
+          onDismiss={() => setDueBannerSchedule(null)}
+        />
+
+        {toastMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-22 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[390px] -translate-x-1/2 rounded-2xl bg-slate-900/94 px-4 py-3 text-center text-xs font-semibold text-white shadow-xl backdrop-blur-xs"
+          >
+            {toastMessage}
+          </div>
+        )}
+
+        <main className="main-scroll-pad min-h-[100dvh] w-full">
+          {activeTab === 'home' && (
+            <HomeTab
+              profile={profile}
+              isOnline={isOnline}
+              isStandalone={isStandalone}
+              analytics={analytics}
+              evaluatedSchedules={evaluatedSchedules}
+              onToggleNightMode={handleToggleNightMode}
+              onOpenSettings={() => setIsSettingsOpen(true)}
+              onOpenInstallSheet={() => setIsInstallSheetOpen(true)}
+              onSyncCalendarAlarm={handleSyncCalendarAlarm}
+              onNavigateToTriageVoice={() => {
+                setTriageMode('hybrid');
+                setActiveTab('triage');
+              }}
+              onNavigateToTree={(treeId) => {
+                setTriageMode('fsm');
+                setTargetTreeId(treeId);
+                setActiveTab('triage');
+              }}
+              onNavigateToEsasForm={() => {
+                setJournalSubTab('esas');
+                setActiveTab('journal');
+              }}
+              onNavigateToMeds={() => {
+                setJournalSubTab('meds');
+                setActiveTab('journal');
+              }}
+              onNavigateToBrief={() => {
+                setJournalSubTab('brief');
+                setActiveTab('journal');
+              }}
+              onQuickSearchFact={(q) => {
+                setFactSearchQuery(q);
+                setActiveTab('education');
+              }}
+              onMarkMedTaken={handleMarkMedTaken}
+              onSnoozeMed15m={handleSnoozeMed15m}
+            />
+          )}
+
+          {activeTab === 'triage' && (
+            <div className="pt-safe-top px-3.5">
+              <TriageTab
+                profile={profile}
+                recentSessions={triageSessions}
+                initialMode={triageMode}
+                initialTreeId={targetTreeId}
+                onClearInitialTree={() => setTargetTreeId(null)}
+              />
+            </div>
+          )}
+
+          {activeTab === 'journal' && (
+            <div className="pt-safe-top px-3.5">
+              <JournalTab
+                activeSubTab={journalSubTab}
+                onChangeSubTab={setJournalSubTab}
+                profile={profile}
+                isStandalone={isStandalone}
+                onOpenInstallSheet={() => setIsInstallSheetOpen(true)}
+                onSyncCalendarAlarm={handleSyncCalendarAlarm}
+                esasLogs={esasLogs}
+                evaluatedSchedules={evaluatedSchedules}
+                medEvents={medEvents}
+                consultationNotes={consultationNotes}
+                analytics={analytics}
+                rangeDays={rangeDays}
+                onChangeRangeDays={setRangeDays}
+                onMarkMedTaken={handleMarkMedTaken}
+                onSnoozeMed15m={handleSnoozeMed15m}
+                onNavigateToTree={(treeId) => {
+                  setTriageMode('fsm');
+                  setTargetTreeId(treeId);
+                  setActiveTab('triage');
+                }}
+                onShowToast={showToast}
+              />
+            </div>
+          )}
+
+          {activeTab === 'education' && (
+            <div className="pt-safe-top px-3.5">
+              <EducationTab
+                profile={profile}
+                articles={factArticles}
+                initialSearchQuery={factSearchQuery}
+                onClearInitialQuery={() => setFactSearchQuery('')}
+                onShowToast={showToast}
+              />
+            </div>
+          )}
+        </main>
+
+        <nav
+          aria-label="Navigasi bawah smartphone"
+          className="compass-surface pb-safe-nav fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t px-2 pt-1.5 backdrop-blur-lg"
+        >
+          <div className="grid grid-cols-4 gap-1">
+            {navItems.map(({ id, label, Icon }) => {
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic();
+                    setActiveTab(id);
+                  }}
+                  className={`flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[11px] font-bold transition active:scale-95 ${
+                    active
+                      ? 'text-[#0b6e99] dark:text-sky-300'
+                      : 'compass-ink-muted'
+                  }`}
+                >
+                  <span
+                    className={`flex h-7 w-11 items-center justify-center rounded-full transition ${
+                      active ? 'bg-[#EFF7FF] dark:bg-sky-400/20' : ''
+                    }`}
+                  >
+                    <Icon className="h-[19px] w-[19px]" aria-hidden="true" />
+                  </span>
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        <SettingsModal
+          isOpen={isSettingsOpen}
+          onClose={() => setIsSettingsOpen(false)}
+          profile={profile}
+          userEmail={session?.user?.email ?? null}
+          schemaMissing={schemaMissing}
+          manifest={manifest}
+          onSignOut={handleSignOut}
+          onShowToast={showToast}
+        />
+
+        <InstallAppSheet
+          isOpen={isInstallSheetOpen}
+          onClose={() => setIsInstallSheetOpen(false)}
+          deferredPrompt={deferredInstallPrompt}
+          onTriggerAndroidInstall={handleAndroidInstall}
+          isStandalone={isStandalone}
+        />
+
+        <FirstRunDisclaimerModal
+          isOpen={!hasAcceptedConsent}
+          onAccept={handleAcceptConsent}
+        />
+      </div>
+    </>
+  );
+}
+
+export default App;
