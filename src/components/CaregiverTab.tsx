@@ -3,6 +3,7 @@ import {
   Bell,
   Check,
   Cloud,
+  Compass,
   HeartHandshake,
   LogOut,
   Moon,
@@ -38,6 +39,7 @@ interface CaregiverTabProps {
   isOnline: boolean;
   onToggleNightMode: () => void;
   onOpenSettings: () => void;
+  onReplayTour?: () => void;
   onSignOut: () => void;
   onShowToast: (msg: string) => void;
 }
@@ -48,6 +50,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
   isOnline,
   onToggleNightMode,
   onOpenSettings,
+  onReplayTour,
   onSignOut,
   onShowToast,
 }) => {
@@ -607,6 +610,17 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
             Backup & Hapus Data
           </button>
         </div>
+
+        {onReplayTour && (
+          <button
+            type="button"
+            onClick={onReplayTour}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#D8ECFF] bg-[#F4F9FF] px-4 py-2 text-xs font-extrabold text-[#0b6e99] active:scale-[0.98] dark:border-sky-800/60 dark:bg-sky-950/45 dark:text-sky-200"
+          >
+            <Compass className="h-4 w-4" aria-hidden="true" />
+            <span>Putar Ulang Panduan Cara Pakai Aplikasi</span>
+          </button>
+        )}
 
         <div className="border-t border-slate-200/70 pt-2.5 dark:border-slate-700/70">
           {confirmLogout ? (

@@ -41,6 +41,7 @@ export interface PendingSyncDeletion {
 
 export const EDUCATION_CHECKLIST_STORAGE_KEY = 'compass_microguide_checks_v2';
 export const EDUCATION_ZARIT_STORAGE_KEY = 'compass_zarit4_scores_v2';
+export const APP_TOUR_STORAGE_KEY = 'compass_guided_tour_v1';
 
 export class TeduhPaliatifDB extends Dexie {
   patient_profile!: Table<PatientProfile, 'primary'>;
@@ -188,6 +189,7 @@ export function clearEducationLocalStorage(): void {
     localStorage.removeItem(EDUCATION_ZARIT_STORAGE_KEY);
     localStorage.removeItem(CAREGIVER_ROSTER_STORAGE_KEY);
     localStorage.removeItem(GIVER_NAME_STORAGE_KEY);
+    localStorage.removeItem(APP_TOUR_STORAGE_KEY);
   } catch {
     // Ignore storage restrictions
   }

@@ -156,6 +156,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               {!isStandalone && (
                 <button
                   type="button"
+                  data-tour="install"
                   onClick={onOpenInstallSheet}
                   aria-label="Pasang aplikasi COMPASS ke layar utama HP"
                   className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/92 px-3 py-2 text-xs font-bold text-[#0b6e99] shadow-2xs backdrop-blur-xs active:scale-95 dark:bg-slate-900/85 dark:text-sky-300"
@@ -212,7 +213,10 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         </div>
 
         {/* Floating White Search Pill */}
-        <div className="compass-surface relative z-20 -mt-5 mx-3.5 rounded-2xl px-2.5 py-1">
+        <div
+          data-tour="search"
+          className="compass-surface relative z-20 -mt-5 mx-3.5 rounded-2xl px-2.5 py-1"
+        >
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
             <Search className="ml-1.5 h-4 w-4 shrink-0 compass-ink-muted" aria-hidden="true" />
             <input
@@ -237,6 +241,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
       <div className="mt-3.5 space-y-3.5 px-3.5">
         {/* 1. BANTUAN GEJALA CEPAT (5 Soft-Pastel Duotone Squircles) */}
         <section
+          data-tour="symptoms"
           aria-label="Bantuan cepat 5 gejala offline"
           className="compass-surface rounded-[22px] px-3.5 py-3.5"
         >

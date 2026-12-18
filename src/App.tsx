@@ -58,6 +58,7 @@ import {
   type BeforeInstallPromptEvent,
 } from './components/InstallAppSheet';
 import { FirstRunDisclaimerModal } from './components/FirstRunDisclaimerModal';
+import { APP_TOUR_STORAGE_KEY, AppTourOverlay } from './components/AppTourOverlay';
 import { DoctorBriefPrintSheet } from './components/DoctorBriefPrintSheet';
 
 type MainTab = 'home' | 'triage' | 'journal' | 'education' | 'caregiver';
@@ -90,6 +91,15 @@ function checkInitialConsent(): boolean {
   }
 }
 
+function checkInitialTourSeen(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    return localStorage.getItem(APP_TOUR_STORAGE_KEY) === 'done';
+  } catch {
+    return false;
+  }
+}
+
 export function App() {
   // Auth & Cloud Hydration State
   const [session, setSession] = useState<Session | null>(null);
@@ -114,6 +124,8 @@ export function App() {
   const [hasAcceptedConsent, setHasAcceptedConsent] = useState<boolean>(() =>
     checkInitialConsent()
   );
+  const [hasSeenTour, setHasSeenTour] = useState<boolean>(() => checkInitialTourSeen());
+  const [isTourOpen, setIsTourOpen] = useState<boolean>(false);
   const [deferredInstallPrompt, setDeferredInstallPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [isInstallSheetOpen, setIsInstallSheetOpen] = useState(false);
@@ -262,6 +274,31 @@ export function App() {
     window.scrollTo(0, 0);
   }, [activeTab, journalSubTab, emergencyOfflineMode]);
 
+  // Automatically launch interactive 1st-time guided tour right after Onboarding lands on Beranda
+  useEffect(() => {
+    if (
+      !isOnboardingCompleted ||
+      !hasAcceptedConsent ||
+      hasSeenTour ||
+      activeTab !== 'home' ||
+      isSettingsOpen ||
+      isInstallSheetOpen
+    ) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setIsTourOpen(true);
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [
+    isOnboardingCompleted,
+    hasAcceptedConsent,
+    hasSeenTour,
+    activeTab,
+    isSettingsOpen,
+    isInstallSheetOpen,
+  ]);
+
   useEffect(() => {
     const interval = window.setInterval(() => {
       setNowTick(new Date());
@@ -371,6 +408,26 @@ export function App() {
     setHasAcceptedConsent(true);
   };
 
+  const handleCompleteTour = () => {
+    triggerHaptic();
+    try {
+      localStorage.setItem(APP_TOUR_STORAGE_KEY, 'done');
+    } catch {
+      // Ignore storage restrictions
+    }
+    setHasSeenTour(true);
+    setIsTourOpen(false);
+  };
+
+  const handleReplayTour = () => {
+    triggerHaptic();
+    setActiveTab('home');
+    window.scrollTo(0, 0);
+    window.setTimeout(() => {
+      setIsTourOpen(true);
+    }, 180);
+  };
+
   const handleCompleteOnboarding = async (newProfile: PatientProfile) => {
     await saveProfileLocalAndCloud(newProfile);
     setDeviceGiverName(newProfile.caregiver_name);
@@ -390,11 +447,13 @@ export function App() {
   const handleSignOut = async () => {
     triggerHaptic();
     setIsSettingsOpen(false);
+    setIsTourOpen(false);
     if (supabase) {
       await supabase.auth.signOut();
     }
     await clearLocalUserData();
     document.documentElement.setAttribute('data-night', 'false');
+    setHasSeenTour(false);
     setSession(null);
     setActiveTab('home');
   };
@@ -723,6 +782,7 @@ export function App() {
                 isOnline={isOnline}
                 onToggleNightMode={handleToggleNightMode}
                 onOpenSettings={() => setIsSettingsOpen(true)}
+                onReplayTour={handleReplayTour}
                 onSignOut={handleSignOut}
                 onShowToast={showToast}
               />
@@ -741,6 +801,7 @@ export function App() {
                 <button
                   key={id}
                   type="button"
+                  data-tour={`nav-${id}`}
                   aria-current={active ? 'page' : undefined}
                   onClick={() => {
                     triggerHaptic();
@@ -788,6 +849,13 @@ export function App() {
         <FirstRunDisclaimerModal
           isOpen={!hasAcceptedConsent}
           onAccept={handleAcceptConsent}
+        />
+
+        <AppTourOverlay
+          isOpen={isTourOpen}
+          isStandalone={isStandalone}
+          onComplete={handleCompleteTour}
+          onOpenInstallSheet={() => setIsInstallSheetOpen(true)}
         />
       </div>
     </>
