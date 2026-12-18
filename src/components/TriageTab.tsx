@@ -126,7 +126,10 @@ export const TriageTab: React.FC<TriageTabProps> = ({
   const [recordedAudioBase64, setRecordedAudioBase64] = useState<string | undefined>(undefined);
   const [recordedMimeType, setRecordedMimeType] = useState<string | undefined>(undefined);
   const [recorderError, setRecorderError] = useState<string | null>(null);
+  const [inputHint, setInputHint] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const complaintInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const hybridResultRef = useRef<HTMLDivElement | null>(null);
   const [hybridResult, setHybridResult] = useState<{
     result: StructuredTriageResponse | null;
     source: TriageSession['source'];
@@ -421,7 +424,12 @@ export const TriageTab: React.FC<TriageTabProps> = ({
 
   const handleRunHybridTriage = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (!complaintText.trim() && !recordedAudioBase64) return;
+    if (!complaintText.trim() && !recordedAudioBase64) {
+      setInputHint('Ketik keluhan pasien, rekam suara, atau ketuk salah satu contoh skenario di atas terlebih dahulu.');
+      complaintInputRef.current?.focus();
+      return;
+    }
+    setInputHint(null);
     stopSpeakingGuidance();
     setIsSpeaking(false);
     setIsSubmitting(true);
@@ -437,6 +445,9 @@ export const TriageTab: React.FC<TriageTabProps> = ({
         usedFallback: outcome.usedFallback,
         audioUnprocessed: outcome.audioUnprocessed,
       });
+      window.setTimeout(() => {
+        hybridResultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
     } finally {
       setIsSubmitting(false);
     }
@@ -699,13 +710,23 @@ export const TriageTab: React.FC<TriageTabProps> = ({
               Deskripsi Keluhan Saat Ini
             </label>
             <textarea
+              ref={complaintInputRef}
               id="hybrid-complaint-input"
               rows={3}
               value={complaintText}
-              onChange={(e) => setComplaintText(e.target.value)}
+              onChange={(e) => {
+                setComplaintText(e.target.value);
+                if (inputHint) setInputHint(null);
+              }}
               placeholder="Contoh: Ibu tiba-tiba sesak napas, atau nyeri pinggang skala 8 belum membaik..."
               className="compass-subtle w-full rounded-2xl p-3.5 text-sm compass-ink placeholder:text-slate-400"
             />
+
+            {inputHint && (
+              <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-950">
+                {inputHint}
+              </p>
+            )}
 
             {/* Quick clinical scenario buttons for 1-tap verification */}
             <div className="flex flex-wrap gap-1.5">
@@ -713,7 +734,10 @@ export const TriageTab: React.FC<TriageTabProps> = ({
                 <button
                   key={sample.label}
                   type="button"
-                  onClick={() => setComplaintText(sample.text)}
+                  onClick={() => {
+                    setComplaintText(sample.text);
+                    setInputHint(null);
+                  }}
                   className="min-h-9 rounded-full border border-slate-300 bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-800 hover:bg-sky-50 hover:border-sky-300"
                 >
                   {sample.label}
@@ -723,8 +747,8 @@ export const TriageTab: React.FC<TriageTabProps> = ({
 
             <button
               type="submit"
-              disabled={isSubmitting || (!complaintText.trim() && !recordedAudioBase64)}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-sky-700 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-sky-800 disabled:opacity-50"
+              disabled={isSubmitting}
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-sky-700 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-sky-800 active:scale-[0.99] disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>
@@ -782,19 +806,21 @@ export const TriageTab: React.FC<TriageTabProps> = ({
             </div>
           )}
 
-          {hybridResult?.result &&
-            renderUrgencyCard(
-              hybridResult.result,
-              hybridResult.source === 'offline_local'
-                ? 'Aturan Lokal Offline (<1 dtk)'
-                : 'Gemini AI Berpagar Klinis',
-              hybridResult.result.urgency_level !== 'RED' ? (
-                <BreathingPacer
-                  showBreathing={hybridResult.result.detected_symptom === 'sesak_napas'}
-                  timerMinutes={hybridResult.result.reassess_minutes}
-                />
-              ) : undefined
-            )}
+          <div ref={hybridResultRef} className="scroll-mt-4">
+            {hybridResult?.result &&
+              renderUrgencyCard(
+                hybridResult.result,
+                hybridResult.source === 'offline_local'
+                  ? 'Aturan Lokal Offline (<1 dtk)'
+                  : 'Gemini AI Berpagar Klinis',
+                hybridResult.result.urgency_level !== 'RED' ? (
+                  <BreathingPacer
+                    showBreathing={hybridResult.result.detected_symptom === 'sesak_napas'}
+                    timerMinutes={hybridResult.result.reassess_minutes}
+                  />
+                ) : undefined
+              )}
+          </div>
         </section>
       ) : (
         /* JALUR B: 5 POHON KEPUTUSAN DETERMINISTIK OFFLINE (FSM) */

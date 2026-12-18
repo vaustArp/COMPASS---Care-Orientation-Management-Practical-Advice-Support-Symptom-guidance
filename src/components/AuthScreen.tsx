@@ -113,7 +113,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   return (
-    <div className="smartphone-shell flex min-h-[100dvh] flex-col justify-between pb-6">
+    <div className="smartphone-shell pb-safe-sheet flex min-h-[100dvh] flex-col justify-between pb-10">
       <div>
         {/* Scenic Morning Header */}
         <div

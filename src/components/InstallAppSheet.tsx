@@ -53,33 +53,35 @@ export const InstallAppSheet: React.FC<InstallAppSheetProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-xs"
+      className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-xs overscroll-contain"
     >
-      <div className="compass-surface pb-safe-sheet w-full max-w-[430px] rounded-t-[28px] px-5 pt-3 shadow-2xl">
-        <div className="mx-auto mb-3 h-1.5 w-11 rounded-full bg-slate-300 dark:bg-slate-600" />
+      <div className="compass-surface pb-safe-sheet sheet-scroll max-h-[88dvh] w-full max-w-[430px] rounded-t-[28px] px-5 pt-3 shadow-2xl">
+        <div className="sticky top-0 z-10 -mx-5 bg-[var(--bg-surface)] px-5 pb-3 pt-1">
+          <div className="mx-auto mb-3 h-1.5 w-11 rounded-full bg-slate-300 dark:bg-slate-600" />
 
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 text-white">
-              <Smartphone className="h-5 w-5" />
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 text-white">
+                <Smartphone className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-extrabold compass-ink">
+                  Pasang COMPASS di Layar Utama
+                </h2>
+                <p className="text-xs compass-ink-secondary">
+                  Akses 1-ketuk penuh layar di iPhone (iOS) & Android
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-base font-extrabold compass-ink">
-                Pasang COMPASS di Layar Utama
-              </h2>
-              <p className="text-xs compass-ink-secondary">
-                Akses 1-ketuk penuh layar di iPhone (iOS) & Android
-              </p>
-            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup panduan pasang aplikasi"
+              className="compass-subtle inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full compass-ink"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup panduan pasang aplikasi"
-            className="compass-subtle inline-flex min-h-11 min-w-11 items-center justify-center rounded-full compass-ink"
-          >
-            <X className="h-5 w-5" />
-          </button>
         </div>
 
         {isStandalone ? (

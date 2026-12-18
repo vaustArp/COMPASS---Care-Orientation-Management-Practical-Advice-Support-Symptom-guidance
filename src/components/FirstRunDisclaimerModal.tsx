@@ -17,9 +17,9 @@ export const FirstRunDisclaimerModal: React.FC<FirstRunDisclaimerModalProps> = (
       role="dialog"
       aria-modal="true"
       aria-label="Persetujuan Pagar Keamanan Klinis & Prototipe Uji Internal"
-      className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 backdrop-blur-xs"
+      className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 backdrop-blur-xs overscroll-contain"
     >
-      <div className="compass-surface pb-safe-sheet w-full max-w-[430px] rounded-t-[26px] px-5 pt-3.5 shadow-2xl">
+      <div className="compass-surface pb-safe-sheet sheet-scroll max-h-[90dvh] w-full max-w-[430px] rounded-t-[26px] px-5 pt-3.5 shadow-2xl">
         <div className="mx-auto mb-3 h-1.5 w-11 rounded-full bg-slate-300 dark:bg-slate-600" />
 
         <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF7FF] px-3 py-1 text-[11px] font-bold text-[#0b6e99] border border-[#D8ECFF] dark:bg-sky-950/60 dark:border-sky-800 dark:text-sky-200">

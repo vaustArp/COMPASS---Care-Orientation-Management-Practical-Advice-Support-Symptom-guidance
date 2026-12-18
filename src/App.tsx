@@ -256,8 +256,8 @@ export function App() {
   }, [session?.user?.id]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [activeTab]);
+    window.scrollTo(0, 0);
+  }, [activeTab, journalSubTab, emergencyOfflineMode]);
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -604,7 +604,7 @@ export function App() {
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-22 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[390px] -translate-x-1/2 rounded-2xl bg-slate-900/94 px-4 py-3 text-center text-xs font-semibold text-white shadow-xl backdrop-blur-xs"
+            className="pointer-events-none fixed bottom-22 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[390px] -translate-x-1/2 rounded-2xl bg-slate-900/94 px-4 py-3 text-center text-xs font-semibold text-white shadow-xl backdrop-blur-xs"
           >
             {toastMessage}
           </div>

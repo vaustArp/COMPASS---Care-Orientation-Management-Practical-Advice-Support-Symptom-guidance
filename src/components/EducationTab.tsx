@@ -194,7 +194,10 @@ export const EducationTab: React.FC<EducationTabProps> = ({
             <button
               key={tab.id}
               type="button"
-              onClick={() => setSubTab(tab.id)}
+              onClick={() => {
+                setSubTab(tab.id);
+                window.scrollTo(0, 0);
+              }}
               className={`min-h-11 rounded-xl px-2.5 py-2 text-xs font-bold transition ${
                 subTab === tab.id
                   ? 'bg-sky-700 text-white shadow-xs'

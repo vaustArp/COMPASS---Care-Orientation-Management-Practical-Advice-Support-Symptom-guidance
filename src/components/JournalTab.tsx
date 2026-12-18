@@ -124,6 +124,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
 
   // Agenda Consultation Note State
   const [newQuestion, setNewQuestion] = useState('');
+  const questionInputRef = useRef<HTMLInputElement | null>(null);
   const [feedbackDrafts, setFeedbackDrafts] = useState<Record<string, string>>({});
   const feedbackTimersRef = useRef<Record<string, number>>({});
   const [pendingDeleteKey, setPendingDeleteKey] = useState<string | null>(null);
@@ -253,7 +254,11 @@ export const JournalTab: React.FC<JournalTabProps> = ({
 
   const handleAddConsultationNote = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newQuestion.trim()) return;
+    if (!newQuestion.trim()) {
+      onShowToast('Tulis pertanyaan untuk dokter terlebih dahulu.');
+      questionInputRef.current?.focus();
+      return;
+    }
     const note: ConsultationNote = {
       note_id: generateEntityId('note'),
       created_at: new Date().toISOString(),
@@ -1019,6 +1024,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
 
           <form onSubmit={handleAddConsultationNote} className="mt-3.5 flex flex-col gap-2 sm:flex-row">
             <input
+              ref={questionInputRef}
               type="text"
               value={newQuestion}
               onChange={(e) => setNewQuestion(e.target.value)}

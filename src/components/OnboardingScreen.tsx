@@ -92,7 +92,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   };
 
   return (
-    <div className="smartphone-shell min-h-[100dvh] px-4 pt-safe-top pb-8">
+    <div className="smartphone-shell pb-safe-sheet min-h-[100dvh] px-4 pt-safe-top pb-14">
       <div className="mt-2 flex items-center justify-between gap-2">
         <span className="rounded-full bg-[#EFF7FF] px-3 py-1 text-[11px] font-bold text-[#0b6e99] border border-[#D8ECFF]">
           Langkah Awal · Profil Perawatan

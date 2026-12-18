@@ -269,10 +269,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
 
         {/* 2. COMPACT NOTICE STRIP (Shown only when clinical attention is needed) */}
         {overdueSchedules.length > 0 && (
-          <div
-            role="region"
-            aria-label="Peringatan jadwal obat terlewat"
-            className="flex items-start gap-3 rounded-[20px] border border-[#FECDD3] bg-[#FFF5F6] p-3.5 text-slate-900 dark:border-rose-800/80 dark:bg-rose-950/55 dark:text-rose-100"
+          <button
+            type="button"
+            onClick={onNavigateToMeds}
+            aria-label="Peringatan jadwal obat terlewat — buka jadwal obat"
+            className="flex w-full items-start gap-3 rounded-[20px] border border-[#FECDD3] bg-[#FFF5F6] p-3.5 text-left text-slate-900 active:scale-[0.99] dark:border-rose-800/80 dark:bg-rose-950/55 dark:text-rose-100"
           >
             <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-900/80 dark:text-rose-200">
               <AlertTriangle className="h-4 w-4" aria-hidden="true" />
@@ -293,7 +294,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 {overdueSchedules[0].schedule.med_name} ({overdueSchedules[0].schedule.time_hhmm}) belum ditandai.
               </p>
             </div>
-          </div>
+            <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-rose-600 opacity-75" aria-hidden="true" />
+          </button>
         )}
 
         {overdueSchedules.length === 0 && analytics.priorityFlags.length > 0 && (
