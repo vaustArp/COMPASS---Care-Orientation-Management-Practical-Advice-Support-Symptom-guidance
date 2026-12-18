@@ -576,7 +576,41 @@ export interface HybridTriageOutcome {
   source: TriageSession['source'];
   usedFallback: boolean;
   audioUnprocessed?: boolean;
+  diagnosticHint?: string;
   session: TriageSession | null;
+}
+
+function buildDiagnosticHint(status?: number, code?: string, upstreamStatus?: number | null): string {
+  if (code === 'TIMEOUT') {
+    return 'Koneksi ke server AI melebihi batas waktu (timeout 14,5 detik).';
+  }
+  if (status === 503 || code === 'API_KEY_MISSING') {
+    return 'Kunci layanan AI belum aktif di server (HTTP 503).';
+  }
+  if (status === 401 || code === 'AUTH_REQUIRED') {
+    return 'Sesi akun perlu diperbarui — coba muat ulang halaman atau masuk ulang (HTTP 401).';
+  }
+  if (status === 429 || code === 'RATE_LIMITED') {
+    return 'Permintaan sementara dibatasi — tunggu sebentar lalu coba lagi (HTTP 429).';
+  }
+  if (status === 413) {
+    return 'Ukuran rekaman audio melebihi batas 1 MB — coba rekam lebih singkat (HTTP 413).';
+  }
+  if (status === 400) {
+    return 'Format rekaman audio perangkat belum dikenali server (HTTP 400).';
+  }
+  if (status === 504 || code === 'GEMINI_TIMEOUT') {
+    return 'Server AI terlalu lama merespons (HTTP 504).';
+  }
+  if (status === 502 || code === 'GEMINI_UPSTREAM_ERROR') {
+    return upstreamStatus
+      ? `Layanan AI Gemini mengembalikan kendala (HTTP 502 · kode ${upstreamStatus}).`
+      : 'Layanan AI Gemini sedang terkendala atau menolak permintaan (HTTP 502).';
+  }
+  if (status) {
+    return `Server triase mengembalikan kode HTTP ${status}.`;
+  }
+  return 'Koneksi ke server triase terputus atau tidak terjangkau.';
 }
 
 /**
@@ -602,7 +636,8 @@ export async function submitHybridTriage(
 
   if (isOnline && (trimmedText.length > 0 || hasAudio)) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000);
+    const timeoutId = setTimeout(() => controller.abort(), 14_500);
+    let failureHint: string | undefined;
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (supabase) {
@@ -625,6 +660,17 @@ export async function submitHybridTriage(
       });
 
       if (!response.ok) {
+        let errPayload: { code?: string; upstreamStatus?: number | null } | null = null;
+        try {
+          errPayload = (await response.json()) as { code?: string; upstreamStatus?: number | null };
+        } catch {
+          // Non-JSON error body
+        }
+        failureHint = buildDiagnosticHint(
+          response.status,
+          errPayload?.code,
+          errPayload?.upstreamStatus
+        );
         throw new Error(`HTTP ${response.status}`);
       }
 
@@ -634,6 +680,7 @@ export async function submitHybridTriage(
         typeof data.headline !== 'string' ||
         !['RED', 'YELLOW', 'GREEN'].includes(data.urgency_level)
       ) {
+        failureHint = 'Format respons server AI tidak valid.';
         throw new Error('Invalid schema from triage proxy');
       }
 
@@ -642,14 +689,19 @@ export async function submitHybridTriage(
         rescueCount24h,
       });
       source = hasAudio ? 'gemini_voice' : 'gemini_text';
-    } catch {
+    } catch (err) {
       usedFallback = true;
+      if (!failureHint) {
+        const isAbort = err instanceof Error && err.name === 'AbortError';
+        failureHint = buildDiagnosticHint(undefined, isAbort ? 'TIMEOUT' : undefined);
+      }
       if (!trimmedText && hasAudio) {
         return {
           result: null,
           source: 'offline_local',
           usedFallback: true,
           audioUnprocessed: true,
+          diagnosticHint: failureHint,
           session: null,
         };
       }
@@ -666,6 +718,7 @@ export async function submitHybridTriage(
         source: 'offline_local',
         usedFallback: true,
         audioUnprocessed: true,
+        diagnosticHint: 'Perangkat sedang offline (tidak terhubung internet).',
         session: null,
       };
     }

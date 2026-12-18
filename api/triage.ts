@@ -93,6 +93,7 @@ export default async function handler(req: VercelLikeReq, res: VercelLikeRes): P
   const authCheck = await verifyTriageAuthHeader(req.headers.authorization);
   if (!authCheck.authorized) {
     sendJson(res, 401, {
+      code: 'AUTH_REQUIRED',
       error: authCheck.error ?? 'Autentikasi diperlukan. Beralih ke triase lokal.',
     });
     return;
@@ -103,6 +104,7 @@ export default async function handler(req: VercelLikeReq, res: VercelLikeRes): P
   const rateLimitKey = authCheck.userId ? `u:${authCheck.userId}` : `ip:${clientIp}`;
   if (await checkRateLimit(rateLimitKey, fallbackLimiter)) {
     sendJson(res, 429, {
+      code: 'RATE_LIMITED',
       error: 'Terlalu banyak permintaan dalam 1 menit. Sistem beralih ke mesin triase lokal.',
     });
     return;
@@ -111,6 +113,7 @@ export default async function handler(req: VercelLikeReq, res: VercelLikeRes): P
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey === 'your_gemini_api_key_here') {
     sendJson(res, 503, {
+      code: 'API_KEY_MISSING',
       error: 'GEMINI_API_KEY belum disetel di Vercel Environment Variables. Menggunakan triase lokal.',
     });
     return;
@@ -135,8 +138,22 @@ export default async function handler(req: VercelLikeReq, res: VercelLikeRes): P
     sendJson(res, 200, normalized);
   } catch (err) {
     const isTimeout = err instanceof Error && err.message === 'GEMINI_TIMEOUT';
+    const upstreamStatus =
+      typeof (err as { status?: unknown })?.status === 'number'
+        ? (err as { status: number }).status
+        : undefined;
+    // Log strictly non-PII diagnostic metadata to Vercel Function Logs
+    console.error('[api/triage] Gemini call failed', {
+      code: isTimeout ? 'GEMINI_TIMEOUT' : 'GEMINI_UPSTREAM_ERROR',
+      upstreamStatus: upstreamStatus ?? null,
+      errName: err instanceof Error ? err.name : 'UnknownError',
+    });
     sendJson(res, isTimeout ? 504 : 502, {
-      error: 'Layanan AI tidak merespons tepat waktu. Beralih ke triase lokal.',
+      code: isTimeout ? 'GEMINI_TIMEOUT' : 'GEMINI_UPSTREAM_ERROR',
+      upstreamStatus: upstreamStatus ?? null,
+      error: isTimeout
+        ? 'Layanan AI tidak merespons tepat waktu. Beralih ke triase lokal.'
+        : 'Layanan AI sedang terkendala saat memproses permintaan. Beralih ke triase lokal.',
     });
   }
 }

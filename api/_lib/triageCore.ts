@@ -11,16 +11,43 @@ export const MAX_AUDIO_BASE64_CHARS = 1_450_000; // ~1 MB raw binary
 export const MAX_TEXT_CHARS = 2000;
 export const GEMINI_TIMEOUT_MS = 12_000;
 
+export function getActiveGeminiModel(): string {
+  const override = process.env.GEMINI_MODEL?.trim();
+  return override && override.length > 0 ? override : GEMINI_MODEL;
+}
+
 export const ALLOWED_AUDIO_MIMES = new Set([
   'audio/webm',
-  'audio/webm;codecs=opus',
-  'audio/mp4',
+  'audio/m4a',
   'audio/ogg',
-  'audio/ogg;codecs=opus',
   'audio/wav',
   'audio/mpeg',
   'audio/mp3',
+  'audio/aac',
+  'audio/flac',
+  'audio/opus',
 ]);
+
+const AUDIO_MIME_ALIASES: Record<string, string> = {
+  'audio/mp4': 'audio/m4a',
+  'audio/x-m4a': 'audio/m4a',
+  'audio/x-wav': 'audio/wav',
+  'audio/wave': 'audio/wav',
+  'audio/x-mpeg': 'audio/mpeg',
+  'audio/x-aac': 'audio/aac',
+};
+
+/**
+ * Normalizes browser MediaRecorder MIME strings (e.g. "audio/mp4;codecs=mp4a.40.2",
+ * "audio/webm; codecs=opus") into canonical MIME types accepted by Gemini Interactions API.
+ * Returns null if the base MIME type is unsupported.
+ */
+export function normalizeAudioMimeType(rawMime: string): string | null {
+  const base = rawMime.trim().toLowerCase().split(';')[0].trim();
+  if (!base) return 'audio/webm';
+  const mapped = AUDIO_MIME_ALIASES[base] ?? base;
+  return ALLOWED_AUDIO_MIMES.has(mapped) ? mapped : null;
+}
 
 export const VALID_URGENCY_LEVELS = new Set(['RED', 'YELLOW', 'GREEN']);
 export const VALID_SYMPTOM_KEYS = new Set([
@@ -119,10 +146,11 @@ export function validateTriageRequestBody(body: unknown): ValidationResult {
     if (!BASE64_PATTERN.test(audioBase64)) {
       return { ok: false, status: 400, error: 'Format Base64 audio tidak valid.' };
     }
-    if (rawMime && !ALLOWED_AUDIO_MIMES.has(rawMime)) {
+    const resolvedMime = normalizeAudioMimeType(rawMime);
+    if (!resolvedMime) {
       return { ok: false, status: 400, error: 'Format MIME audio tidak didukung.' };
     }
-    normalizedMime = rawMime ? rawMime.split(';')[0] : 'audio/webm';
+    normalizedMime = resolvedMime;
   }
 
   return {
@@ -484,7 +512,7 @@ export async function invokeGeminiTriage(
   try {
     const interaction = await Promise.race([
       ai.interactions.create({
-        model: GEMINI_MODEL,
+        model: getActiveGeminiModel(),
         system_instruction: CLINICAL_SYSTEM_INSTRUCTION,
         store: false,
         input: parts,

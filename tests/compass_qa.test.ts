@@ -33,6 +33,7 @@ import {
 import { buildMedicationCalendarIcs } from '../src/services/calendarAlarm';
 import { deleteEsasLogLocalAndCloud, saveEsasLogLocalAndCloud } from '../src/services/cloudSync';
 import {
+  normalizeAudioMimeType,
   SlidingWindowRateLimiter,
   validateAndSanitizeAiOutput,
   validateTriageRequestBody,
@@ -146,6 +147,7 @@ describe('COMPASS v2.0 Clinical Guardrails, Backend & QA Suite', () => {
     });
 
     expect(outcome.audioUnprocessed).toBe(true);
+    expect(outcome.diagnosticHint).toBeTruthy();
     expect(outcome.result).toBeNull();
     expect(outcome.session).toBeNull();
     expect(await db.triage_sessions.count()).toBe(0);
@@ -542,6 +544,31 @@ describe('COMPASS v2.0 Clinical Guardrails, Backend & QA Suite', () => {
       rescueCount24h: 3,
     });
     expect(validReq.ok).toBe(true);
+
+    // Android & iOS MediaRecorder codec MIME normalization (maps audio/mp4 -> audio/m4a for Gemini Interactions API)
+    expect(normalizeAudioMimeType('audio/mp4;codecs=mp4a.40.2')).toBe('audio/m4a');
+    expect(normalizeAudioMimeType('audio/webm; codecs=opus')).toBe('audio/webm');
+    expect(normalizeAudioMimeType('audio/ogg;codecs=opus')).toBe('audio/ogg');
+    expect(normalizeAudioMimeType('audio/x-wav')).toBe('audio/wav');
+    expect(normalizeAudioMimeType('video/mp4')).toBeNull();
+
+    const iosAudioReq = validateTriageRequestBody({
+      audioBase64: 'UklGRg==',
+      audioMimeType: 'audio/mp4;codecs=mp4a.40.2',
+    });
+    expect(iosAudioReq.ok).toBe(true);
+    if (iosAudioReq.ok) {
+      expect(iosAudioReq.data.audioMimeType).toBe('audio/m4a');
+    }
+
+    const androidAudioReq = validateTriageRequestBody({
+      audioBase64: 'UklGRg==',
+      audioMimeType: 'audio/webm; codecs=opus',
+    });
+    expect(androidAudioReq.ok).toBe(true);
+    if (androidAudioReq.ok) {
+      expect(androidAudioReq.data.audioMimeType).toBe('audio/webm');
+    }
 
     // Server-side AI output sanitization & rescue >= 3 escalation
     const sanitized = validateAndSanitizeAiOutput(

@@ -122,6 +122,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
   // Hybrid Voice/Text state
   const [complaintText, setComplaintText] = useState('');
   const [isRecording, setIsRecording] = useState(false);
+  const [isDictating, setIsDictating] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [recordedAudioBase64, setRecordedAudioBase64] = useState<string | undefined>(undefined);
   const [recordedMimeType, setRecordedMimeType] = useState<string | undefined>(undefined);
@@ -135,8 +136,17 @@ export const TriageTab: React.FC<TriageTabProps> = ({
     source: TriageSession['source'];
     usedFallback: boolean;
     audioUnprocessed?: boolean;
+    diagnosticHint?: string;
   } | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
+
+  const hasSpeechRecognition =
+    typeof window !== 'undefined' &&
+    Boolean(
+      (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown })
+        .SpeechRecognition ||
+        (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition
+    );
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -310,12 +320,16 @@ export const TriageTab: React.FC<TriageTabProps> = ({
     }
   };
 
-  // Voice Note Recording via MediaRecorder API (max 60s) + optional Web Speech API preview
+  // Voice Note Recording via MediaRecorder API (max 60s) — dedicated mic access without dual-mic contention on Android
   const handleStartRecording = async () => {
     setRecorderError(null);
+    setInputHint(null);
+    if (isDictating) {
+      handleStopDictation();
+    }
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
       setRecorderError(
-        'Browser ini tidak mendukung perekaman mikrofon langsung. Silakan ketik keluhan di kotak teks.'
+        'Browser ini tidak mendukung perekaman mikrofon langsung. Silakan gunakan tombol Dikte ke Teks atau ketik keluhan.'
       );
       return;
     }
@@ -327,9 +341,13 @@ export const TriageTab: React.FC<TriageTabProps> = ({
       const preferredMime =
         canCheckMime && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
           ? 'audio/webm;codecs=opus'
-          : canCheckMime && MediaRecorder.isTypeSupported('audio/mp4')
-            ? 'audio/mp4'
-            : '';
+          : canCheckMime && MediaRecorder.isTypeSupported('audio/webm')
+            ? 'audio/webm'
+            : canCheckMime && MediaRecorder.isTypeSupported('audio/ogg;codecs=opus')
+              ? 'audio/ogg;codecs=opus'
+              : canCheckMime && MediaRecorder.isTypeSupported('audio/mp4')
+                ? 'audio/mp4'
+                : '';
 
       const recorder = preferredMime
         ? new MediaRecorder(stream, { mimeType: preferredMime })
@@ -342,7 +360,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
 
       recorder.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
-        const finalMime = recorder.mimeType || preferredMime || 'audio/mp4';
+        const finalMime = recorder.mimeType || preferredMime || 'audio/webm';
         const blob = new Blob(audioChunksRef.current, { type: finalMime });
         if (blob.size > 0 && blob.size <= 1_050_000) {
           const b64 = await blobToBase64(blob);
@@ -350,6 +368,8 @@ export const TriageTab: React.FC<TriageTabProps> = ({
           setRecordedMimeType(finalMime);
         } else if (blob.size > 1_050_000) {
           setRecorderError('Rekaman melebihi 1 MB. Gunakan rekaman singkat <= 60 detik atau teks.');
+        } else {
+          setRecorderError('Rekaman suara kosong. Coba tekan rekam, bicara jelas 2–5 detik, lalu hentikan.');
         }
       };
 
@@ -357,41 +377,6 @@ export const TriageTab: React.FC<TriageTabProps> = ({
       recorder.start();
       setIsRecording(true);
       setRecordSeconds(0);
-
-      // Optional live speech recognition preview in id-ID
-      const SpeechRecCtor =
-        (window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown })
-          .SpeechRecognition ||
-        (window as unknown as { webkitSpeechRecognition?: new () => unknown }).webkitSpeechRecognition;
-
-      if (SpeechRecCtor) {
-        try {
-          const rec = new SpeechRecCtor() as {
-            lang: string;
-            continuous: boolean;
-            interimResults: boolean;
-            onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-            start: () => void;
-            stop: () => void;
-          };
-          rec.lang = 'id-ID';
-          rec.continuous = true;
-          rec.interimResults = true;
-          rec.onresult = (event) => {
-            let textAcc = '';
-            for (let i = 0; i < event.results.length; i++) {
-              textAcc += event.results[i][0].transcript + ' ';
-            }
-            if (textAcc.trim()) {
-              setComplaintText(textAcc.trim());
-            }
-          };
-          rec.start();
-          speechRecRef.current = rec;
-        } catch {
-          // Safe ignore if browser speech recognition unavailable
-        }
-      }
 
       recordTimerRef.current = window.setInterval(() => {
         setRecordSeconds((prev) => {
@@ -414,12 +399,77 @@ export const TriageTab: React.FC<TriageTabProps> = ({
       window.clearInterval(recordTimerRef.current);
       recordTimerRef.current = null;
     }
-    speechRecRef.current?.stop();
-    speechRecRef.current = null;
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       mediaRecorderRef.current.stop();
     }
     setIsRecording(false);
+  };
+
+  // Dedicated Speech-to-Text dictation (id-ID) — works independently without fighting MediaRecorder for Android mic
+  const handleStartDictation = () => {
+    setRecorderError(null);
+    setInputHint(null);
+    if (isRecording) {
+      handleStopRecording();
+    }
+    const SpeechRecCtor =
+      (window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown })
+        .SpeechRecognition ||
+      (window as unknown as { webkitSpeechRecognition?: new () => unknown }).webkitSpeechRecognition;
+
+    if (!SpeechRecCtor) {
+      setRecorderError('Browser ini belum mendukung dikte suara ke teks. Silakan gunakan Rekam Suara AI atau ketik keluhan.');
+      return;
+    }
+
+    try {
+      const rec = new SpeechRecCtor() as {
+        lang: string;
+        continuous: boolean;
+        interimResults: boolean;
+        onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: ((e: { error?: string }) => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+        stop: () => void;
+      };
+      rec.lang = 'id-ID';
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.onresult = (event) => {
+        let textAcc = '';
+        for (let i = 0; i < event.results.length; i++) {
+          textAcc += event.results[i][0].transcript + ' ';
+        }
+        if (textAcc.trim()) {
+          setComplaintText(textAcc.trim());
+        }
+      };
+      rec.onerror = (ev) => {
+        setIsDictating(false);
+        if (ev.error === 'not-allowed') {
+          setRecorderError('Izin mikrofon ditolak browser. Aktifkan izin mikrofon atau ketik keluhan secara langsung.');
+        } else if (ev.error !== 'no-speech' && ev.error !== 'aborted') {
+          setRecorderError('Dikte suara terhenti. Anda bisa mencoba lagi atau memakai tombol Rekam Suara AI.');
+        }
+      };
+      rec.onend = () => {
+        setIsDictating(false);
+        speechRecRef.current = null;
+      };
+      rec.start();
+      speechRecRef.current = rec;
+      setIsDictating(true);
+    } catch {
+      setIsDictating(false);
+      setRecorderError('Tidak dapat memulai dikte suara. Silakan gunakan Rekam Suara AI atau ketik keluhan.');
+    }
+  };
+
+  const handleStopDictation = () => {
+    speechRecRef.current?.stop();
+    speechRecRef.current = null;
+    setIsDictating(false);
   };
 
   const handleRunHybridTriage = async (e?: React.FormEvent) => {
@@ -444,6 +494,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
         source: outcome.source,
         usedFallback: outcome.usedFallback,
         audioUnprocessed: outcome.audioUnprocessed,
+        diagnosticHint: outcome.diagnosticHint,
       });
       window.setTimeout(() => {
         hybridResultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -662,27 +713,48 @@ export const TriageTab: React.FC<TriageTabProps> = ({
             </div>
           </div>
 
-          {/* Voice Note Recorder Controls */}
-          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          {/* Voice Note Recorder & Speech-to-Text Controls (Separated to avoid Android dual-mic conflict) */}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             {!isRecording ? (
               <button
                 type="button"
                 onClick={handleStartRecording}
-                className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-sky-300 bg-sky-50 px-4 py-2.5 text-xs font-extrabold text-sky-900 hover:bg-sky-100"
+                className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-sky-300 bg-sky-50 px-3.5 py-2.5 text-xs font-extrabold text-sky-900 hover:bg-sky-100 active:scale-[0.98]"
               >
                 <Mic className="h-4 w-4 text-sky-700" />
-                Rekam Suara Keluhan
+                Rekam Suara AI
               </button>
             ) : (
               <button
                 type="button"
                 onClick={handleStopRecording}
-                className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-rose-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm"
+                className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-rose-600 px-3.5 py-2.5 text-xs font-extrabold text-white shadow-sm active:scale-[0.98]"
               >
                 <Square className="h-4 w-4" />
                 Hentikan Rekaman ({recordSeconds}/60 dtk)
               </button>
             )}
+
+            {hasSpeechRecognition &&
+              (!isDictating ? (
+                <button
+                  type="button"
+                  onClick={handleStartDictation}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-teal-300 bg-teal-50 px-3.5 py-2.5 text-xs font-extrabold text-teal-900 hover:bg-teal-100 active:scale-[0.98]"
+                >
+                  <Volume2 className="h-4 w-4 text-teal-700" />
+                  Dikte ke Teks
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleStopDictation}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-amber-500 px-3.5 py-2.5 text-xs font-extrabold text-slate-950 shadow-sm active:scale-[0.98]"
+                >
+                  <Square className="h-4 w-4" />
+                  Selesai Dikte...
+                </button>
+              ))}
 
             {recordedAudioBase64 && !isRecording && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-900">
@@ -764,49 +836,54 @@ export const TriageTab: React.FC<TriageTabProps> = ({
             </button>
           </form>
 
-          {hybridResult?.audioUnprocessed && (
-            <div
-              role="alert"
-              className="mt-4 rounded-3xl border-2 border-amber-400 bg-amber-50 p-5 text-slate-950 shadow-md"
-            >
-              <div className="flex items-start gap-2.5">
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-                <div>
-                  <h3 className="text-base font-extrabold text-slate-950">
-                    Rekaman Suara Belum Dapat Diproses (Mode Offline / AI Tidak Merespons)
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-800">
-                    Demi keamanan pasien, COMPASS <strong>tidak</strong> menampilkan status aman tanpa mendengar isi keluhan Anda. Silakan pilih langsung gejala di bawah untuk pemeriksaan tanda bahaya 100% offline, atau ketik singkat keluhan di kotak teks.
-                  </p>
+          <div ref={hybridResultRef} className="scroll-mt-4">
+            {hybridResult?.audioUnprocessed && (
+              <div
+                role="alert"
+                className="mt-4 rounded-3xl border-2 border-amber-400 bg-amber-50 p-5 text-slate-950 shadow-md"
+              >
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+                  <div>
+                    <h3 className="text-base font-extrabold text-slate-950">
+                      Rekaman Suara Belum Dapat Diproses (Mode Offline / AI Tidak Merespons)
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-800">
+                      Demi keamanan pasien, COMPASS <strong>tidak</strong> menampilkan status aman tanpa mendengar isi keluhan Anda. Silakan pilih langsung gejala di bawah untuk pemeriksaan tanda bahaya 100% offline, atau gunakan <strong>Dikte ke Teks</strong> / ketik singkat keluhan.
+                    </p>
+                    {hybridResult.diagnosticHint && (
+                      <p className="mt-2 rounded-xl border border-amber-300/80 bg-white/80 px-2.5 py-1.5 text-[11px] font-semibold text-amber-950">
+                        Info teknis: {hybridResult.diagnosticHint}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-3.5 flex flex-wrap gap-2">
+                  {trees.map((tree) => (
+                    <button
+                      key={tree.tree_id}
+                      type="button"
+                      onClick={() => {
+                        setSubMode('fsm');
+                        startFsmTree(tree);
+                      }}
+                      className="min-h-11 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-extrabold text-slate-900 shadow-2xs hover:bg-amber-100"
+                    >
+                      {tree.symptom_label}
+                    </button>
+                  ))}
+                  <a
+                    href="tel:119"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs"
+                  >
+                    <PhoneCall className="h-3.5 w-3.5" />
+                    Darurat 119
+                  </a>
                 </div>
               </div>
+            )}
 
-              <div className="mt-3.5 flex flex-wrap gap-2">
-                {trees.map((tree) => (
-                  <button
-                    key={tree.tree_id}
-                    type="button"
-                    onClick={() => {
-                      setSubMode('fsm');
-                      startFsmTree(tree);
-                    }}
-                    className="min-h-11 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-extrabold text-slate-900 shadow-2xs hover:bg-amber-100"
-                  >
-                    {tree.symptom_label}
-                  </button>
-                ))}
-                <a
-                  href="tel:119"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs"
-                >
-                  <PhoneCall className="h-3.5 w-3.5" />
-                  Darurat 119
-                </a>
-              </div>
-            </div>
-          )}
-
-          <div ref={hybridResultRef} className="scroll-mt-4">
             {hybridResult?.result &&
               renderUrgencyCard(
                 hybridResult.result,
