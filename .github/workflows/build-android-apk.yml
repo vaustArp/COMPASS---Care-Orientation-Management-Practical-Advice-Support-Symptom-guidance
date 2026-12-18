@@ -1,0 +1,76 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'android/**'
+      - 'index.html'
+      - 'package.json'
+      - 'capacitor.config.ts'
+      - '.github/workflows/build-android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build & Publish COMPASS-Android.apk
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build COMPASS web bundle
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://compass-care-orientation-management.vercel.app' }}
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build Android APK (Gradle)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Prepare APK artifact
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk COMPASS-Android.apk
+          ls -lh COMPASS-Android.apk
+
+      - name: Publish latest COMPASS-Android.apk to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-latest"
+          NOTES="Build otomatis COMPASS Android APK dari commit \`${GITHUB_SHA::7}\` dengan fitur Alarm Obat Native 100% Offline."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" COMPASS-Android.apk --clobber
+            gh release edit "$TAG" --title "COMPASS Android (Terbaru)" --notes "$NOTES" --latest
+          else
+            gh release create "$TAG" COMPASS-Android.apk --title "COMPASS Android (Terbaru)" --notes "$NOTES" --latest
+          fi

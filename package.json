@@ -11,6 +11,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.0",
     "@google/genai": "^3.8.0",
     "@supabase/supabase-js": "^2.120.1",
     "dexie": "^4.0.11",
@@ -22,6 +25,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@tailwindcss/vite": "^4.1.0",
     "@types/express": "^5.0.0",
     "@types/node": "^26.6.12",

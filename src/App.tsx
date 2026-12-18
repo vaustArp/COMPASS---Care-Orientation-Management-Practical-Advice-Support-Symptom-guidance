@@ -37,7 +37,11 @@ import {
   playSoftMedicationChime,
   triggerNativeMedicationNotification,
 } from './services/medicationEngine';
-import { downloadMedicationAlarmIcs } from './services/calendarAlarm';
+import {
+  isNativeCapacitorApp,
+  scheduleTestNativeAlarm5s,
+  syncNativeMedicationAlarms,
+} from './services/nativeAlarm';
 import { runClinicalAnalytics } from './services/analyticsEngine';
 import { recordMedGiver, setDeviceGiverName } from './services/handoffLog';
 import { parseCaregiverDisplay, upsertCaregiverPreset } from './services/caregiverRoster';
@@ -168,6 +172,9 @@ export function App() {
     []
   );
   const factArticles = useLiveQuery(() => db.fact_checks.toArray(), [], []);
+
+  const isNativeApp = isNativeCapacitorApp();
+  const isStandaloneEffective = isStandalone || isNativeApp;
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -457,18 +464,34 @@ export function App() {
     setActiveTab('home');
   };
 
-  const handleSyncCalendarAlarm = () => {
+  // Auto-sync native OS medication alarms whenever schedules change inside the Android APK
+  useEffect(() => {
+    if (!isNativeApp || !profile.notif_enabled) return;
+    void syncNativeMedicationAlarms(medSchedules, profile.nickname);
+  }, [isNativeApp, medSchedules, profile.nickname, profile.notif_enabled]);
+
+  const handleSyncCalendarAlarm = async () => {
     triggerHaptic();
-    if (!isStandalone) {
+    if (!isNativeApp) {
       setIsInstallSheetOpen(true);
-      showToast('Pasang aplikasi ke layar utama HP dulu untuk mengaktifkan alarm terkunci.');
+      showToast('Download & pasang aplikasi Android (.apk) agar alarm bunyi saat HP terkunci.');
       return;
     }
     try {
-      downloadMedicationAlarmIcs(medSchedules, profile.nickname);
-      showToast('File Alarm Kalender (.ics) dibuka — konfirmasi Tambahkan Semua di Kalender HP.');
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Tambahkan jadwal obat dulu sebelum pasang alarm.');
+      const res = await syncNativeMedicationAlarms(medSchedules, profile.nickname);
+      showToast(res.message);
+    } catch {
+      showToast('Gagal mengaktifkan alarm HP. Periksa izin notifikasi COMPASS di Pengaturan.');
+    }
+  };
+
+  const handleTestNativeAlarm = async () => {
+    triggerHaptic();
+    try {
+      const res = await scheduleTestNativeAlarm5s(profile.nickname);
+      showToast(res.message);
+    } catch {
+      showToast('Gagal menjadwalkan uji alarm. Periksa izin notifikasi COMPASS.');
     }
   };
 
@@ -687,13 +710,15 @@ export function App() {
             <HomeTab
               profile={profile}
               isOnline={isOnline}
-              isStandalone={isStandalone}
+              isStandalone={isStandaloneEffective}
+              isNativeApp={isNativeApp}
               analytics={analytics}
               evaluatedSchedules={evaluatedSchedules}
               onToggleNightMode={handleToggleNightMode}
               onOpenSettings={() => setIsSettingsOpen(true)}
               onOpenInstallSheet={() => setIsInstallSheetOpen(true)}
-              onSyncCalendarAlarm={handleSyncCalendarAlarm}
+              onSyncCalendarAlarm={() => void handleSyncCalendarAlarm()}
+              onTestNativeAlarm={() => void handleTestNativeAlarm()}
               onNavigateToTriageVoice={() => {
                 setTriageMode('hybrid');
                 setActiveTab('triage');
@@ -743,9 +768,11 @@ export function App() {
                 activeSubTab={journalSubTab}
                 onChangeSubTab={setJournalSubTab}
                 profile={profile}
-                isStandalone={isStandalone}
+                isStandalone={isStandaloneEffective}
+                isNativeApp={isNativeApp}
                 onOpenInstallSheet={() => setIsInstallSheetOpen(true)}
-                onSyncCalendarAlarm={handleSyncCalendarAlarm}
+                onSyncCalendarAlarm={() => void handleSyncCalendarAlarm()}
+                onTestNativeAlarm={() => void handleTestNativeAlarm()}
                 esasLogs={esasLogs}
                 evaluatedSchedules={evaluatedSchedules}
                 medEvents={medEvents}
@@ -846,7 +873,8 @@ export function App() {
           onClose={() => setIsInstallSheetOpen(false)}
           deferredPrompt={deferredInstallPrompt}
           onTriggerAndroidInstall={handleAndroidInstall}
-          isStandalone={isStandalone}
+          isStandalone={isStandaloneEffective}
+          isNativeApp={isNativeApp}
         />
 
         <FirstRunDisclaimerModal
@@ -856,7 +884,7 @@ export function App() {
 
         <AppTourOverlay
           isOpen={isTourOpen}
-          isStandalone={isStandalone}
+          isStandalone={isStandaloneEffective}
           onComplete={handleCompleteTour}
           onOpenInstallSheet={() => setIsInstallSheetOpen(true)}
         />

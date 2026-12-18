@@ -70,8 +70,12 @@ export default async function handler(req: VercelLikeReq, res: VercelLikeRes): P
   const host = (req.headers['x-forwarded-host'] || req.headers.host || '') as string;
   const configuredOrigin = process.env.ALLOWED_ORIGIN;
   const isSameHostOrigin = Boolean(origin && host && origin.endsWith(`://${host}`));
+  const isNativeCapacitorOrigin =
+    origin === 'https://localhost' ||
+    origin === 'capacitor://localhost' ||
+    origin === 'http://localhost';
 
-  if (origin && (origin === configuredOrigin || isSameHostOrigin)) {
+  if (origin && (origin === configuredOrigin || isSameHostOrigin || isNativeCapacitorOrigin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
   }
