@@ -765,7 +765,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
   return (
     <div className="space-y-4 pb-6">
       {/* Mode Switcher */}
-      <div className="compass-surface compass-tint-sky rounded-3xl p-4">
+      <div className="compass-surface rounded-3xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="text-xl font-extrabold compass-heading">Panduan Keluhan Pasien</h1>
@@ -802,7 +802,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
       </div>
 
       {subMode === 'hybrid' ? (
-        <section className="compass-surface compass-tint-mint rounded-3xl p-4 sm:p-5">
+        <section key="triage-hybrid" className="compass-view-enter compass-surface-mist rounded-3xl p-4 sm:p-5">
           <div className="flex items-start gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-cyan-500 text-white">
               <Mic className="h-5 w-5" />
@@ -1009,7 +1009,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
         </section>
       ) : (
         /* JALUR B: 5 POHON KEPUTUSAN DETERMINISTIK OFFLINE (FSM) */
-        <section className="compass-surface compass-tint-mint rounded-3xl p-4 sm:p-5">
+        <section key="triage-fsm" className="compass-view-enter compass-surface-mist rounded-3xl p-4 sm:p-5">
           {!activeTree ? (
             <div>
               <h2 className="text-base font-extrabold compass-heading">
@@ -1302,7 +1302,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
       )}
 
       {/* RIWAYAT PENGECEKAN KELUHAN */}
-      <section className="compass-surface compass-tint-sand rounded-3xl p-4 sm:p-5">
+      <section className="compass-surface rounded-3xl p-4 sm:p-5">
         <h2 className="text-sm font-extrabold compass-heading">
           Riwayat Pengecekan Keluhan ({recentSessions.length})
         </h2>

@@ -240,12 +240,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       }}
       className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 backdrop-blur-xs overscroll-contain"
     >
-      <div className="compass-surface pb-safe-sheet sheet-scroll max-h-[88dvh] w-full max-w-[430px] rounded-t-[28px] px-4 pt-3 shadow-2xl">
+      <div className="compass-sheet-enter compass-surface pb-safe-sheet sheet-scroll max-h-[88dvh] w-full max-w-[430px] rounded-t-[28px] px-4 pt-3 shadow-2xl">
         <div className="sticky top-0 z-10 -mx-4 bg-[var(--bg-surface)] px-4 pt-0.5">
           <div className="mx-auto mb-2.5 h-1.5 w-11 rounded-full bg-slate-300 dark:bg-slate-600" />
 
           <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
-            <h2 className="text-base font-extrabold compass-ink">
+            <h2 className="text-base font-extrabold compass-heading">
               Akun, Cloud Sync & Pengaturan
             </h2>
             <button

@@ -134,7 +134,7 @@ export const HandoffCard: React.FC<HandoffCardProps> = ({ profile }) => {
   };
 
   return (
-    <section aria-label="Serah-terima pendamping" className="compass-surface compass-tint-mint rounded-[22px] p-4">
+    <section aria-label="Serah-terima pendamping" className="compass-surface rounded-[22px] p-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#D8ECFF] bg-[#EFF7FF] dark:border-sky-800/60 dark:bg-sky-950/50">

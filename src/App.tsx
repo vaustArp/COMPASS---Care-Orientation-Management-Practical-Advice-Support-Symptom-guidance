@@ -675,7 +675,7 @@ export function App() {
           <div
             role="status"
             aria-live="polite"
-            className="pointer-events-none fixed bottom-22 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[390px] -translate-x-1/2 rounded-2xl bg-slate-900/94 px-4 py-3 text-center text-xs font-semibold text-white shadow-xl backdrop-blur-xs"
+            className="compass-toast-enter pointer-events-none fixed bottom-22 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[390px] -translate-x-1/2 rounded-2xl bg-slate-900/94 px-4 py-3 text-center text-xs font-semibold text-white shadow-xl backdrop-blur-xs"
           >
             {toastMessage}
           </div>
@@ -683,6 +683,7 @@ export function App() {
 
         <main className="main-scroll-pad min-h-[100dvh] w-full">
           {activeTab === 'home' && (
+            <div key="tab-home" className="compass-view-enter">
             <HomeTab
               profile={profile}
               isOnline={isOnline}
@@ -721,10 +722,11 @@ export function App() {
               onMarkMedTaken={handleMarkMedTaken}
               onSnoozeMed15m={handleSnoozeMed15m}
             />
+            </div>
           )}
 
           {activeTab === 'triage' && (
-            <div className="pt-safe-top px-3.5">
+            <div key="tab-triage" className="compass-view-enter pt-safe-top px-3.5">
               <TriageTab
                 profile={profile}
                 recentSessions={triageSessions}
@@ -736,7 +738,7 @@ export function App() {
           )}
 
           {activeTab === 'journal' && (
-            <div className="pt-safe-top px-3.5">
+            <div key="tab-journal" className="compass-view-enter pt-safe-top px-3.5">
               <JournalTab
                 activeSubTab={journalSubTab}
                 onChangeSubTab={setJournalSubTab}
@@ -764,7 +766,7 @@ export function App() {
           )}
 
           {activeTab === 'education' && (
-            <div className="pt-safe-top px-3.5">
+            <div key="tab-education" className="compass-view-enter pt-safe-top px-3.5">
               <EducationTab
                 profile={profile}
                 articles={factArticles}
@@ -776,7 +778,7 @@ export function App() {
           )}
 
           {activeTab === 'caregiver' && (
-            <div className="pt-safe-top px-3.5">
+            <div key="tab-caregiver" className="compass-view-enter pt-safe-top px-3.5">
               <CaregiverTab
                 profile={profile}
                 userEmail={session?.user?.email ?? null}
@@ -808,15 +810,15 @@ export function App() {
                     triggerHaptic();
                     setActiveTab(id);
                   }}
-                  className={`flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1 text-[10.5px] font-bold transition active:scale-95 ${
+                  className={`flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1 text-[10.5px] font-bold ${
                     active
                       ? 'text-[#0b6e99] dark:text-sky-300'
                       : 'compass-ink-muted'
                   }`}
                 >
                   <span
-                    className={`flex h-7 w-10 items-center justify-center rounded-full transition ${
-                      active ? 'bg-[#EFF7FF] dark:bg-sky-400/20' : ''
+                    className={`flex h-7 w-10 items-center justify-center rounded-full transition-[background-color,transform] duration-180 ${
+                      active ? 'bg-[#E6F3FB] scale-105 dark:bg-sky-400/20' : 'scale-100'
                     }`}
                   >
                     <Icon className="h-[19px] w-[19px]" aria-hidden="true" />

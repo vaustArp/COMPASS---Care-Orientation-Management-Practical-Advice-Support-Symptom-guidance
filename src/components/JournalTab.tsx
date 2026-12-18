@@ -342,7 +342,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
   return (
     <div className="space-y-4 pb-6">
       {/* Sub-Navigation Pills */}
-      <div className="compass-surface compass-tint-lavender rounded-3xl p-4">
+      <div className="compass-surface rounded-3xl p-4">
         <h1 className="text-xl font-extrabold compass-heading">Jurnal Harian, Obat & Laporan Dokter</h1>
         <p className="text-xs compass-ink-secondary">
           Catat keluhan harian, jadwal obat, dan ringkasan untuk kontrol dokter
@@ -375,7 +375,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
 
       {/* SUB-TAB 1: ESAS-R FORM */}
       {activeSubTab === 'esas' && (
-        <section className="compass-surface compass-tint-mint rounded-3xl p-4 sm:p-5">
+        <section key="journal-esas" className="compass-view-enter compass-surface-mist rounded-3xl p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-extrabold compass-heading">
@@ -589,7 +589,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
       {activeSubTab === 'meds' && (
         <div className="space-y-4">
           {/* Scheduled Medications */}
-          <section className="compass-surface compass-tint-sky rounded-3xl p-4 sm:p-5">
+          <section className="compass-view-enter compass-surface-mist rounded-3xl p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-extrabold compass-heading">
@@ -862,7 +862,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
           </section>
 
           {/* Rescue Dose Logger & 60-Minute Evaluation */}
-          <section className="compass-surface compass-tint-sand rounded-3xl p-4 sm:p-5">
+          <section className="compass-surface rounded-3xl p-4 sm:p-5">
             <h2 className="text-base font-extrabold compass-heading">
               Pencatat Obat Tambahan & Kondisi 60 Menit
             </h2>
@@ -1014,7 +1014,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
 
       {/* SUB-TAB 3: CONSULTATION NOTES AGENDA */}
       {activeSubTab === 'notes' && (
-        <section className="compass-surface compass-tint-sand rounded-3xl p-4 sm:p-5">
+        <section key="journal-notes" className="compass-view-enter compass-surface-mist rounded-3xl p-4 sm:p-5">
           <h2 className="text-base font-extrabold compass-heading">
             Agenda Pertanyaan Kontrol Dokter
           </h2>
@@ -1120,8 +1120,8 @@ export const JournalTab: React.FC<JournalTabProps> = ({
 
       {/* SUB-TAB 4: CLIENT-SIDE ANALYTICS & 1-PAGE DOCTOR VISIT BRIEF */}
       {activeSubTab === 'brief' && (
-        <div className="space-y-4">
-          <section className="compass-surface compass-tint-sky rounded-3xl p-4 sm:p-5">
+        <div key="journal-brief" className="compass-view-enter space-y-4">
+          <section className="compass-surface-mist rounded-3xl p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-extrabold compass-heading">

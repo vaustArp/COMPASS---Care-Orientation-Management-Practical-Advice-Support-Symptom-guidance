@@ -251,7 +251,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         <section
           data-tour="symptoms"
           aria-label="Bantuan cepat 5 gejala offline"
-          className="compass-surface compass-tint-sand rounded-[22px] px-3.5 py-3.5"
+          className="compass-surface rounded-[22px] px-3.5 py-3.5"
         >
           <div className="mb-2.5 flex items-center justify-between px-0.5">
             <h2 className="text-[13.5px] font-extrabold compass-heading">Bantuan Cepat Gejala</h2>
@@ -409,14 +409,14 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           )}
         </section>
 
-        {/* 4. LAYANAN UTAMA (3 Soft-Pastel Studio Tiles — Clean Labels Only) */}
-        <section aria-label="Layanan utama pendampingan" className="compass-surface compass-tint-lavender rounded-[22px] p-3.5">
+        {/* 4. LAYANAN UTAMA (3 Unified Ocean-Mist Tiles — Clean Labels Only) */}
+        <section aria-label="Layanan utama pendampingan" className="compass-surface rounded-[22px] p-3.5">
           <h2 className="mb-2.5 px-0.5 text-[13.5px] font-extrabold compass-heading">Layanan Pendamping</h2>
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={onNavigateToTriageVoice}
-              className="flex min-h-22 flex-col justify-between rounded-2xl border border-[#D9ECFF] bg-[#F2F8FF] p-3 text-left transition active:scale-[0.98] dark:border-sky-800/60 dark:bg-sky-950/40"
+              className="compass-hover-lift flex min-h-22 flex-col justify-between rounded-2xl border border-[#D8E9F6] bg-[#F3F9FD] p-3 text-left dark:border-sky-800/60 dark:bg-sky-950/40"
             >
               <DuotoneVoiceTriageIcon className="h-7 w-7" />
               <p className="mt-2.5 text-xs font-extrabold leading-snug compass-heading">Lapor Keluhan</p>
@@ -425,7 +425,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={onNavigateToEsasForm}
-              className="flex min-h-22 flex-col justify-between rounded-2xl border border-[#D4F4E2] bg-[#F1FCF6] p-3 text-left transition active:scale-[0.98] dark:border-emerald-800/60 dark:bg-emerald-950/40"
+              className="compass-hover-lift flex min-h-22 flex-col justify-between rounded-2xl border border-[#D3EAE5] bg-[#F1FAF8] p-3 text-left dark:border-teal-800/60 dark:bg-teal-950/40"
             >
               <DuotoneJournalChartIcon className="h-7 w-7" />
               <p className="mt-2.5 text-xs font-extrabold leading-snug compass-heading">Jurnal Harian</p>
@@ -434,7 +434,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={onNavigateToBrief}
-              className="flex min-h-22 flex-col justify-between rounded-2xl border border-[#E4DFFF] bg-[#F6F4FF] p-3 text-left transition active:scale-[0.98] dark:border-violet-800/60 dark:bg-violet-950/40"
+              className="compass-hover-lift flex min-h-22 flex-col justify-between rounded-2xl border border-[#D8E9F6] bg-[#F3F9FD] p-3 text-left dark:border-sky-800/60 dark:bg-sky-950/40"
             >
               <DuotoneDoctorBriefIcon className="h-7 w-7" />
               <p className="mt-2.5 text-xs font-extrabold leading-snug compass-heading">Laporan Konsultasi</p>
@@ -442,8 +442,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </div>
         </section>
 
-        {/* 5. JADWAL OBAT & ALARM LAYAR TERKUNCI (Install-Gated Alarm Activation) */}
-        <section className="compass-surface compass-tint-sky rounded-[22px] p-4">
+        {/* 5. JADWAL OBAT & ALARM LAYAR TERKUNCI (Ocean-Dew Focal Card) */}
+        <section className="compass-surface-mist rounded-[22px] p-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EFF7FF] border border-[#D8ECFF] dark:bg-sky-950/50 dark:border-sky-800/60">

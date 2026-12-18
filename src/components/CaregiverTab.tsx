@@ -321,7 +321,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
       </section>
 
       {/* 2. GANTI PENGURUS / ESTAFET JAGA KELUARGA */}
-      <section className="compass-surface compass-tint-sky rounded-[24px] p-4">
+      <section className="compass-surface-mist rounded-[24px] p-4">
         <div className="flex items-start gap-2.5">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#D8ECFF] bg-[#EFF7FF] text-[#0b6e99] dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-sky-300">
             <Users className="h-5 w-5" aria-hidden="true" />
@@ -457,7 +457,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
       </section>
 
       {/* 3. DATA PASIEN YANG DIRAWAT & PERAN AKUN */}
-      <section className="compass-surface compass-tint-mint rounded-[24px] p-4">
+      <section className="compass-surface rounded-[24px] p-4">
         <div className="flex items-start gap-2.5">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#D1F4E1] bg-[#EEFBF4] text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
             <UserCheck className="h-5 w-5" aria-hidden="true" />
@@ -542,7 +542,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
       </section>
 
       {/* 4. PREFERENSI, CLOUD SYNC, BACKUP & AKUN */}
-      <section className="compass-surface compass-tint-sand space-y-2.5 rounded-[24px] p-4">
+      <section className="compass-surface-mist space-y-2.5 rounded-[24px] p-4">
         <h2 className="text-sm font-extrabold compass-heading">
           Preferensi, Cadangan & Akun
         </h2>

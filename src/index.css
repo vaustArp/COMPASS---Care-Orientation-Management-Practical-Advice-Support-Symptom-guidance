@@ -2,27 +2,29 @@
 @custom-variant dark (&:where([data-night="true"], [data-night="true"] *));
 
 :root {
-  --bg-outer: #e4ecf5;
-  --bg-canvas: #f4f7fb;
+  --bg-outer: #dde7f0;
+  --bg-canvas: #edf3f8;
   --bg-surface: #ffffff;
-  --bg-subtle: #f8fafd;
-  --border-card: #e6eef6;
+  --bg-subtle: #f4f8fc;
+  --border-card: #dce7f1;
   --ink-heading: #0a567a;
   --ink-primary: #122033;
-  --ink-secondary: #4b5c73;
-  --ink-muted: #6e8098;
+  --ink-secondary: #485b72;
+  --ink-muted: #687c94;
   --brand-primary: #0b6e99;
   --brand-cyan: #0ea5e9;
   --brand-teal: #0e9384;
-  --shadow-card: 0 2px 6px rgba(15, 35, 65, 0.025), 0 10px 24px -8px rgba(15, 35, 65, 0.055);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --shadow-card: 0 1px 2px rgba(11, 46, 77, 0.03), 0 8px 20px -10px rgba(11, 46, 77, 0.08);
 }
 
 [data-night="true"] {
   --bg-outer: #050a12;
-  --bg-canvas: #0b121e;
-  --bg-surface: #121d2f;
-  --bg-subtle: #17253a;
-  --border-card: #21344f;
+  --bg-canvas: #09111d;
+  --bg-surface: #121e31;
+  --bg-subtle: #17263d;
+  --border-card: #1f334f;
   --ink-heading: #7dd3fc;
   --ink-primary: #f1f5f9;
   --ink-secondary: #cbd5e1;
@@ -30,7 +32,21 @@
   --brand-primary: #38bdf8;
   --brand-cyan: #0284c7;
   --brand-teal: #14b8a6;
-  --shadow-card: 0 10px 26px -8px rgba(0, 0, 0, 0.48);
+  --shadow-card: 0 10px 26px -10px rgba(0, 0, 0, 0.5);
+}
+
+::selection {
+  background-color: rgba(11, 110, 153, 0.18);
+  color: var(--ink-primary);
+}
+
+[data-night="true"] ::selection {
+  background-color: rgba(56, 189, 248, 0.28);
+}
+
+input,
+textarea {
+  caret-color: var(--brand-primary);
 }
 
 * {
@@ -125,109 +141,146 @@ a,
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   cursor: pointer;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+button:not(:disabled):active,
+[role="button"]:active {
+  transform: scale(0.975);
 }
 
 button:disabled {
   cursor: not-allowed;
 }
 
+/* Cohesive Monochromatic Ceramic-Porcelain & Ocean-Dew Card Surfaces */
 .compass-surface {
   background-color: var(--bg-surface);
-  background-image:
-    radial-gradient(rgba(11, 110, 153, 0.05) 1px, transparent 1px),
-    linear-gradient(160deg, #ffffff 0%, #f8fcff 64%, #f2f9f7 100%);
-  background-size: 16px 16px, 100% 100%;
+  background-image: linear-gradient(168deg, #ffffff 0%, #f9fcff 100%);
   border: 1px solid var(--border-card);
-  box-shadow: var(--shadow-card);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    var(--shadow-card);
 }
 
-.compass-tint-sky {
+.compass-surface-mist {
+  background-color: #f3f9fd;
   background-image:
-    radial-gradient(rgba(11, 110, 153, 0.055) 1px, transparent 1px),
-    radial-gradient(circle at 96% 8%, rgba(14, 165, 233, 0.11) 0%, transparent 52%),
-    linear-gradient(155deg, #ffffff 0%, #f4faff 58%, #eaf4ff 100%);
-  background-size: 16px 16px, 100% 100%, 100% 100%;
-  border-color: #d6e9fa;
-}
-
-.compass-tint-mint {
-  background-image:
-    radial-gradient(rgba(14, 147, 132, 0.055) 1px, transparent 1px),
-    radial-gradient(circle at 96% 8%, rgba(16, 185, 129, 0.10) 0%, transparent 52%),
-    linear-gradient(155deg, #ffffff 0%, #f3fbf7 58%, #e8f6f0 100%);
-  background-size: 16px 16px, 100% 100%, 100% 100%;
-  border-color: #d0ede1;
-}
-
-.compass-tint-sand {
-  background-image:
-    radial-gradient(rgba(180, 130, 58, 0.055) 1px, transparent 1px),
-    radial-gradient(circle at 96% 8%, rgba(251, 191, 36, 0.10) 0%, transparent 54%),
-    linear-gradient(155deg, #ffffff 0%, #fffcf5 58%, #f9f2e4 100%);
-  background-size: 16px 16px, 100% 100%, 100% 100%;
-  border-color: #ede0c6;
-}
-
-.compass-tint-lavender {
-  background-image:
-    radial-gradient(rgba(109, 86, 198, 0.05) 1px, transparent 1px),
-    radial-gradient(circle at 96% 8%, rgba(139, 92, 246, 0.09) 0%, transparent 52%),
-    linear-gradient(155deg, #ffffff 0%, #f9f7ff 58%, #f1edff 100%);
-  background-size: 16px 16px, 100% 100%, 100% 100%;
-  border-color: #e2dbf9;
+    radial-gradient(circle at 98% 2%, rgba(14, 147, 132, 0.055) 0%, transparent 50%),
+    linear-gradient(168deg, #f6fbfe 0%, #edf5fb 100%);
+  border: 1px solid #d0e2f0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    var(--shadow-card);
 }
 
 [data-night="true"] .compass-surface {
-  background-image:
-    radial-gradient(rgba(148, 197, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(160deg, #132034 0%, #101b2c 100%);
-  background-size: 16px 16px, 100% 100%;
+  background-image: linear-gradient(168deg, #132136 0%, #0f1b2d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    var(--shadow-card);
 }
 
-[data-night="true"] .compass-tint-sky {
+[data-night="true"] .compass-surface-mist {
+  background-color: #14243a;
   background-image:
-    radial-gradient(rgba(125, 211, 252, 0.06) 1px, transparent 1px),
-    radial-gradient(circle at 96% 8%, rgba(56, 189, 248, 0.10) 0%, transparent 52%),
-    linear-gradient(155deg, #132238 0%, #101c30 100%);
-  background-size: 16px 16px, 100% 100%, 100% 100%;
-  border-color: #213a59;
-}
-
-[data-night="true"] .compass-tint-mint {
-  background-image:
-    radial-gradient(rgba(94, 234, 212, 0.055) 1px, transparent 1px),
-    radial-gradient(circle at 96% 8%, rgba(20, 184, 166, 0.09) 0%, transparent 52%),
-    linear-gradient(155deg, #112432 0%, #0f1d2b 100%);
-  background-size: 16px 16px, 100% 100%, 100% 100%;
-  border-color: #1d3c47;
-}
-
-[data-night="true"] .compass-tint-sand {
-  background-image:
-    radial-gradient(rgba(253, 224, 71, 0.05) 1px, transparent 1px),
-    radial-gradient(circle at 96% 8%, rgba(251, 191, 36, 0.075) 0%, transparent 54%),
-    linear-gradient(155deg, #1a2130 0%, #131b2b 100%);
-  background-size: 16px 16px, 100% 100%, 100% 100%;
-  border-color: #2d364a;
-}
-
-[data-night="true"] .compass-tint-lavender {
-  background-image:
-    radial-gradient(rgba(196, 181, 253, 0.055) 1px, transparent 1px),
-    radial-gradient(circle at 96% 8%, rgba(167, 139, 250, 0.09) 0%, transparent 52%),
-    linear-gradient(155deg, #181f36 0%, #12192c 100%);
-  background-size: 16px 16px, 100% 100%, 100% 100%;
-  border-color: #2b3254;
+    radial-gradient(circle at 98% 2%, rgba(20, 184, 166, 0.08) 0%, transparent 50%),
+    linear-gradient(168deg, #15263d 0%, #101e32 100%);
+  border-color: #233c5c;
+  box-shadow:
+    inset 0 1px 0 rgba(125, 211, 252, 0.06),
+    var(--shadow-card);
 }
 
 .compass-subtle {
-  background-color: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(203, 221, 238, 0.85);
+  background-color: var(--bg-subtle);
+  border: 1px solid #dfe9f3;
+}
+
+.compass-surface-mist .compass-subtle {
+  background-color: #ffffff;
+  border-color: #d6e6f2;
 }
 
 [data-night="true"] .compass-subtle {
-  background-color: rgba(15, 27, 45, 0.72);
-  border: 1px solid rgba(51, 76, 110, 0.7);
+  background-color: #17263d;
+  border-color: #253b58;
+}
+
+[data-night="true"] .compass-surface-mist .compass-subtle {
+  background-color: #0f1c2e;
+  border-color: #243b59;
+}
+
+/* Lightweight GPU-Only Motion (transform & opacity only) */
+@keyframes compassViewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes compassToastEnter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes compassSheetEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes compassFadeOnly {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.compass-view-enter {
+  animation: compassViewEnter 220ms var(--ease-out) both;
+}
+
+.compass-toast-enter {
+  animation: compassToastEnter 200ms var(--ease-out) both;
+}
+
+.compass-sheet-enter {
+  animation: compassSheetEnter 260ms var(--ease-drawer) both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .compass-hover-lift {
+    transition:
+      transform 160ms var(--ease-out),
+      border-color 160ms ease,
+      background-color 160ms ease;
+  }
+  .compass-hover-lift:hover {
+    transform: translateY(-1px);
+  }
 }
 
 .compass-heading {
@@ -307,12 +360,18 @@ input[type="range"].compass-slider {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .compass-view-enter,
+  .compass-toast-enter,
+  .compass-sheet-enter {
+    animation-name: compassFadeOnly !important;
+    animation-duration: 160ms !important;
+    animation-timing-function: ease !important;
+  }
+
+  button:active,
+  [role="button"]:active,
+  .compass-hover-lift:hover {
+    transform: none !important;
   }
 }
 

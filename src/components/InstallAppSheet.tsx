@@ -55,7 +55,7 @@ export const InstallAppSheet: React.FC<InstallAppSheetProps> = ({
       }}
       className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-xs overscroll-contain"
     >
-      <div className="compass-surface pb-safe-sheet sheet-scroll max-h-[88dvh] w-full max-w-[430px] rounded-t-[28px] px-5 pt-3 shadow-2xl">
+      <div className="compass-sheet-enter compass-surface pb-safe-sheet sheet-scroll max-h-[88dvh] w-full max-w-[430px] rounded-t-[28px] px-5 pt-3 shadow-2xl">
         <div className="sticky top-0 z-10 -mx-5 bg-[var(--bg-surface)] px-5 pb-3 pt-1">
           <div className="mx-auto mb-3 h-1.5 w-11 rounded-full bg-slate-300 dark:bg-slate-600" />
 
