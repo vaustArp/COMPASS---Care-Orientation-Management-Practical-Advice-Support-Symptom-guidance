@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { CheckCircle2, Download, PlusSquare, Share, Smartphone, X } from 'lucide-react';
+import { CheckCircle2, Download, PlusSquare, Share, X } from 'lucide-react';
 
 export interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -61,9 +61,11 @@ export const InstallAppSheet: React.FC<InstallAppSheetProps> = ({
 
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 text-white">
-                <Smartphone className="h-5 w-5" />
-              </div>
+              <img
+                src="/assets/compass-logo-icon.png"
+                alt="Ikon Aplikasi COMPASS"
+                className="h-11 w-11 shrink-0 rounded-2xl shadow-xs"
+              />
               <div>
                 <h2 className="text-base font-extrabold compass-ink">
                   Pasang COMPASS di Layar Utama

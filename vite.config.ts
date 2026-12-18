@@ -15,6 +15,8 @@ export default defineConfig({
         'pwa-192x192.png',
         'pwa-512x512.png',
         'assets/compass-hero.jpg',
+        'assets/compass-logo-icon.png',
+        'assets/compass-logo-light.png',
         'clinical/content_manifest.json',
         'clinical/decision_trees.json',
         'clinical/fact_checks.json',

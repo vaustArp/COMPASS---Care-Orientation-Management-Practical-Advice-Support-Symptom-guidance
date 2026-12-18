@@ -194,21 +194,28 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             </div>
           </div>
 
-          <div className="relative z-10 mt-4">
-            <h1
-              className={`text-[23px] font-extrabold tracking-tight ${
-                isNight ? 'text-white' : 'text-[#122033]'
-              }`}
-            >
-              COMPASS
-            </h1>
-            <p
-              className={`mt-0.5 max-w-[265px] text-xs leading-relaxed ${
-                isNight ? 'text-slate-300' : 'text-slate-600'
-              }`}
-            >
-              Pendamping perawatan nyaman & pemantau gejala harian di rumah.
-            </p>
+          <div className="relative z-10 mt-4 flex items-center gap-3">
+            <img
+              src="/assets/compass-logo-icon.png"
+              alt="Logo COMPASS"
+              className="h-12 w-12 shrink-0 rounded-[15px] shadow-sm ring-2 ring-white/80 dark:ring-slate-700/80"
+            />
+            <div className="min-w-0">
+              <h1
+                className={`text-[22px] font-extrabold leading-tight tracking-tight ${
+                  isNight ? 'text-white' : 'text-[#122033]'
+                }`}
+              >
+                COMPASS
+              </h1>
+              <p
+                className={`mt-0.5 max-w-[235px] text-xs leading-snug ${
+                  isNight ? 'text-slate-300' : 'text-slate-600'
+                }`}
+              >
+                Pendamping perawatan nyaman & pemantau gejala harian di rumah.
+              </p>
+            </div>
           </div>
         </div>
 

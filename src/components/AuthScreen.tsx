@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
-  Compass,
   Loader2,
   Lock,
   Mail,
@@ -130,8 +129,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             }}
           />
 
-          <div className="relative z-10 mt-2 inline-flex items-center gap-2 rounded-full bg-white/92 px-3 py-1.5 text-xs font-bold text-[#0b6e99] shadow-2xs">
-            <Compass className="h-4 w-4" aria-hidden="true" />
+          <div className="relative z-10 mt-2 inline-flex items-center gap-2 rounded-full bg-white/94 py-1 pl-1.5 pr-3.5 text-xs font-bold text-[#0b6e99] shadow-2xs">
+            <img
+              src="/assets/compass-logo-icon.png"
+              alt="Logo COMPASS"
+              className="h-7 w-7 rounded-full shadow-2xs"
+            />
             <span>COMPASS Paliatif</span>
           </div>
 

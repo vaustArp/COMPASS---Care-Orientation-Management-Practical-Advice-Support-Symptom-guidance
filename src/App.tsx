@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   BookOpen,
   ClipboardList,
-  Compass,
   HeartHandshake,
   Home,
   Loader2,
@@ -545,10 +544,12 @@ export function App() {
   // 1. Initial Auth Session Check / Cloud Hydration Loader
   if (authChecking || hydratingCloud) {
     return (
-      <div className="smartphone-shell flex min-h-[100dvh] flex-col items-center justify-center gap-3 px-6 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF7FF] text-[#0b6e99] border border-[#D8ECFF]">
-          <Compass className="h-6 w-6 animate-pulse" />
-        </div>
+      <div className="smartphone-shell flex min-h-[100dvh] flex-col items-center justify-center gap-3.5 px-6 text-center">
+        <img
+          src="/assets/compass-logo-icon.png"
+          alt="Logo COMPASS"
+          className="h-16 w-16 rounded-[20px] shadow-md animate-pulse"
+        />
         <div className="flex items-center gap-2 text-xs font-bold compass-ink">
           <Loader2 className="h-4 w-4 animate-spin text-[#0b6e99]" />
           <span>
