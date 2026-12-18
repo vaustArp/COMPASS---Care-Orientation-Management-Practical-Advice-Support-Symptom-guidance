@@ -28,7 +28,10 @@ import {
 } from '../services/cloudSync';
 import { db } from '../db/database';
 import {
+  evaluateInstantLocalTriage,
   getRescueCountLast24Hours,
+  persistLocalTriageSession,
+  requestGeminiTextTriage,
   speakTriageGuidance,
   stopSpeakingGuidance,
   submitHybridTriage,
@@ -129,11 +132,15 @@ export const TriageTab: React.FC<TriageTabProps> = ({
   const [recorderError, setRecorderError] = useState<string | null>(null);
   const [inputHint, setInputHint] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isOptimizingAi, setIsOptimizingAi] = useState(false);
   const complaintInputRef = useRef<HTMLTextAreaElement | null>(null);
   const hybridResultRef = useRef<HTMLDivElement | null>(null);
+  const dictationBaseTextRef = useRef<string>('');
+  const activeTriageReqRef = useRef<number>(0);
   const [hybridResult, setHybridResult] = useState<{
     result: StructuredTriageResponse | null;
     source: TriageSession['source'];
+    badgeLabel?: string;
     usedFallback: boolean;
     audioUnprocessed?: boolean;
     diagnosticHint?: string;
@@ -405,7 +412,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
     setIsRecording(false);
   };
 
-  // Dedicated Speech-to-Text dictation (id-ID) — works independently without fighting MediaRecorder for Android mic
+  // Primary Speech-to-Text voice capture (id-ID) — fast, real-time, zero audio upload latency, appends cleanly
   const handleStartDictation = () => {
     setRecorderError(null);
     setInputHint(null);
@@ -418,11 +425,12 @@ export const TriageTab: React.FC<TriageTabProps> = ({
       (window as unknown as { webkitSpeechRecognition?: new () => unknown }).webkitSpeechRecognition;
 
     if (!SpeechRecCtor) {
-      setRecorderError('Browser ini belum mendukung dikte suara ke teks. Silakan gunakan Rekam Suara AI atau ketik keluhan.');
+      setRecorderError('Browser ini belum mendukung transkrip suara langsung. Silakan ketik keluhan di bawah.');
       return;
     }
 
     try {
+      dictationBaseTextRef.current = complaintText.trim();
       const rec = new SpeechRecCtor() as {
         lang: string;
         continuous: boolean;
@@ -437,20 +445,22 @@ export const TriageTab: React.FC<TriageTabProps> = ({
       rec.continuous = false;
       rec.interimResults = true;
       rec.onresult = (event) => {
-        let textAcc = '';
+        let spoken = '';
         for (let i = 0; i < event.results.length; i++) {
-          textAcc += event.results[i][0].transcript + ' ';
+          spoken += event.results[i][0].transcript + ' ';
         }
-        if (textAcc.trim()) {
-          setComplaintText(textAcc.trim());
+        const cleanSpoken = spoken.trim();
+        if (cleanSpoken) {
+          const combined = [dictationBaseTextRef.current, cleanSpoken].filter(Boolean).join(' ');
+          setComplaintText(combined);
         }
       };
       rec.onerror = (ev) => {
         setIsDictating(false);
         if (ev.error === 'not-allowed') {
-          setRecorderError('Izin mikrofon ditolak browser. Aktifkan izin mikrofon atau ketik keluhan secara langsung.');
+          setRecorderError('Izin mikrofon ditolak browser. Aktifkan izin mikrofon di pengaturan browser atau ketik keluhan.');
         } else if (ev.error !== 'no-speech' && ev.error !== 'aborted') {
-          setRecorderError('Dikte suara terhenti. Anda bisa mencoba lagi atau memakai tombol Rekam Suara AI.');
+          setRecorderError('Transkrip suara terhenti. Silakan ketuk Bicara Keluhan lagi atau ketik singkat keluhan.');
         }
       };
       rec.onend = () => {
@@ -462,7 +472,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
       setIsDictating(true);
     } catch {
       setIsDictating(false);
-      setRecorderError('Tidak dapat memulai dikte suara. Silakan gunakan Rekam Suara AI atau ketik keluhan.');
+      setRecorderError('Tidak dapat memulai mikrofon. Silakan periksa izin mikrofon atau ketik keluhan.');
     }
   };
 
@@ -472,35 +482,141 @@ export const TriageTab: React.FC<TriageTabProps> = ({
     setIsDictating(false);
   };
 
+  const scrollToResultCard = () => {
+    window.setTimeout(() => {
+      hybridResultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
   const handleRunHybridTriage = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (!complaintText.trim() && !recordedAudioBase64) {
-      setInputHint('Ketik keluhan pasien, rekam suara, atau ketuk salah satu contoh skenario di atas terlebih dahulu.');
+    if (isDictating) {
+      handleStopDictation();
+    }
+    const cleanText = complaintText.trim();
+    if (!cleanText && !recordedAudioBase64) {
+      setInputHint('Ketuk tombol Bicara Keluhan, ketik singkat keluhan pasien, atau pilih contoh skenario di atas.');
       complaintInputRef.current?.focus();
       return;
     }
+
+    const reqId = ++activeTriageReqRef.current;
     setInputHint(null);
+    setIsOptimizingAi(false);
     stopSpeakingGuidance();
     setIsSpeaking(false);
+
+    // Primary Path: Text transcript available (from live voice dictation or typing)
+    if (cleanText) {
+      setRecordedAudioBase64(undefined);
+      setIsSubmitting(true);
+      try {
+        const evalLocal = await evaluateInstantLocalTriage(cleanText);
+        const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : false;
+
+        if (evalLocal.isRecognizedLocally) {
+          // Stage 1 (<50ms): Display deterministic local triage IMMEDIATELY without waiting for server!
+          setHybridResult({
+            result: evalLocal.localResult,
+            source: 'offline_local',
+            badgeLabel: isOnline ? 'Triase Lokal Instan (<1 dtk)' : 'Aturan Lokal Offline (<1 dtk)',
+            usedFallback: !isOnline,
+          });
+          setIsSubmitting(false);
+          scrollToResultCard();
+
+          // Stage 2 (Background, non-blocking): Optimize & personalize answer with Gemini AI
+          if (isOnline) {
+            setIsOptimizingAi(true);
+            void requestGeminiTextTriage({
+              text: cleanText,
+              rescueCount24h: evalLocal.rescueCount24h,
+              baselineLocalResult: evalLocal.localResult,
+              existingSessionId: evalLocal.session?.session_id,
+            })
+              .then((aiOutcome) => {
+                if (reqId !== activeTriageReqRef.current) return;
+                if (aiOutcome) {
+                  setHybridResult({
+                    result: aiOutcome.result,
+                    source: 'gemini_text',
+                    badgeLabel: 'Diperkaya Gemini AI',
+                    usedFallback: false,
+                  });
+                }
+              })
+              .finally(() => {
+                if (reqId === activeTriageReqRef.current) {
+                  setIsOptimizingAi(false);
+                }
+              });
+          }
+          return;
+        }
+
+        // Case B: Unrecognized complaint ('lainnya') -> Let Gemini AI execute directly first!
+        if (isOnline) {
+          const aiDirect = await requestGeminiTextTriage({
+            text: cleanText,
+            rescueCount24h: evalLocal.rescueCount24h,
+            timeoutMs: 9000,
+          });
+          if (reqId !== activeTriageReqRef.current) return;
+          if (aiDirect) {
+            setHybridResult({
+              result: aiDirect.result,
+              source: 'gemini_text',
+              badgeLabel: 'Gemini AI Berpagar Klinis',
+              usedFallback: false,
+            });
+            scrollToResultCard();
+            return;
+          }
+        }
+
+        // Offline or AI unreachable on unrecognized complaint -> safe general comfort fallback
+        await persistLocalTriageSession(evalLocal.localResult);
+        if (reqId !== activeTriageReqRef.current) return;
+        setHybridResult({
+          result: evalLocal.localResult,
+          source: 'offline_local',
+          badgeLabel: 'Panduan Umum Lokal',
+          usedFallback: true,
+        });
+        scrollToResultCard();
+      } finally {
+        if (reqId === activeTriageReqRef.current) {
+          setIsSubmitting(false);
+        }
+      }
+      return;
+    }
+
+    // Fallback Path (only for rare browsers without Web Speech API that recorded raw audio)
     setIsSubmitting(true);
     try {
       const outcome = await submitHybridTriage({
-        text: complaintText,
+        text: '',
         audioBase64: recordedAudioBase64,
         audioMimeType: recordedMimeType,
       });
+      if (reqId !== activeTriageReqRef.current) return;
       setHybridResult({
         result: outcome.result,
         source: outcome.source,
+        badgeLabel:
+          outcome.source === 'offline_local'
+            ? 'Aturan Lokal Offline (<1 dtk)'
+            : 'Gemini AI Berpagar Klinis',
         usedFallback: outcome.usedFallback,
         audioUnprocessed: outcome.audioUnprocessed,
         diagnosticHint: outcome.diagnosticHint,
       });
-      window.setTimeout(() => {
-        hybridResultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
+      scrollToResultCard();
     } finally {
-      setIsSubmitting(false);
+      if (reqId === activeTriageReqRef.current) {
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -517,7 +633,8 @@ export const TriageTab: React.FC<TriageTabProps> = ({
   const renderUrgencyCard = (
     data: StructuredTriageResponse,
     badgeMeta: string,
-    extraControls?: React.ReactNode
+    extraControls?: React.ReactNode,
+    optimizingAi?: boolean
   ) => {
     const isRed = data.urgency_level === 'RED';
     const isYellow = data.urgency_level === 'YELLOW';
@@ -557,6 +674,12 @@ export const TriageTab: React.FC<TriageTabProps> = ({
             <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 border border-slate-200">
               {badgeMeta}
             </span>
+            {optimizingAi && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800">
+                <Loader2 className="h-3 w-3 animate-spin text-sky-600" />
+                Mengoptimalkan dengan Gemini AI...
+              </span>
+            )}
           </div>
 
           <button
@@ -705,61 +828,60 @@ export const TriageTab: React.FC<TriageTabProps> = ({
             </div>
             <div>
               <h2 className="text-base font-extrabold compass-ink">
-                Ceritakan Kondisi Pasien (Suara Maks 60 Detik / Teks)
+                Bicara atau Ketik Kondisi Pasien
               </h2>
               <p className="text-xs compass-ink-secondary">
-                Saat offline atau sinyal lemah, sistem otomatis beralih ke mesin aturan lokal dalam &lt; 1 detik.
+                Suara diubah ke teks secara instan → triase lokal tampil dalam &lt; 1 detik → diperkaya otomatis oleh Gemini AI.
               </p>
             </div>
           </div>
 
-          {/* Voice Note Recorder & Speech-to-Text Controls (Separated to avoid Android dual-mic conflict) */}
+          {/* Single Primary Voice-to-Text Control (falls back to MediaRecorder only on browsers without SpeechRecognition) */}
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            {!isRecording ? (
+            {hasSpeechRecognition ? (
+              !isDictating ? (
+                <button
+                  type="button"
+                  onClick={handleStartDictation}
+                  className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border border-sky-300 bg-sky-50 px-4 py-2.5 text-xs font-extrabold text-sky-900 shadow-2xs hover:bg-sky-100 active:scale-[0.98]"
+                >
+                  <Mic className="h-4 w-4 text-sky-700" />
+                  Bicara Keluhan (Suara → Teks)
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleStopDictation}
+                  className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-rose-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm active:scale-[0.98]"
+                >
+                  <Square className="h-4 w-4" />
+                  Mendengarkan... Ketuk Bila Selesai
+                </button>
+              )
+            ) : !isRecording ? (
               <button
                 type="button"
                 onClick={handleStartRecording}
-                className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-sky-300 bg-sky-50 px-3.5 py-2.5 text-xs font-extrabold text-sky-900 hover:bg-sky-100 active:scale-[0.98]"
+                className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border border-sky-300 bg-sky-50 px-4 py-2.5 text-xs font-extrabold text-sky-900 hover:bg-sky-100 active:scale-[0.98]"
               >
                 <Mic className="h-4 w-4 text-sky-700" />
-                Rekam Suara AI
+                Rekam Suara Keluhan
               </button>
             ) : (
               <button
                 type="button"
                 onClick={handleStopRecording}
-                className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-rose-600 px-3.5 py-2.5 text-xs font-extrabold text-white shadow-sm active:scale-[0.98]"
+                className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-rose-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm active:scale-[0.98]"
               >
                 <Square className="h-4 w-4" />
                 Hentikan Rekaman ({recordSeconds}/60 dtk)
               </button>
             )}
 
-            {hasSpeechRecognition &&
-              (!isDictating ? (
-                <button
-                  type="button"
-                  onClick={handleStartDictation}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-teal-300 bg-teal-50 px-3.5 py-2.5 text-xs font-extrabold text-teal-900 hover:bg-teal-100 active:scale-[0.98]"
-                >
-                  <Volume2 className="h-4 w-4 text-teal-700" />
-                  Dikte ke Teks
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleStopDictation}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-amber-500 px-3.5 py-2.5 text-xs font-extrabold text-slate-950 shadow-sm active:scale-[0.98]"
-                >
-                  <Square className="h-4 w-4" />
-                  Selesai Dikte...
-                </button>
-              ))}
-
             {recordedAudioBase64 && !isRecording && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-900">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                Audio siap dikirim (ephemeral)
+                Audio siap dikirim
                 <button
                   type="button"
                   onClick={() => setRecordedAudioBase64(undefined)}
@@ -771,6 +893,12 @@ export const TriageTab: React.FC<TriageTabProps> = ({
             )}
           </div>
 
+          {isDictating && (
+            <p className="mt-2 rounded-xl border border-sky-200 bg-sky-50/90 px-3 py-2 text-xs font-medium text-sky-950">
+              Silakan ucapkan kondisi pasien dengan tenang — teks akan muncul otomatis di kotak bawah.
+            </p>
+          )}
+
           {recorderError && (
             <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900 border border-amber-200">
               {recorderError}
@@ -778,9 +906,23 @@ export const TriageTab: React.FC<TriageTabProps> = ({
           )}
 
           <form onSubmit={handleRunHybridTriage} className="mt-3 space-y-3">
-            <label htmlFor="hybrid-complaint-input" className="block text-xs font-bold compass-ink">
-              Deskripsi Keluhan Saat Ini
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="hybrid-complaint-input" className="block text-xs font-bold compass-ink">
+                Deskripsi Keluhan Saat Ini
+              </label>
+              {complaintText.trim().length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setComplaintText('');
+                    dictationBaseTextRef.current = '';
+                  }}
+                  className="text-[11px] font-bold text-slate-500 underline hover:text-rose-600"
+                >
+                  Bersihkan teks
+                </button>
+              )}
+            </div>
             <textarea
               ref={complaintInputRef}
               id="hybrid-complaint-input"
@@ -825,7 +967,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Mengevaluasi Pagar Keamanan Klinis...
+                  Menganalisis Keluhan dengan Gemini AI...
                 </>
               ) : (
                 <>
@@ -887,15 +1029,17 @@ export const TriageTab: React.FC<TriageTabProps> = ({
             {hybridResult?.result &&
               renderUrgencyCard(
                 hybridResult.result,
-                hybridResult.source === 'offline_local'
-                  ? 'Aturan Lokal Offline (<1 dtk)'
-                  : 'Gemini AI Berpagar Klinis',
+                hybridResult.badgeLabel ??
+                  (hybridResult.source === 'offline_local'
+                    ? 'Aturan Lokal Offline (<1 dtk)'
+                    : 'Gemini AI Berpagar Klinis'),
                 hybridResult.result.urgency_level !== 'RED' ? (
                   <BreathingPacer
                     showBreathing={hybridResult.result.detected_symptom === 'sesak_napas'}
                     timerMinutes={hybridResult.result.reassess_minutes}
                   />
-                ) : undefined
+                ) : undefined,
+                isOptimizingAi
               )}
           </div>
         </section>

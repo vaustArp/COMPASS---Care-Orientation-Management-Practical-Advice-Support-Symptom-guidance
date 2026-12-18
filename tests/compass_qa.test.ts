@@ -6,6 +6,7 @@ import { db, DEFAULT_PATIENT_PROFILE, clearLocalUserData } from '../src/db/datab
 import { normalizeSupabaseUrl } from '../src/services/supabaseClient';
 import {
   enforceClinicalGuardrails,
+  evaluateInstantLocalTriage,
   runLocalOfflineTriage,
   submitHybridTriage,
 } from '../src/services/triageEngine';
@@ -34,6 +35,7 @@ import { buildMedicationCalendarIcs } from '../src/services/calendarAlarm';
 import { deleteEsasLogLocalAndCloud, saveEsasLogLocalAndCloud } from '../src/services/cloudSync';
 import {
   normalizeAudioMimeType,
+  pickFastThinkingLevel,
   SlidingWindowRateLimiter,
   validateAndSanitizeAiOutput,
   validateTriageRequestBody,
@@ -151,6 +153,20 @@ describe('COMPASS v2.0 Clinical Guardrails, Backend & QA Suite', () => {
     expect(outcome.result).toBeNull();
     expect(outcome.session).toBeNull();
     expect(await db.triage_sessions.count()).toBe(0);
+
+    // Stage 1 Instant-First evaluation: recognized symptom persists immediately (<50ms)
+    const recognized = await evaluateInstantLocalTriage('Pasien mual mencium bau masakan');
+    expect(recognized.isRecognizedLocally).toBe(true);
+    expect(recognized.localResult.detected_symptom).toBe('mual_muntah');
+    expect(recognized.session).not.toBeNull();
+    expect(await db.triage_sessions.count()).toBe(1);
+
+    // Unrecognized general complaint ('lainnya') defers persistence so Gemini AI can execute directly first
+    const unrecognized = await evaluateInstantLocalTriage('Pasien cegukan terus dan mulut sariawan');
+    expect(unrecognized.localResult.detected_symptom).toBe('lainnya');
+    expect(unrecognized.isRecognizedLocally).toBe(false);
+    expect(unrecognized.session).toBeNull();
+    expect(unrecognized.localResult.headline).toContain('Kenyamanan Umum');
   });
 
   it('3. Empty-State Logic returns null when today has 0 ESAS-R logs, and computes exact deltas when populated', () => {
@@ -551,6 +567,9 @@ describe('COMPASS v2.0 Clinical Guardrails, Backend & QA Suite', () => {
     expect(normalizeAudioMimeType('audio/ogg;codecs=opus')).toBe('audio/ogg');
     expect(normalizeAudioMimeType('audio/x-wav')).toBe('audio/wav');
     expect(normalizeAudioMimeType('video/mp4')).toBeNull();
+    expect(pickFastThinkingLevel('gemini-3.5-flash-lite')).toBe('minimal');
+    expect(pickFastThinkingLevel('gemini-3.6-flash')).toBe('minimal');
+    expect(pickFastThinkingLevel('gemini-4-hydrogen')).toBe('low');
 
     const iosAudioReq = validateTriageRequestBody({
       audioBase64: 'UklGRg==',

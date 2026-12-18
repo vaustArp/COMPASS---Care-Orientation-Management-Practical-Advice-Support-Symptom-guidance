@@ -6,14 +6,33 @@
 import type { IncomingHttpHeaders } from 'node:http';
 import { GoogleGenAI } from '@google/genai';
 
-export const GEMINI_MODEL = 'gemini-4-hydrogen';
+export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+export const FALLBACK_GEMINI_MODEL = 'gemini-3.6-flash';
 export const MAX_AUDIO_BASE64_CHARS = 1_450_000; // ~1 MB raw binary
 export const MAX_TEXT_CHARS = 2000;
-export const GEMINI_TIMEOUT_MS = 22_000;
+export const GEMINI_TIMEOUT_MS = 18_000;
 
 export function getActiveGeminiModel(): string {
   const override = process.env.GEMINI_MODEL?.trim();
   return override && override.length > 0 ? override : GEMINI_MODEL;
+}
+
+/**
+ * Selects the lowest-latency thinking_level supported by the target Gemini model.
+ * - Gemini 3.5 Flash-Lite / 3.6 Flash / 3.1 Flash-Lite support 'minimal' (near-zero thinking delay).
+ * - Gemini 4 models, 3.8 Flash, and Pro/2.5 models support 'low' as their minimum level.
+ */
+export function pickFastThinkingLevel(model: string): 'minimal' | 'low' {
+  const m = model.toLowerCase();
+  if (
+    m.startsWith('gemini-4-') ||
+    m.includes('3.8-flash') ||
+    m.startsWith('gemini-2.5-') ||
+    m.includes('-pro')
+  ) {
+    return 'low';
+  }
+  return 'minimal';
 }
 
 export const ALLOWED_AUDIO_MIMES = new Set([
@@ -509,24 +528,34 @@ export async function invokeGeminiTriage(
     }, timeoutMs);
   });
 
+  const primaryModel = getActiveGeminiModel();
+  const runModelCall = (targetModel: string) =>
+    ai.interactions.create({
+      model: targetModel,
+      system_instruction: CLINICAL_SYSTEM_INSTRUCTION,
+      store: false,
+      input: parts,
+      generation_config: {
+        thinking_level: pickFastThinkingLevel(targetModel),
+      },
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        schema: TRIAGE_JSON_SCHEMA,
+      },
+    });
+
   try {
-    const interaction = await Promise.race([
-      ai.interactions.create({
-        model: getActiveGeminiModel(),
-        system_instruction: CLINICAL_SYSTEM_INSTRUCTION,
-        store: false,
-        input: parts,
-        generation_config: {
-          thinking_level: 'low',
-        },
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: TRIAGE_JSON_SCHEMA,
-        },
-      }),
-      timeoutPromise,
-    ]);
+    let interaction;
+    try {
+      interaction = await Promise.race([runModelCall(primaryModel), timeoutPromise]);
+    } catch (primaryErr) {
+      const status = (primaryErr as { status?: number })?.status;
+      const canFallback =
+        primaryModel !== FALLBACK_GEMINI_MODEL && (status === 404 || status === 400);
+      if (!canFallback) throw primaryErr;
+      interaction = await Promise.race([runModelCall(FALLBACK_GEMINI_MODEL), timeoutPromise]);
+    }
 
     const rawJson = interaction.output_text;
     if (!rawJson) {

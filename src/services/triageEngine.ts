@@ -4,7 +4,10 @@ import type {
   TriageSession,
 } from '../types/clinical';
 import { db } from '../db/database';
-import { saveTriageSessionLocalAndCloud } from './cloudSync';
+import {
+  saveTriageSessionLocalAndCloud,
+  updateTriageSessionLocalAndCloud,
+} from './cloudSync';
 import { supabase } from './supabaseClient';
 import { getTimeBlock } from '../utils/dateUtils';
 import { generateEntityId } from '../utils/idUtils';
@@ -333,7 +336,6 @@ function getSafeGreenProtocol(symptom: DetectedSymptomKey): {
         reassess_minutes: 120,
       };
     case 'nyeri_mendadak':
-    default:
       return {
         headline: 'Protokol Nyaman Pereda Nyeri di Rumah & Evaluasi 60 Menit',
         calming_message:
@@ -349,6 +351,25 @@ function getSafeGreenProtocol(symptom: DetectedSymptomKey): {
         ],
         escalate_trigger:
           'Kontak dokter bila dalam 60 menit penurunan nyeri < 2 poin atau tetap ≥ 7; segera ke IGD bila muncul nyeri dada, lumpuh kaki, atau penurunan kesadaran.',
+        reassess_minutes: 60,
+      };
+    case 'lainnya':
+    default:
+      return {
+        headline: 'Panduan Kenyamanan Umum di Rumah & Observasi Gejala',
+        calming_message:
+          'Tidak terdeteksi tanda bahaya darurat akut dari keluhan yang disampaikan. Bantu pasien beristirahat nyaman sambil memantau perkembangan keluhan.',
+        immediate_actions: [
+          'Bantu pasien berada di posisi istirahat paling nyaman di ruangan yang tenang dengan sirkulasi udara baik.',
+          'Bila pasien sadar penuh dan tidak mual hebat, tawarkan minum air sedikit-sedikit agar tetap nyaman.',
+          'Catat waktu munculnya keluhan pada Jurnal ESAS-R serta tambahkan ke Agenda Pertanyaan Dokter untuk dibahas saat kontrol.',
+        ],
+        avoid_actions: [
+          'JANGAN menambah, menggandakan, atau memulai obat baru tanpa instruksi dokter.',
+          'JANGAN menggerus tablet obat lepas lambat tanpa petunjuk apoteker/dokter.',
+        ],
+        escalate_trigger:
+          'Hubungi tim medis bila keluhan menetap/memberat; segera ke IGD / panggil 119 bila muncul sesak berat, bibir biru, nyeri dada, muntah darah/hitam, kejang, demam pasca-kemo, atau penurunan kesadaran.',
         reassess_minutes: 60,
       };
   }
@@ -742,6 +763,161 @@ export async function submitHybridTriage(
   await saveTriageSessionLocalAndCloud(session);
 
   return { result, source, usedFallback, session };
+}
+
+export interface InstantLocalEvaluation {
+  localResult: StructuredTriageResponse;
+  rescueCount24h: number;
+  /** True when the local deterministic engine matched a specific symptom category or RED/YELLOW rule */
+  isRecognizedLocally: boolean;
+  /** Persisted immediately when recognized locally so the caregiver gets <50ms zero-wait feedback */
+  session: TriageSession | null;
+}
+
+export async function persistLocalTriageSession(
+  localResult: StructuredTriageResponse
+): Promise<TriageSession> {
+  const now = new Date();
+  const session: TriageSession = {
+    session_id: generateEntityId('trg'),
+    timestamp: now.toISOString(),
+    source: 'offline_local',
+    tree_id: localResult.detected_symptom,
+    symptom_label: SYMPTOM_LABELS[localResult.detected_symptom] ?? 'Keluhan Paliatif',
+    urgency_result: localResult.urgency_level,
+    headline: localResult.headline,
+    transcript_or_path: [localResult.transcript],
+    time_block: getTimeBlock(now),
+  };
+  await saveTriageSessionLocalAndCloud(session);
+  return session;
+}
+
+/**
+ * Stage 1 of Instant-First Triage (< 50ms):
+ * Runs local clinical rule engine immediately on text transcript (from voice dictation or typing).
+ * - If recognized (any RED/YELLOW flag or one of the 5 core symptoms), persists and returns right away.
+ * - If unrecognized ('lainnya' + GREEN), defers persistence so Gemini AI can execute directly first.
+ */
+export async function evaluateInstantLocalTriage(text: string): Promise<InstantLocalEvaluation> {
+  const rescueCount24h = await getRescueCountLast24Hours();
+  const trimmedText = text.trim();
+  const localResult = runLocalOfflineTriage(trimmedText, rescueCount24h);
+  const isRecognizedLocally =
+    localResult.urgency_level !== 'GREEN' || localResult.detected_symptom !== 'lainnya';
+
+  const session = isRecognizedLocally ? await persistLocalTriageSession(localResult) : null;
+  return {
+    localResult,
+    rescueCount24h,
+    isRecognizedLocally,
+    session,
+  };
+}
+
+export interface GeminiTextOptimizationOptions {
+  text: string;
+  rescueCount24h: number;
+  /** Baseline local result so AI optimization never downgrades urgency already shown to caregiver */
+  baselineLocalResult?: StructuredTriageResponse;
+  /** Existing session ID to upgrade in-place (prevents duplicate history rows) */
+  existingSessionId?: string | null;
+  timeoutMs?: number;
+}
+
+/**
+ * Stage 2 of Instant-First Triage (Non-blocking AI Optimization or Direct Execution for Unrecognized Symptoms):
+ * Sends lightweight text (~200 bytes, not heavy audio Base64) to `/api/triage`, enforces clinical guardrails,
+ * never downgrades local urgency, and updates or creates the triage session cleanly.
+ */
+export async function requestGeminiTextTriage(
+  options: GeminiTextOptimizationOptions
+): Promise<{ result: StructuredTriageResponse; sessionId: string } | null> {
+  const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : false;
+  const trimmedText = options.text.trim();
+  if (!isOnline || !trimmedText) return null;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs ?? 10_000);
+
+  try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (supabase) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.access_token) {
+        headers.Authorization = `Bearer ${data.session.access_token}`;
+      }
+    }
+
+    const response = await fetch('/api/triage', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        text: trimmedText,
+        rescueCount24h: options.rescueCount24h,
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) return null;
+
+    const data = (await response.json()) as StructuredTriageResponse;
+    if (
+      !data ||
+      typeof data.headline !== 'string' ||
+      !['RED', 'YELLOW', 'GREEN'].includes(data.urgency_level)
+    ) {
+      return null;
+    }
+
+    let guardrailed = enforceClinicalGuardrails(data, {
+      originalText: trimmedText,
+      rescueCount24h: options.rescueCount24h,
+    });
+
+    // Never downgrade a local YELLOW warning to GREEN during background AI optimization
+    if (
+      options.baselineLocalResult?.urgency_level === 'YELLOW' &&
+      guardrailed.urgency_level === 'GREEN'
+    ) {
+      guardrailed = {
+        ...guardrailed,
+        urgency_level: 'YELLOW',
+        reassess_minutes: guardrailed.reassess_minutes ?? 60,
+      };
+    }
+
+    if (options.existingSessionId) {
+      await updateTriageSessionLocalAndCloud(options.existingSessionId, {
+        source: 'gemini_text',
+        tree_id: guardrailed.detected_symptom,
+        symptom_label: SYMPTOM_LABELS[guardrailed.detected_symptom] ?? 'Keluhan Paliatif',
+        urgency_result: guardrailed.urgency_level,
+        headline: guardrailed.headline,
+        transcript_or_path: [guardrailed.transcript],
+      });
+      return { result: guardrailed, sessionId: options.existingSessionId };
+    }
+
+    const now = new Date();
+    const newSession: TriageSession = {
+      session_id: generateEntityId('trg'),
+      timestamp: now.toISOString(),
+      source: 'gemini_text',
+      tree_id: guardrailed.detected_symptom,
+      symptom_label: SYMPTOM_LABELS[guardrailed.detected_symptom] ?? 'Keluhan Paliatif',
+      urgency_result: guardrailed.urgency_level,
+      headline: guardrailed.headline,
+      transcript_or_path: [guardrailed.transcript],
+      time_block: getTimeBlock(now),
+    };
+    await saveTriageSessionLocalAndCloud(newSession);
+    return { result: guardrailed, sessionId: newSession.session_id };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 /**
