@@ -39,6 +39,7 @@ import {
   generateWhatsAppBriefText,
   type FullClinicalAnalytics,
 } from '../services/analyticsEngine';
+import { recordMedGiver } from '../services/handoffLog';
 import {
   playSoftMedicationChime,
   type EvaluatedScheduleStatus,
@@ -232,6 +233,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
       post_recorded_at: null,
     };
     await saveMedEventLocalAndCloud(event);
+    void recordMedGiver(event, profile.caregiver_name); // tambahan: catat siapa pemberi (aman, tidak melempar error)
     onShowToast('Pemberian obat ekstra (rescue dose) tercatat. Evaluasi kembali skor dalam 60 menit.');
   };
 

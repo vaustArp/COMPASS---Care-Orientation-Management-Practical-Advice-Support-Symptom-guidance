@@ -20,6 +20,8 @@ import type {
 } from '../types/clinical';
 import type { EvaluatedScheduleStatus } from '../services/medicationEngine';
 import type { FullClinicalAnalytics } from '../services/analyticsEngine';
+import { EscalationAlertCard } from './EscalationAlertCard';
+import { HandoffCard } from './HandoffCard';
 import {
   DuotoneBreathIcon,
   DuotoneCalmMindIcon,
@@ -311,6 +313,13 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </button>
         )}
 
+        {/* 2b. PERINGATAN ESKALASI (tambahan: bertingkat, bisa ditutup per hari, tombol hubungi tim) */}
+        <EscalationAlertCard
+          analytics={analytics}
+          profile={profile}
+          onNavigateToBrief={onNavigateToBrief}
+        />
+
         {/* 3. SINGLE HERO FEATURE CARD: RINGKASAN HARI INI (Strict PRD 5.1 Empty State) */}
         <section
           aria-label="Ringkasan Gejala Hari Ini"
@@ -586,6 +595,9 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             )}
           </div>
         </section>
+
+        {/* 6. SERAH-TERIMA PENDAMPING (tambahan: siapa memberi obat, kapan) */}
+        <HandoffCard profile={profile} />
       </div>
     </div>
   );

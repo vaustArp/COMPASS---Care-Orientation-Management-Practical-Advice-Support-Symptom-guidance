@@ -39,6 +39,7 @@ import {
 } from './services/medicationEngine';
 import { downloadMedicationAlarmIcs } from './services/calendarAlarm';
 import { runClinicalAnalytics } from './services/analyticsEngine';
+import { recordMedGiver } from './services/handoffLog';
 import { getLocalDateKey } from './utils/dateUtils';
 import { generateEntityId } from './utils/idUtils';
 import { AuthScreen } from './components/AuthScreen';
@@ -417,6 +418,7 @@ export function App() {
       snoozed_until: null,
     };
     await saveMedEventLocalAndCloud(ev);
+    void recordMedGiver(ev, profile.caregiver_name); // tambahan: catat siapa pemberi (aman, tidak melempar error)
     dismissBannerSchedule(schedule.schedule_id);
     setNowTick(new Date());
     showToast(`${schedule.med_name} ditandai sudah diminum.`);
