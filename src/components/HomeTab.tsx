@@ -125,18 +125,23 @@ export const HomeTab: React.FC<HomeTabProps> = ({
     <div className="pb-4">
       {/* FULL-BLEED SCENIC HERO HEADER (Clean, Calm, Uncluttered) */}
       <section className="relative">
-        <div
-          className="pt-safe-top relative overflow-hidden rounded-b-[26px] bg-cover bg-right-bottom px-4 pb-11"
-          style={{
-            backgroundImage: "url('/assets/compass-hero.jpg')",
-          }}
-        >
+        <div className="pt-safe-top relative overflow-hidden rounded-b-[26px] px-4 pb-11">
+          <img
+            src="/assets/compass-hero.jpg"
+            alt=""
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_48%] transition ${
+              isNight
+                ? 'saturate-[0.65] brightness-[0.55] contrast-[0.95]'
+                : 'saturate-[0.76] brightness-[1.06] contrast-[0.94]'
+            }`}
+          />
           <div
             className="pointer-events-none absolute inset-0"
             style={{
               background: isNight
-                ? 'linear-gradient(115deg, rgba(11, 18, 30, 0.94) 0%, rgba(15, 27, 45, 0.85) 62%, rgba(11, 18, 30, 0.78) 100%)'
-                : 'linear-gradient(112deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 249, 255, 0.78) 54%, rgba(255, 255, 255, 0.14) 100%)',
+                ? 'linear-gradient(108deg, rgba(11, 18, 30, 0.94) 0%, rgba(15, 27, 45, 0.84) 54%, rgba(11, 18, 30, 0.62) 100%)'
+                : 'linear-gradient(108deg, rgba(244, 249, 255, 0.96) 0%, rgba(242, 248, 255, 0.88) 46%, rgba(235, 246, 252, 0.44) 76%, rgba(11, 110, 153, 0.14) 100%)',
             }}
           />
 

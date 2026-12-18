@@ -115,17 +115,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     <div className="smartphone-shell pb-safe-sheet flex min-h-[100dvh] flex-col justify-between pb-10">
       <div>
         {/* Scenic Morning Header */}
-        <div
-          className="pt-safe-top relative overflow-hidden rounded-b-[28px] bg-cover bg-right-bottom px-5 pb-12"
-          style={{
-            backgroundImage: "url('/assets/compass-hero.jpg')",
-          }}
-        >
+        <div className="pt-safe-top relative overflow-hidden rounded-b-[28px] px-5 pb-12">
+          <img
+            src="/assets/compass-hero.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_48%] saturate-[0.76] brightness-[1.06] contrast-[0.94]"
+          />
           <div
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'linear-gradient(115deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 249, 255, 0.82) 58%, rgba(255, 255, 255, 0.22) 100%)',
+                'linear-gradient(108deg, rgba(244, 249, 255, 0.96) 0%, rgba(242, 248, 255, 0.88) 48%, rgba(235, 246, 252, 0.46) 78%, rgba(11, 110, 153, 0.14) 100%)',
             }}
           />
 
