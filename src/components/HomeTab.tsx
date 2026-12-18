@@ -251,7 +251,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         <section
           data-tour="symptoms"
           aria-label="Bantuan cepat 5 gejala offline"
-          className="compass-surface rounded-[22px] px-3.5 py-3.5"
+          className="compass-surface compass-tint-sand rounded-[22px] px-3.5 py-3.5"
         >
           <div className="mb-2.5 flex items-center justify-between px-0.5">
             <h2 className="text-[13.5px] font-extrabold compass-heading">Bantuan Cepat Gejala</h2>
@@ -410,7 +410,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         </section>
 
         {/* 4. LAYANAN UTAMA (3 Soft-Pastel Studio Tiles — Clean Labels Only) */}
-        <section aria-label="Layanan utama pendampingan" className="compass-surface rounded-[22px] p-3.5">
+        <section aria-label="Layanan utama pendampingan" className="compass-surface compass-tint-lavender rounded-[22px] p-3.5">
           <h2 className="mb-2.5 px-0.5 text-[13.5px] font-extrabold compass-heading">Layanan Pendamping</h2>
           <div className="grid grid-cols-3 gap-2">
             <button
@@ -443,7 +443,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         </section>
 
         {/* 5. JADWAL OBAT & ALARM LAYAR TERKUNCI (Install-Gated Alarm Activation) */}
-        <section className="compass-surface rounded-[22px] p-4">
+        <section className="compass-surface compass-tint-sky rounded-[22px] p-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EFF7FF] border border-[#D8ECFF] dark:bg-sky-950/50 dark:border-sky-800/60">

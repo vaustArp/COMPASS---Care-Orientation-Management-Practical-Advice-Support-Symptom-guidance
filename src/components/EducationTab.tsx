@@ -214,7 +214,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
 
   return (
     <div className="space-y-4 pb-6">
-      <div className="compass-surface rounded-3xl p-4">
+      <div className="compass-surface compass-tint-sky rounded-3xl p-4">
         <h1 className="text-xl font-extrabold compass-heading">Pustaka Cek Fakta & Dukungan Keluarga</h1>
         <p className="text-xs compass-ink-secondary">
           Cek kebenaran info obat, herbal, serta panduan merawat pasien di rumah
@@ -250,7 +250,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
 
       {/* SUB-TAB 1: HYBRID FUZZY + GEMINI AI FACT-CHECKER */}
       {subTab === 'facts' && (
-        <section className="compass-surface rounded-3xl p-4 sm:p-5">
+        <section className="compass-surface compass-tint-sand rounded-3xl p-4 sm:p-5">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -516,7 +516,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
           {CAREGIVER_MICRO_GUIDES.map((guide) => {
             const doneCount = guide.items.filter((i) => checkedItems[i.id]).length;
             return (
-              <section key={guide.guide_id} className="compass-surface rounded-3xl p-4 sm:p-5">
+              <section key={guide.guide_id} className="compass-surface compass-tint-mint rounded-3xl p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
                     <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-100 text-sky-800">
@@ -575,7 +575,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
       {subTab === 'scripts' && (
         <div className="space-y-3.5">
           {CONVERSATION_STARTERS.map((cs) => (
-            <section key={cs.id} className="compass-surface rounded-3xl p-4 sm:p-5">
+            <section key={cs.id} className="compass-surface compass-tint-lavender rounded-3xl p-4 sm:p-5">
               <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-bold text-sky-900">
                 <MessageCircle className="h-3 w-3" />
                 {cs.audience}
@@ -618,7 +618,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
       {/* SUB-TAB 4: ZARIT 4-ITEM BURNOUT SCREENER & EMERGENCY CONTACTS */}
       {subTab === 'burnout' && (
         <div className="space-y-4">
-          <section className="compass-surface rounded-3xl p-4 sm:p-5">
+          <section className="compass-surface compass-tint-lavender rounded-3xl p-4 sm:p-5">
             <div className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-100 text-violet-800">
                 <HeartHandshake className="h-5 w-5" />
@@ -678,7 +678,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
           </section>
 
           {/* Personal Emergency Contacts CRUD */}
-          <section className="compass-surface rounded-3xl p-4 sm:p-5">
+          <section className="compass-surface compass-tint-mint rounded-3xl p-4 sm:p-5">
             <h2 className="text-base font-extrabold compass-heading">
               Kontak Darurat & Tim Medis Pribadi
             </h2>
@@ -790,7 +790,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
           </section>
 
           {/* Static Indonesian Palliative Directory */}
-          <section className="compass-surface rounded-3xl p-4 sm:p-5">
+          <section className="compass-surface compass-tint-sky rounded-3xl p-4 sm:p-5">
             <h2 className="text-base font-extrabold compass-heading">
               Direktori Layanan Paliatif & Darurat Indonesia
             </h2>

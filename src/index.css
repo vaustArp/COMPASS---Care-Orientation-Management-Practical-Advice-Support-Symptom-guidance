@@ -133,13 +133,101 @@ button:disabled {
 
 .compass-surface {
   background-color: var(--bg-surface);
+  background-image:
+    radial-gradient(rgba(11, 110, 153, 0.05) 1px, transparent 1px),
+    linear-gradient(160deg, #ffffff 0%, #f8fcff 64%, #f2f9f7 100%);
+  background-size: 16px 16px, 100% 100%;
   border: 1px solid var(--border-card);
   box-shadow: var(--shadow-card);
 }
 
+.compass-tint-sky {
+  background-image:
+    radial-gradient(rgba(11, 110, 153, 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 96% 8%, rgba(14, 165, 233, 0.11) 0%, transparent 52%),
+    linear-gradient(155deg, #ffffff 0%, #f4faff 58%, #eaf4ff 100%);
+  background-size: 16px 16px, 100% 100%, 100% 100%;
+  border-color: #d6e9fa;
+}
+
+.compass-tint-mint {
+  background-image:
+    radial-gradient(rgba(14, 147, 132, 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 96% 8%, rgba(16, 185, 129, 0.10) 0%, transparent 52%),
+    linear-gradient(155deg, #ffffff 0%, #f3fbf7 58%, #e8f6f0 100%);
+  background-size: 16px 16px, 100% 100%, 100% 100%;
+  border-color: #d0ede1;
+}
+
+.compass-tint-sand {
+  background-image:
+    radial-gradient(rgba(180, 130, 58, 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 96% 8%, rgba(251, 191, 36, 0.10) 0%, transparent 54%),
+    linear-gradient(155deg, #ffffff 0%, #fffcf5 58%, #f9f2e4 100%);
+  background-size: 16px 16px, 100% 100%, 100% 100%;
+  border-color: #ede0c6;
+}
+
+.compass-tint-lavender {
+  background-image:
+    radial-gradient(rgba(109, 86, 198, 0.05) 1px, transparent 1px),
+    radial-gradient(circle at 96% 8%, rgba(139, 92, 246, 0.09) 0%, transparent 52%),
+    linear-gradient(155deg, #ffffff 0%, #f9f7ff 58%, #f1edff 100%);
+  background-size: 16px 16px, 100% 100%, 100% 100%;
+  border-color: #e2dbf9;
+}
+
+[data-night="true"] .compass-surface {
+  background-image:
+    radial-gradient(rgba(148, 197, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(160deg, #132034 0%, #101b2c 100%);
+  background-size: 16px 16px, 100% 100%;
+}
+
+[data-night="true"] .compass-tint-sky {
+  background-image:
+    radial-gradient(rgba(125, 211, 252, 0.06) 1px, transparent 1px),
+    radial-gradient(circle at 96% 8%, rgba(56, 189, 248, 0.10) 0%, transparent 52%),
+    linear-gradient(155deg, #132238 0%, #101c30 100%);
+  background-size: 16px 16px, 100% 100%, 100% 100%;
+  border-color: #213a59;
+}
+
+[data-night="true"] .compass-tint-mint {
+  background-image:
+    radial-gradient(rgba(94, 234, 212, 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 96% 8%, rgba(20, 184, 166, 0.09) 0%, transparent 52%),
+    linear-gradient(155deg, #112432 0%, #0f1d2b 100%);
+  background-size: 16px 16px, 100% 100%, 100% 100%;
+  border-color: #1d3c47;
+}
+
+[data-night="true"] .compass-tint-sand {
+  background-image:
+    radial-gradient(rgba(253, 224, 71, 0.05) 1px, transparent 1px),
+    radial-gradient(circle at 96% 8%, rgba(251, 191, 36, 0.075) 0%, transparent 54%),
+    linear-gradient(155deg, #1a2130 0%, #131b2b 100%);
+  background-size: 16px 16px, 100% 100%, 100% 100%;
+  border-color: #2d364a;
+}
+
+[data-night="true"] .compass-tint-lavender {
+  background-image:
+    radial-gradient(rgba(196, 181, 253, 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 96% 8%, rgba(167, 139, 250, 0.09) 0%, transparent 52%),
+    linear-gradient(155deg, #181f36 0%, #12192c 100%);
+  background-size: 16px 16px, 100% 100%, 100% 100%;
+  border-color: #2b3254;
+}
+
 .compass-subtle {
-  background-color: var(--bg-subtle);
-  border: 1px solid var(--border-card);
+  background-color: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(203, 221, 238, 0.85);
+}
+
+[data-night="true"] .compass-subtle {
+  background-color: rgba(15, 27, 45, 0.72);
+  border: 1px solid rgba(51, 76, 110, 0.7);
 }
 
 .compass-heading {
