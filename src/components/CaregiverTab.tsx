@@ -331,7 +331,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
               Ganti Perawat / Estafet Jaga
             </h1>
             <p className="mt-0.5 text-xs leading-relaxed compass-ink-secondary">
-              Tukar pengurus aktif saat giliran jaga berubah. Riwayat gejala & obat sebelumnya tetap aman; obat berikutnya tercatat atas nama pengurus baru.
+              Tukar pengurus aktif saat ganti jaga; riwayat lama tetap tersimpan aman.
             </p>
           </div>
         </div>
@@ -467,7 +467,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
               Data Pasien & Peran Akun
             </h2>
             <p className="mt-0.5 text-xs compass-ink-secondary">
-              Perbarui nama panggilan, usia pasien, atau ganti mode pendampingan kapan saja.
+              Perbarui nama, usia pasien, atau mode pendampingan kapan saja.
             </p>
           </div>
         </div>

@@ -770,7 +770,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
           <div>
             <h1 className="text-xl font-extrabold compass-heading">Panduan Keluhan Pasien</h1>
             <p className="text-xs compass-ink-secondary">
-              Ceritakan keluhan atau pilih gejala untuk panduan langkah aman di rumah
+              Ceritakan keluhan atau pilih gejala untuk panduan langkah aman.
             </p>
           </div>
         </div>
@@ -1308,7 +1308,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
         </h2>
         {recentSessions.length === 0 ? (
           <p className="mt-2 text-xs compass-ink-muted">
-            Belum ada riwayat pengecekan keluhan. Setiap keluhan yang diperiksa otomatis tercatat di sini untuk laporan dokter.
+            Belum ada riwayat. Hasil pengecekan keluhan otomatis tercatat di sini.
           </p>
         ) : (
           <div className="mt-3 space-y-2">

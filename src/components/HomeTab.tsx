@@ -361,7 +361,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   Belum Ada Catatan Gejala Hari Ini
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-white/90">
-                  Luangkan 1 menit mencatat keluhan harian agar perkembangan kenyamanan pasien terekam rapi.
+                  Catat keluhan harian agar perkembangan pasien terekam rapi.
                 </p>
               </div>
               <button
@@ -475,7 +475,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                     Alarm Obat Saat HP Terkunci
                   </p>
                   <p className="mt-0.5 text-[11px] leading-snug compass-ink-secondary">
-                    Pasang aplikasi COMPASS di HP terlebih dahulu untuk mengaktifkan alarm layar terkunci.
+                    Pasang COMPASS di HP agar alarm aktif saat layar terkunci.
                   </p>
                 </div>
                 <button
@@ -494,7 +494,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                     Sinkronkan Alarm Layar Terkunci
                   </p>
                   <p className="mt-0.5 text-[11px] leading-snug compass-ink-secondary">
-                    Aktifkan pengingat harian di Kalender HP agar tetap berbunyi saat layar terkunci.
+                    Aktifkan alarm di Kalender HP agar berbunyi saat terkunci.
                   </p>
                 </div>
                 <button
@@ -516,7 +516,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   Belum Ada Jadwal Obat Tercatat
                 </p>
                 <p className="mt-0.5 text-[11px] compass-ink-secondary">
-                  Tambahkan jadwal obat rutin sesuai etiket resep dokter agar pengingat aktif.
+                  Catat jadwal obat sesuai resep dokter agar pengingat aktif.
                 </p>
                 <button
                   type="button"

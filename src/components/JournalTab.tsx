@@ -639,7 +639,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                     Aktifkan Alarm Obat Saat HP Terkunci
                   </p>
                   <p className="text-xs leading-relaxed compass-ink-secondary">
-                    Karena Anda sedang membuka COMPASS melalui browser web, pasang aplikasi ke layar utama HP terlebih dahulu untuk mengaktifkan fitur alarm layar terkunci.
+                    Pasang aplikasi COMPASS ke layar utama HP untuk mengaktifkan alarm layar terkunci.
                   </p>
                   <button
                     type="button"
@@ -655,7 +655,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                     Aplikasi Terpasang · Pasang Alarm Layar Terkunci (.ics)
                   </p>
                   <p className="text-xs leading-relaxed compass-ink-secondary">
-                    Sinkronkan seluruh jadwal obat aktif ke Kalender bawaan iPhone / Android agar alarm tetap berbunyi setiap hari meskipun HP terkunci dan tanpa internet.
+                    Sinkronkan jadwal obat ke Kalender HP agar alarm tetap berbunyi saat layar terkunci.
                   </p>
                   <button
                     type="button"
@@ -753,7 +753,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                     Belum Ada Jadwal Obat Rutin
                   </p>
                   <p className="mt-1 text-xs compass-ink-secondary">
-                    Ketuk tombol <strong>+ Tambah Jadwal</strong> di atas untuk mencatat jadwal obat sesuai etiket resep dokter.
+                    Ketuk <strong>+ Tambah Jadwal</strong> untuk mencatat jadwal obat sesuai resep dokter.
                   </p>
                 </div>
               ) : (
@@ -867,7 +867,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
               Pencatat Obat Tambahan & Kondisi 60 Menit
             </h2>
             <p className="text-xs compass-ink-secondary">
-              Catat pemberian obat tambahan dari resep dokter untuk memantau apakah keluhan membaik.
+              Catat obat tambahan sesuai resep untuk memantau kondisi pasien.
             </p>
 
             {analytics.rescue.priorityFlag && (

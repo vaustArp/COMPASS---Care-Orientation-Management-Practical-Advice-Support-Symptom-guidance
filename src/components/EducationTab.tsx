@@ -411,7 +411,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                   Topik &ldquo;{query}&rdquo; belum ada di daftar pustaka.
                 </p>
                 <p className="mt-1 text-xs compass-ink-secondary">
-                  Coba periksa langsung dengan AI, atau simpan ke Agenda Dokter agar dibahas saat kontrol.
+                  Coba periksa dengan AI atau simpan ke Agenda Kontrol Dokter.
                 </p>
                 <div className="mt-3.5 flex flex-col gap-2 sm:flex-row sm:justify-center">
                   <button
