@@ -108,6 +108,14 @@ describe('COMPASS v2.0 Clinical Guardrails, Backend & QA Suite', () => {
     expect(runLocalOfflineTriage('Pasien jatuh dan kepala terbentur lantai').urgency_level).toBe(
       'RED'
     );
+    expect(
+      runLocalOfflineTriage(
+        'sakit perut ringan mual muntah sakit kepala pusing tangan gemetaran dan kaki kepotong'
+      ).urgency_level
+    ).toBe('RED');
+    expect(runLocalOfflineTriage('Luka berdarah banyak dan darah mengucur terus').urgency_level).toBe(
+      'RED'
+    );
 
     // Negation handling: negated red flags must NOT produce false RED; "masih sadar" must NOT be delirium
     const negatedInput = runLocalOfflineTriage(

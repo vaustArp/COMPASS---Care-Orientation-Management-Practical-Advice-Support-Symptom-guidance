@@ -8,7 +8,11 @@ import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import androidx.activity.EdgeToEdge;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -20,7 +24,26 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(CompassSpeechPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        applySafeSystemBarInsets();
         ensureCompassAlarmChannel();
+    }
+
+    /**
+     * Prevents Android 15+ edge-to-edge WebView content from drawing underneath
+     * the system status bar (clock/battery) and bottom navigation bar.
+     */
+    private void applySafeSystemBarInsets() {
+        View rootView = findViewById(android.R.id.content);
+        if (rootView == null) {
+            return;
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+            );
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
     }
 
     /**

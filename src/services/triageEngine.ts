@@ -148,10 +148,31 @@ const RED_FLAG_RULES: RedFlagRule[] = [
     checkNegation: true,
   },
   {
-    pattern: /\b(?:melukai\s+diri|menyakiti\s+diri|mengamuk|agresif\s+(?:hebat|berbahaya))\b/,
-    label: 'Delirium agresif berisiko cedera',
+    pattern: /\b(?:melukai\s+diri|menyakiti\s+diri|mengamuk|agresif\s+(?:hebat|berbahaya)|bunuh\s+diri)\b/,
+    label: 'Risiko melukai diri atau kondisi perilaku darurat',
     symptom: 'delirium',
     checkNegation: true,
+  },
+  {
+    pattern:
+      /\b(?:kepotong|terpotong|terputus|amputasi|(?:kaki|tangan|jari|lengan|tubuh)\s+(?:\w+\s+){0,2}(?:putus|terputus|kepotong|terpotong)|putus\s+(?:kaki|tangan|jari))\b/,
+    label: 'Cedera berat / anggota tubuh terputus (darurat trauma)',
+    symptom: 'nyeri_mendadak',
+    checkNegation: true,
+  },
+  {
+    pattern:
+      /\b(?:perdarahan\s+(?:hebat|berat|aktif|banyak|deras)|pendarahan\s+(?:hebat|berat|aktif|banyak|deras)|berdarah\s+(?:banyak|hebat|deras|parah|terus)|darah\s+(?:mengucur|mengalir\s+deras|tidak\s+berhenti)|luka\s+(?:parah|robek\s+besar|terbuka\s+lebar|tusuk|tembak)|patah\s+tulang)\b/,
+    label: 'Perdarahan berat atau cedera fisik serius',
+    symptom: 'nyeri_mendadak',
+    checkNegation: true,
+  },
+  {
+    pattern:
+      /\b(?:henti\s+napas|tidak\s+bernapas|tak\s+bernapas|napas\s+berhenti|henti\s+jantung|jantung\s+berhenti|keracunan|overdosis)\b/,
+    label: 'Kegawatdaruratan mengancam nyawa (henti napas / keracunan / overdosis)',
+    symptom: 'sesak_napas',
+    checkNegation: false,
   },
 ];
 
