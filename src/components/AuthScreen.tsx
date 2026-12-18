@@ -136,11 +136,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               alt="Logo COMPASS"
               className="h-7 w-7 rounded-full shadow-2xs"
             />
-            <span>COMPASS Paliatif</span>
+            <span className="font-brand compass-brand-title text-sm font-extrabold">COMPASS</span>
           </div>
 
           <div className="relative z-10 mt-4">
-            <h1 className="text-[22px] font-extrabold tracking-tight text-[#122033]">
+            <h1 className="text-[22px] font-extrabold tracking-tight compass-heading">
               Selamat Datang
             </h1>
             <p className="mt-1 max-w-[280px] text-xs leading-relaxed text-slate-600">
@@ -305,7 +305,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 onClick={onOpenEmergencyOffline}
                 className="min-h-10 rounded-xl bg-white px-3 py-2 text-[11px] font-extrabold text-rose-800 border border-rose-200 active:scale-[0.98]"
               >
-                Triase Offline
+                Cek Keluhan Cepat
               </button>
               <a
                 href="tel:119"

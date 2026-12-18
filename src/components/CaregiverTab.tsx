@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Bell,
   Check,
-  Cloud,
   Compass,
   HeartHandshake,
   LogOut,
@@ -301,7 +300,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
               <p className="text-[10px] font-semibold uppercase tracking-wide text-sky-100/90">
                 Pengurus Aktif
               </p>
-              <p className="mt-1 text-sm font-extrabold leading-snug text-white">
+              <p className="mt-1 text-sm font-extrabold leading-snug compass-wave-title">
                 {profile.caregiver_name}
               </p>
             </div>
@@ -309,7 +308,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
               <p className="text-[10px] font-semibold uppercase tracking-wide text-sky-100/90">
                 Pasien Dirawat
               </p>
-              <p className="mt-1 text-sm font-extrabold leading-snug text-white">
+              <p className="mt-1 text-sm font-extrabold leading-snug compass-wave-title">
                 {profile.nickname}
               </p>
             </div>
@@ -328,7 +327,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
             <Users className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-base font-extrabold compass-ink">
+            <h1 className="text-base font-extrabold compass-heading">
               Ganti Perawat / Estafet Jaga
             </h1>
             <p className="mt-0.5 text-xs leading-relaxed compass-ink-secondary">
@@ -389,7 +388,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
           onSubmit={handleSubmitCaregiverChange}
           className="compass-subtle mt-4 space-y-3 rounded-2xl p-3.5"
         >
-          <div className="flex items-center gap-1.5 text-xs font-extrabold compass-ink">
+          <div className="flex items-center gap-1.5 text-xs font-extrabold compass-heading">
             <UserPlus className="h-4 w-4 text-[#0b6e99]" aria-hidden="true" />
             <span>Atur atau Tambah Pengurus Baru</span>
           </div>
@@ -464,7 +463,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
             <UserCheck className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-extrabold compass-ink">
+            <h2 className="text-base font-extrabold compass-heading">
               Data Pasien & Peran Akun
             </h2>
             <p className="mt-0.5 text-xs compass-ink-secondary">
@@ -544,7 +543,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
 
       {/* 4. PREFERENSI, CLOUD SYNC, BACKUP & AKUN */}
       <section className="compass-surface space-y-2.5 rounded-[24px] p-4">
-        <h2 className="text-sm font-extrabold compass-ink">
+        <h2 className="text-sm font-extrabold compass-heading">
           Preferensi, Cadangan & Akun
         </h2>
 
@@ -657,11 +656,6 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
             </button>
           )}
         </div>
-
-        <p className="flex items-center justify-center gap-1.5 pt-1 text-[11px] compass-ink-muted">
-          <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Data terisolasi per akun · Otomatis tersinkron saat online</span>
-        </p>
       </section>
     </div>
   );

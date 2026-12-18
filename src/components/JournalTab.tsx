@@ -117,7 +117,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
   const [newMedTime, setNewMedTime] = useState('12:00');
 
   // Rescue Dose Form State
-  const [rescueMedName, setRescueMedName] = useState('Obat Ekstra (Rescue) Sesuai Resep');
+  const [rescueMedName, setRescueMedName] = useState('Obat Tambahan Sesuai Resep');
   const [rescueTarget, setRescueTarget] = useState<'Nyeri' | 'Sesak' | 'Mual' | 'Lainnya'>('Nyeri');
   const [rescuePreScore, setRescuePreScore] = useState<number>(7);
   const [postScoreDrafts, setPostScoreDrafts] = useState<Record<string, number>>({});
@@ -174,7 +174,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
     };
 
     await saveEsasLogLocalAndCloud(entry);
-    onShowToast('Laporan gejala ESAS-R hari ini tersimpan.');
+    onShowToast('Catatan keluhan hari ini tersimpan.');
 
     if (scores.sob >= 7) {
       setSevereAlertSymptom('sesak_napas');
@@ -235,7 +235,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
     };
     await saveMedEventLocalAndCloud(event);
     void recordMedGiver(event, profile.caregiver_name); // tambahan: catat siapa pemberi (aman, tidak melempar error)
-    onShowToast('Pemberian obat ekstra (rescue dose) tercatat. Evaluasi kembali skor dalam 60 menit.');
+    onShowToast('Pemberian obat tambahan tercatat. Cek kembali kondisi pasien dalam 60 menit.');
   };
 
   const handleSavePost60mScore = async (medEventId: string, displayedDefaultVal: number) => {
@@ -343,18 +343,18 @@ export const JournalTab: React.FC<JournalTabProps> = ({
     <div className="space-y-4 pb-6">
       {/* Sub-Navigation Pills */}
       <div className="compass-surface rounded-3xl p-4">
-        <h1 className="text-xl font-extrabold compass-ink">Jurnal Harian, Obat & Laporan Dokter</h1>
+        <h1 className="text-xl font-extrabold compass-heading">Jurnal Harian, Obat & Laporan Dokter</h1>
         <p className="text-xs compass-ink-secondary">
-          Pencatatan ESAS-R Indonesia, pelacak jadwal obat aman, dan Doctor Visit Brief 1 halaman
+          Catat keluhan harian, jadwal obat, dan ringkasan untuk kontrol dokter
         </p>
 
         <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800">
           {(
             [
-              { id: 'esas', label: 'ESAS-R Harian' },
-              { id: 'meds', label: 'Jadwal & Rescue' },
+              { id: 'esas', label: 'Keluhan Harian' },
+              { id: 'meds', label: 'Jadwal & Obat' },
               { id: 'notes', label: `Agenda (${undiscussedNotes.length})` },
-              { id: 'brief', label: 'Doctor Brief' },
+              { id: 'brief', label: 'Laporan Konsultasi' },
             ] as const
           ).map((tab) => (
             <button
@@ -378,11 +378,11 @@ export const JournalTab: React.FC<JournalTabProps> = ({
         <section className="compass-surface rounded-3xl p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-extrabold compass-ink">
-                Formulir Gejala Harian (Adaptasi ESAS-R)
+              <h2 className="text-base font-extrabold compass-heading">
+                Catatan Keluhan Harian
               </h2>
               <p className="text-xs compass-ink-secondary">
-                0 = Tidak ada keluhan · 10 = Keluhan paling berat yang terbayangkan
+                0 = Tidak ada keluhan · 10 = Keluhan paling berat
               </p>
             </div>
           </div>
@@ -390,14 +390,14 @@ export const JournalTab: React.FC<JournalTabProps> = ({
           {severeAlertSymptom && (
             <div className="mt-3 rounded-2xl border border-rose-300 bg-rose-50 p-3.5 text-rose-950">
               <p className="text-xs font-extrabold">
-                Skor gejala berat (≥7) baru saja tercatat. Apakah Anda membutuhkan panduan triase langkah darurat/rumah sekarang?
+                Skor keluhan cukup berat (≥7) baru saja tercatat. Apakah Anda butuh panduan langkah penanganan sekarang?
               </p>
               <button
                 type="button"
                 onClick={() => onNavigateToTree(severeAlertSymptom)}
                 className="mt-2 inline-flex min-h-11 items-center rounded-xl bg-rose-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-rose-700"
               >
-                Buka Panduan Tanggap Gejala
+                Buka Panduan Keluhan
               </button>
             </div>
           )}
@@ -518,15 +518,15 @@ export const JournalTab: React.FC<JournalTabProps> = ({
               type="submit"
               className="min-h-12 w-full rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-emerald-700"
             >
-              Simpan Laporan ESAS-R Hari Ini
+              Simpan Catatan Hari Ini
             </button>
           </form>
 
           {/* Recent ESAS Logs */}
           {esasLogs.length > 0 && (
             <div className="mt-6 border-t border-slate-200/70 pt-4">
-              <h3 className="text-xs font-extrabold compass-ink">
-                Riwayat Catatan ESAS-R Terbaru ({esasLogs.length})
+              <h3 className="text-xs font-extrabold compass-heading">
+                Riwayat Catatan Terbaru ({esasLogs.length})
               </h3>
               <div className="mt-2.5 space-y-2">
                 {esasLogs.slice(0, 5).map((log) => (
@@ -553,7 +553,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                           onClick={async () => {
                             await deleteEsasLogLocalAndCloud(log.log_id);
                             setPendingDeleteKey(null);
-                            onShowToast('Catatan ESAS-R dihapus.');
+                            onShowToast('Catatan keluhan dihapus.');
                           }}
                           className="min-h-9 rounded-lg bg-rose-600 px-2.5 text-[11px] font-bold text-white"
                         >
@@ -592,11 +592,11 @@ export const JournalTab: React.FC<JournalTabProps> = ({
           <section className="compass-surface rounded-3xl p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-extrabold compass-ink">
+                <h2 className="text-base font-extrabold compass-heading">
                   Jadwal Obat Rutin & Pendukung
                 </h2>
                 <p className="text-xs compass-ink-secondary">
-                  Status diperbarui otomatis tiap 30 detik · Tanpa kalkulasi dosis
+                  Pantau jadwal minum obat pasien sesuai resep dokter
                 </p>
               </div>
 
@@ -675,7 +675,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                 className="compass-subtle mt-3.5 space-y-3 rounded-2xl p-4"
               >
                 <p className="text-xs font-bold text-sky-800">
-                  Salin nama obat dan aturan pakai persis sesuai etiket resep dokter (sistem tidak menghitung dosis).
+                  Salin nama obat dan aturan pakai persis sesuai etiket resep dokter.
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
@@ -861,18 +861,18 @@ export const JournalTab: React.FC<JournalTabProps> = ({
             </div>
           </section>
 
-          {/* Rescue Dose Logger & 60-Minute ΔS Evaluation */}
+          {/* Rescue Dose Logger & 60-Minute Evaluation */}
           <section className="compass-surface rounded-3xl p-4 sm:p-5">
-            <h2 className="text-base font-extrabold compass-ink">
-              Pencatat Obat Ekstra (Rescue Dose) & Respons 60 Menit (ΔS)
+            <h2 className="text-base font-extrabold compass-heading">
+              Pencatat Obat Tambahan & Kondisi 60 Menit
             </h2>
             <p className="text-xs compass-ink-secondary">
-              Catat setiap pemberian obat sela dari resep dokter. Jika ≥ 3x dalam 24 jam, Priority Flag dokter aktif otomatis.
+              Catat pemberian obat tambahan dari resep dokter untuk memantau apakah keluhan membaik.
             </p>
 
             {analytics.rescue.priorityFlag && (
               <div className="mt-3 rounded-2xl border border-rose-300 bg-rose-50 p-3.5 text-xs font-extrabold text-rose-950">
-                Priority Flag Aktif: {analytics.rescue.priorityReason}
+                Perhatian untuk Dokter: {analytics.rescue.priorityReason}
               </div>
             )}
 
@@ -880,7 +880,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="rescue-name" className="block text-xs font-bold compass-ink">
-                    Nama Obat Ekstra (Sesuai Resep)
+                    Nama Obat Tambahan (Sesuai Resep)
                   </label>
                   <input
                     id="rescue-name"
@@ -913,7 +913,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
 
               <div>
                 <div className="flex items-center justify-between text-xs font-bold compass-ink">
-                  <label htmlFor="rescue-pre-slider">Skor Sebelum Obat Ekstra (1–10)</label>
+                  <label htmlFor="rescue-pre-slider">Skor Keluhan Sebelum Obat (1–10)</label>
                   <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-white">
                     {rescuePreScore}/10
                   </span>
@@ -933,14 +933,14 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                 type="submit"
                 className="min-h-12 w-full rounded-2xl bg-sky-700 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-sky-800"
               >
-                + Catat Pemberian Rescue Dose Sekarang
+                + Catat Pemberian Obat Tambahan
               </button>
             </form>
 
             {rescueEvents.length > 0 && (
               <div className="mt-4 space-y-2.5">
-                <h3 className="text-xs font-extrabold compass-ink">
-                  Riwayat Rescue Dose & Evaluasi Skor 60 Menit ({rescueEvents.length})
+                <h3 className="text-xs font-extrabold compass-heading">
+                  Riwayat Obat Tambahan & Cek 60 Menit ({rescueEvents.length})
                 </h3>
                 {rescueEvents.slice(0, 6).map((ev) => {
                   const hasPost = typeof ev.post_score_60m === 'number';
@@ -968,9 +968,9 @@ export const JournalTab: React.FC<JournalTabProps> = ({
 
                       {hasPost ? (
                         <p className="mt-1.5 font-semibold text-emerald-700">
-                          Skor 60 Menit Kemudian: {ev.post_score_60m}/10 · Penurunan ΔS ={' '}
+                          Skor 60 Menit Kemudian: {ev.post_score_60m}/10 · Turun{' '}
                           <strong>{delta} poin</strong>{' '}
-                          {delta !== null && delta < 2 ? '(Respons Rendah)' : '(Membaik)'}
+                          {delta !== null && delta < 2 ? '(Belum Banyak Membaik)' : '(Membaik)'}
                         </p>
                       ) : (
                         <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 p-2.5 text-slate-900">
@@ -978,7 +978,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                             htmlFor={`post-60m-${ev.med_event_id}`}
                             className="text-[11px] font-bold"
                           >
-                            Skor pasca-60m: {draftVal}/10
+                            Skor setelah 60 mnt: {draftVal}/10
                           </label>
                           <input
                             id={`post-60m-${ev.med_event_id}`}
@@ -999,7 +999,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                             onClick={() => handleSavePost60mScore(ev.med_event_id, draftVal)}
                             className="min-h-10 rounded-xl bg-sky-700 px-3 py-1.5 text-[11px] font-bold text-white"
                           >
-                            Simpan ΔS
+                            Simpan Skor
                           </button>
                         </div>
                       )}
@@ -1015,11 +1015,11 @@ export const JournalTab: React.FC<JournalTabProps> = ({
       {/* SUB-TAB 3: CONSULTATION NOTES AGENDA */}
       {activeSubTab === 'notes' && (
         <section className="compass-surface rounded-3xl p-4 sm:p-5">
-          <h2 className="text-base font-extrabold compass-ink">
+          <h2 className="text-base font-extrabold compass-heading">
             Agenda Pertanyaan Kontrol Dokter
           </h2>
           <p className="text-xs compass-ink-secondary">
-            Pertanyaan yang belum ditandai selesai otomatis tercetak pada Blok D Doctor Visit Brief.
+            Pertanyaan yang belum selesai dibahas otomatis masuk ke Laporan Konsultasi Dokter.
           </p>
 
           <form onSubmit={handleAddConsultationNote} className="mt-3.5 flex flex-col gap-2 sm:flex-row">
@@ -1124,11 +1124,11 @@ export const JournalTab: React.FC<JournalTabProps> = ({
           <section className="compass-surface rounded-3xl p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-extrabold compass-ink">
-                  Doctor Visit Brief (1 Halaman A4 & WhatsApp)
+                <h2 className="text-base font-extrabold compass-heading">
+                  Laporan Konsultasi Dokter (PDF & WhatsApp)
                 </h2>
                 <p className="text-xs compass-ink-secondary">
-                  Diolah 100% lokal di perangkat keluarga
+                  Ringkasan perkembangan keluhan & obat untuk dibawa saat kontrol
                 </p>
               </div>
 

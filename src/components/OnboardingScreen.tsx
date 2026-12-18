@@ -108,7 +108,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
       </div>
 
       <div className="mt-3">
-        <h1 className="text-xl font-extrabold compass-ink">
+        <h1 className="text-xl font-extrabold compass-heading">
           Siapa yang Akan Dirawat?
         </h1>
         <p className="mt-1 text-xs leading-relaxed compass-ink-secondary">
@@ -130,7 +130,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-[#0b6e99] border border-[#D8ECFF]">
             <HeartHandshake className="h-5 w-5" aria-hidden="true" />
           </div>
-          <p className="mt-2.5 text-xs font-extrabold compass-ink">
+          <p className="mt-2.5 text-xs font-extrabold compass-heading">
             Keluarga / Caregiver
           </p>
           <p className="mt-0.5 text-[11px] leading-snug compass-ink-secondary">
@@ -150,7 +150,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-emerald-700 border border-[#D1F4E1]">
             <UserCheck className="h-5 w-5" aria-hidden="true" />
           </div>
-          <p className="mt-2.5 text-xs font-extrabold compass-ink">
+          <p className="mt-2.5 text-xs font-extrabold compass-heading">
             Pasien Mandiri
           </p>
           <p className="mt-0.5 text-[11px] leading-snug compass-ink-secondary">

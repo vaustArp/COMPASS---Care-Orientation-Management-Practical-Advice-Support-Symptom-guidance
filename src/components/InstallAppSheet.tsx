@@ -67,7 +67,7 @@ export const InstallAppSheet: React.FC<InstallAppSheetProps> = ({
                 className="h-11 w-11 shrink-0 rounded-2xl shadow-xs"
               />
               <div>
-                <h2 className="text-base font-extrabold compass-ink">
+                <h2 className="text-base font-extrabold compass-heading">
                   Pasang COMPASS di Layar Utama
                 </h2>
                 <p className="text-xs compass-ink-secondary">

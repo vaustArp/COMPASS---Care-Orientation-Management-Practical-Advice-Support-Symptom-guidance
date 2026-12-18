@@ -215,9 +215,9 @@ export const EducationTab: React.FC<EducationTabProps> = ({
   return (
     <div className="space-y-4 pb-6">
       <div className="compass-surface rounded-3xl p-4">
-        <h1 className="text-xl font-extrabold compass-ink">Pustaka Cek Fakta & Dukungan Keluarga</h1>
+        <h1 className="text-xl font-extrabold compass-heading">Pustaka Cek Fakta & Dukungan Keluarga</h1>
         <p className="text-xs compass-ink-secondary">
-          Validasi mitos obat/herbal berbasis bukti klinis & panduan perawatan praktis di rumah
+          Cek kebenaran info obat, herbal, serta panduan merawat pasien di rumah
         </p>
 
         <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800">
@@ -226,7 +226,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
               { id: 'facts', label: 'Cek Fakta' },
               { id: 'guides', label: 'Panduan Fisik' },
               { id: 'scripts', label: 'Skrip Bicara' },
-              { id: 'burnout', label: 'Zarit & Kontak' },
+              { id: 'burnout', label: 'Kelelahan & Kontak' },
             ] as const
           ).map((tab) => (
             <button
@@ -299,11 +299,11 @@ export const EducationTab: React.FC<EducationTabProps> = ({
           {query.trim().length >= 3 && scoredFacts.length > 0 && (
             <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-[#D8ECFF] bg-[#F4F9FF] px-3 py-2.5 dark:border-sky-800/60 dark:bg-sky-950/40">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-bold compass-ink">
-                  Tanya Gemini AI: &ldquo;{query.trim()}&rdquo;
+                <p className="truncate text-xs font-bold compass-heading">
+                  Tanya AI: &ldquo;{query.trim()}&rdquo;
                 </p>
                 <p className="text-[10.5px] compass-ink-secondary">
-                  Penjelasan lebih luas &amp; spesifik berpagar klinis
+                  Cari penjelasan tambahan yang mudah dipahami
                 </p>
               </div>
               <button
@@ -358,21 +358,21 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full border border-sky-300 bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#0b6e99] dark:border-sky-700 dark:bg-slate-900 dark:text-sky-300">
                     <Sparkles className="h-3 w-3" aria-hidden="true" />
-                    Analisis Gemini AI · Konfirmasi Dokter
+                    Ringkasan AI · Konfirmasi Dokter
                     {aiFromCache ? ' (Cepat)' : ''}
                   </span>
                 </div>
 
-                <h3 className="text-sm font-extrabold leading-snug">
+                <h3 className="text-sm font-extrabold leading-snug compass-heading">
                   &ldquo;{aiFactResult.claim_text}&rdquo;
                 </h3>
-                <p className="text-xs leading-relaxed opacity-90">{aiFactResult.summary}</p>
+                <p className="text-justify text-xs leading-relaxed opacity-90">{aiFactResult.summary}</p>
 
-                <div className="rounded-xl border border-sky-200/90 bg-white/90 p-3 text-xs text-slate-900">
-                  <p>
-                    <strong>Alasan Klinis:</strong> {aiFactResult.clinical_reason}
+                <div className="space-y-2 rounded-xl border border-sky-200/90 bg-white/90 p-3.5 text-xs leading-relaxed text-slate-900">
+                  <p className="text-justify">
+                    <strong>Penjelasan Singkat:</strong> {aiFactResult.clinical_reason}
                   </p>
-                  <p className="mt-1.5 text-emerald-900">
+                  <p className="text-justify text-emerald-900">
                     <strong>Langkah Aman:</strong> {aiFactResult.safe_alternative}
                   </p>
                 </div>
@@ -407,11 +407,11 @@ export const EducationTab: React.FC<EducationTabProps> = ({
           <div className="mt-4 space-y-3">
             {scoredFacts.length === 0 ? (
               <div className="compass-subtle rounded-2xl p-5 text-center">
-                <p className="text-sm font-bold compass-ink">
-                  Topik &ldquo;{query}&rdquo; belum ada di pustaka lokal offline.
+                <p className="text-sm font-bold compass-heading">
+                  Topik &ldquo;{query}&rdquo; belum ada di daftar pustaka.
                 </p>
                 <p className="mt-1 text-xs compass-ink-secondary">
-                  Periksa langsung dengan Gemini AI berpagar klinis, atau simpan ke Agenda Dokter agar dibahas saat kontrol.
+                  Coba periksa langsung dengan AI, atau simpan ke Agenda Dokter agar dibahas saat kontrol.
                 </p>
                 <div className="mt-3.5 flex flex-col gap-2 sm:flex-row sm:justify-center">
                   <button
@@ -423,12 +423,12 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                     {isCheckingAi ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        Memeriksa dengan Gemini AI...
+                        Mencari Penjelasan...
                       </>
                     ) : (
                       <>
                         <Sparkles className="h-4 w-4" aria-hidden="true" />
-                        Cek Fakta dengan Gemini AI
+                        Cek Fakta dengan AI
                       </>
                     )}
                   </button>
@@ -458,7 +458,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                   return (
                     <article
                       key={article.article_id}
-                      className="compass-subtle rounded-2xl p-4 space-y-2.5"
+                      className="compass-subtle rounded-2xl p-4 space-y-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -469,7 +469,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                           </span>
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200">
                             <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                            Terkurasi Klinis · Offline
+                            Info Terverifikasi
                           </span>
                         </div>
                         <span className="text-[11px] font-semibold compass-ink-muted">
@@ -477,18 +477,18 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                         </span>
                       </div>
 
-                      <h3 className="text-sm font-extrabold compass-ink leading-snug">
+                      <h3 className="text-sm font-extrabold compass-heading leading-snug">
                         &ldquo;{article.claim_text}&rdquo;
                       </h3>
-                      <p className="text-xs leading-relaxed compass-ink-secondary">
+                      <p className="text-justify text-xs leading-relaxed compass-ink-secondary">
                         {article.summary}
                       </p>
 
-                      <div className="rounded-xl border border-sky-200/80 bg-sky-50/75 p-3 text-xs text-slate-900">
-                        <p>
-                          <strong>Alasan Klinis:</strong> {article.clinical_reason}
+                      <div className="space-y-2 rounded-xl border border-sky-200/80 bg-sky-50/75 p-3.5 text-xs leading-relaxed text-slate-900">
+                        <p className="text-justify">
+                          <strong>Penjelasan Singkat:</strong> {article.clinical_reason}
                         </p>
-                        <p className="mt-1.5 text-emerald-900">
+                        <p className="text-justify text-emerald-900">
                           <strong>Langkah Aman:</strong> {article.safe_alternative}
                         </p>
                       </div>
@@ -523,7 +523,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                       <BookOpen className="h-5 w-5" />
                     </div>
                     <div>
-                      <h2 className="text-sm font-extrabold compass-ink">{guide.title}</h2>
+                      <h2 className="text-sm font-extrabold compass-heading">{guide.title}</h2>
                       <p className="text-xs compass-ink-secondary">{guide.subtitle}</p>
                     </div>
                   </div>
@@ -580,8 +580,8 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                 <MessageCircle className="h-3 w-3" />
                 {cs.audience}
               </span>
-              <h2 className="mt-2 text-sm font-extrabold compass-ink">{cs.title}</h2>
-              <p className="compass-subtle mt-2.5 rounded-2xl p-3.5 text-xs leading-relaxed compass-ink">
+              <h2 className="mt-2 text-sm font-extrabold compass-heading">{cs.title}</h2>
+              <p className="compass-subtle mt-2.5 rounded-2xl p-3.5 text-justify text-xs leading-relaxed compass-ink">
                 &ldquo;{cs.script_text}&rdquo;
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -624,11 +624,11 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                 <HeartHandshake className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-base font-extrabold compass-ink">
-                  Skrining Kelelahan Pendamping (Zarit 4-Item)
+                <h2 className="text-base font-extrabold compass-heading">
+                  Cek Kelelahan Perawat
                 </h2>
                 <p className="text-xs compass-ink-secondary">
-                  Skala 0–4 per pertanyaan (Total 0–16) · Tersimpan privat di perangkat Anda
+                  Jawab 4 pertanyaan singkat untuk mengetahui tingkat kelelahan Anda saat ini.
                 </p>
               </div>
             </div>
@@ -679,7 +679,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
 
           {/* Personal Emergency Contacts CRUD */}
           <section className="compass-surface rounded-3xl p-4 sm:p-5">
-            <h2 className="text-base font-extrabold compass-ink">
+            <h2 className="text-base font-extrabold compass-heading">
               Kontak Darurat & Tim Medis Pribadi
             </h2>
             <div className="mt-3 space-y-2">
@@ -784,14 +784,14 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                 className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-sky-700 px-4 py-2 text-xs font-extrabold text-white"
               >
                 <Plus className="h-4 w-4" />
-                Simpan Kontak Lokal
+                Simpan Kontak
               </button>
             </form>
           </section>
 
           {/* Static Indonesian Palliative Directory */}
           <section className="compass-surface rounded-3xl p-4 sm:p-5">
-            <h2 className="text-base font-extrabold compass-ink">
+            <h2 className="text-base font-extrabold compass-heading">
               Direktori Layanan Paliatif & Darurat Indonesia
             </h2>
             <div className="mt-3 space-y-2">

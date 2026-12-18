@@ -206,15 +206,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               className="h-12 w-12 shrink-0 rounded-[15px] shadow-sm ring-2 ring-white/80 dark:ring-slate-700/80"
             />
             <div className="min-w-0">
-              <h1
-                className={`text-[22px] font-extrabold leading-tight tracking-tight ${
-                  isNight ? 'text-white' : 'text-[#122033]'
-                }`}
-              >
+              <h1 className="font-brand compass-brand-title text-[26px] font-extrabold leading-none">
                 COMPASS
               </h1>
               <p
-                className={`mt-0.5 max-w-[235px] text-xs leading-snug ${
+                className={`mt-1 max-w-[235px] text-xs leading-snug ${
                   isNight ? 'text-slate-300' : 'text-slate-600'
                 }`}
               >
@@ -258,9 +254,9 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           className="compass-surface rounded-[22px] px-3.5 py-3.5"
         >
           <div className="mb-2.5 flex items-center justify-between px-0.5">
-            <h2 className="text-[13px] font-bold compass-ink">Bantuan Cepat Gejala</h2>
+            <h2 className="text-[13.5px] font-extrabold compass-heading">Bantuan Cepat Gejala</h2>
             <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-              Siap Offline
+              Tanpa Internet
             </span>
           </div>
           <div className="grid grid-cols-5 gap-1.5">
@@ -360,12 +356,12 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           {analytics.todayComparison === null ? (
             <div className="relative z-10 space-y-3">
               <div>
-                <p className="text-[11px] font-medium text-sky-100">Ringkasan Hari Ini</p>
-                <h2 className="mt-0.5 text-[16px] font-bold text-white">
+                <p className="text-[11px] font-semibold text-sky-100/85">Ringkasan Hari Ini</p>
+                <h2 className="compass-wave-title mt-0.5 text-[17px] font-extrabold leading-snug">
                   Belum Ada Catatan Gejala Hari Ini
                 </h2>
-                <p className="mt-1 text-xs leading-relaxed text-sky-100/95">
-                  Luangkan 1 menit mencatat skor ESAS-R agar tren kenyamanan harian terekam rapi.
+                <p className="mt-1 text-xs leading-relaxed text-white/90">
+                  Luangkan 1 menit mencatat keluhan harian agar perkembangan kenyamanan pasien terekam rapi.
                 </p>
               </div>
               <button
@@ -380,8 +376,10 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <div className="relative z-10">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-[11px] font-medium text-sky-100">Ringkasan Hari Ini</p>
-                  <h2 className="text-[16px] font-bold text-white">Pemantauan Gejala Utama</h2>
+                  <p className="text-[11px] font-semibold text-sky-100/85">Ringkasan Hari Ini</p>
+                  <h2 className="compass-wave-title text-[17px] font-extrabold leading-snug">
+                    Pemantauan Gejala Utama
+                  </h2>
                 </div>
                 <button
                   type="button"
@@ -411,44 +409,35 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           )}
         </section>
 
-        {/* 4. LAYANAN UTAMA (3 Soft-Pastel Studio Tiles — Replacing Neon Gradients!) */}
+        {/* 4. LAYANAN UTAMA (3 Soft-Pastel Studio Tiles — Clean Labels Only) */}
         <section aria-label="Layanan utama pendampingan" className="compass-surface rounded-[22px] p-3.5">
-          <h2 className="mb-2.5 px-0.5 text-[13px] font-bold compass-ink">Layanan Pendamping</h2>
+          <h2 className="mb-2.5 px-0.5 text-[13.5px] font-extrabold compass-heading">Layanan Pendamping</h2>
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={onNavigateToTriageVoice}
-              className="flex min-h-25 flex-col justify-between rounded-2xl border border-[#D9ECFF] bg-[#F2F8FF] p-3 text-left transition active:scale-[0.98] dark:border-sky-800/60 dark:bg-sky-950/40"
+              className="flex min-h-22 flex-col justify-between rounded-2xl border border-[#D9ECFF] bg-[#F2F8FF] p-3 text-left transition active:scale-[0.98] dark:border-sky-800/60 dark:bg-sky-950/40"
             >
               <DuotoneVoiceTriageIcon className="h-7 w-7" />
-              <div className="mt-2">
-                <p className="text-xs font-bold leading-snug compass-ink">Triase Suara</p>
-                <p className="mt-0.5 text-[10px] compass-ink-secondary">Cek keluhan</p>
-              </div>
+              <p className="mt-2.5 text-xs font-extrabold leading-snug compass-heading">Lapor Keluhan</p>
             </button>
 
             <button
               type="button"
               onClick={onNavigateToEsasForm}
-              className="flex min-h-25 flex-col justify-between rounded-2xl border border-[#D4F4E2] bg-[#F1FCF6] p-3 text-left transition active:scale-[0.98] dark:border-emerald-800/60 dark:bg-emerald-950/40"
+              className="flex min-h-22 flex-col justify-between rounded-2xl border border-[#D4F4E2] bg-[#F1FCF6] p-3 text-left transition active:scale-[0.98] dark:border-emerald-800/60 dark:bg-emerald-950/40"
             >
               <DuotoneJournalChartIcon className="h-7 w-7" />
-              <div className="mt-2">
-                <p className="text-xs font-bold leading-snug compass-ink">Jurnal Harian</p>
-                <p className="mt-0.5 text-[10px] compass-ink-secondary">Skor ESAS-R</p>
-              </div>
+              <p className="mt-2.5 text-xs font-extrabold leading-snug compass-heading">Jurnal Harian</p>
             </button>
 
             <button
               type="button"
               onClick={onNavigateToBrief}
-              className="flex min-h-25 flex-col justify-between rounded-2xl border border-[#E4DFFF] bg-[#F6F4FF] p-3 text-left transition active:scale-[0.98] dark:border-violet-800/60 dark:bg-violet-950/40"
+              className="flex min-h-22 flex-col justify-between rounded-2xl border border-[#E4DFFF] bg-[#F6F4FF] p-3 text-left transition active:scale-[0.98] dark:border-violet-800/60 dark:bg-violet-950/40"
             >
               <DuotoneDoctorBriefIcon className="h-7 w-7" />
-              <div className="mt-2">
-                <p className="text-xs font-bold leading-snug compass-ink">Doctor Brief</p>
-                <p className="mt-0.5 text-[10px] compass-ink-secondary">PDF 1 Hal & WA</p>
-              </div>
+              <p className="mt-2.5 text-xs font-extrabold leading-snug compass-heading">Laporan Konsultasi</p>
             </button>
           </div>
         </section>
@@ -461,9 +450,9 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 <DuotonePillClockIcon className="h-6 w-6" />
               </div>
               <div>
-                <h2 className="text-[13px] font-bold compass-ink">Jadwal Obat Hari Ini</h2>
+                <h2 className="text-[13.5px] font-extrabold compass-heading">Jadwal Obat Hari Ini</h2>
                 <p className="text-[11px] compass-ink-secondary">
-                  {analytics.adherence.doneTodayCount}/{analytics.adherence.activeSchedulesCount} selesai · Obat ekstra 24j: {analytics.rescue.countLast24h}x
+                  {analytics.adherence.doneTodayCount}/{analytics.adherence.activeSchedulesCount} selesai · Obat tambahan 24j: {analytics.rescue.countLast24h}x
                 </p>
               </div>
             </div>
@@ -482,7 +471,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             {!isStandalone ? (
               <div className="flex items-center justify-between gap-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold compass-ink">
+                  <p className="text-xs font-extrabold compass-heading">
                     Alarm Obat Saat HP Terkunci
                   </p>
                   <p className="mt-0.5 text-[11px] leading-snug compass-ink-secondary">
@@ -501,7 +490,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             ) : (
               <div className="flex items-center justify-between gap-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold compass-ink">
+                  <p className="text-xs font-extrabold compass-heading">
                     Sinkronkan Alarm Layar Terkunci
                   </p>
                   <p className="mt-0.5 text-[11px] leading-snug compass-ink-secondary">
@@ -523,7 +512,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           <div className="mt-3 space-y-2">
             {evaluatedSchedules.length === 0 ? (
               <div className="compass-subtle rounded-2xl p-4 text-center">
-                <p className="text-xs font-bold compass-ink">
+                <p className="text-xs font-extrabold compass-heading">
                   Belum Ada Jadwal Obat Tercatat
                 </p>
                 <p className="mt-0.5 text-[11px] compass-ink-secondary">

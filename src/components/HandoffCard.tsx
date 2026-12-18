@@ -141,7 +141,7 @@ export const HandoffCard: React.FC<HandoffCardProps> = ({ profile }) => {
             <Users className="h-5 w-5 text-[#0b6e99] dark:text-sky-300" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-[13px] font-bold compass-ink">Serah-Terima Pendamping</h2>
+            <h2 className="text-[13.5px] font-extrabold compass-heading">Serah-Terima Pendamping</h2>
             <p className="text-[11px] compass-ink-secondary">
               {entries.length} obat diberikan dalam 24 jam terakhir
             </p>
@@ -166,7 +166,7 @@ export const HandoffCard: React.FC<HandoffCardProps> = ({ profile }) => {
       <div className="mt-3 space-y-2">
         {entries.length === 0 ? (
           <div className="compass-subtle rounded-2xl p-4 text-center">
-            <p className="text-xs font-bold compass-ink">Belum Ada Pemberian Obat</p>
+            <p className="text-xs font-extrabold compass-heading">Belum Ada Pemberian Obat</p>
             <p className="mt-0.5 text-[11px] compass-ink-secondary">
               Setiap obat yang ditandai &quot;Sudah Diminum&quot; akan muncul di sini beserta nama
               pemberinya.
@@ -213,7 +213,7 @@ export const HandoffCard: React.FC<HandoffCardProps> = ({ profile }) => {
       </div>
 
       <div className="mt-3 rounded-2xl border border-[#D8ECFF] bg-[#F4F9FF] p-3 dark:border-sky-800/60 dark:bg-sky-950/40">
-        <label htmlFor="handoff-giver-name" className="text-xs font-bold compass-ink">
+        <label htmlFor="handoff-giver-name" className="text-xs font-extrabold compass-heading">
           Nama saya di HP ini
         </label>
         <p className="mt-0.5 text-[11px] leading-snug compass-ink-secondary">

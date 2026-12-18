@@ -7,6 +7,7 @@
   --bg-surface: #ffffff;
   --bg-subtle: #f8fafd;
   --border-card: #e6eef6;
+  --ink-heading: #0a567a;
   --ink-primary: #122033;
   --ink-secondary: #4b5c73;
   --ink-muted: #6e8098;
@@ -22,6 +23,7 @@
   --bg-surface: #121d2f;
   --bg-subtle: #17253a;
   --border-card: #21344f;
+  --ink-heading: #7dd3fc;
   --ink-primary: #f1f5f9;
   --ink-secondary: #cbd5e1;
   --ink-muted: #8ea0b8;
@@ -140,6 +142,10 @@ button:disabled {
   border: 1px solid var(--border-card);
 }
 
+.compass-heading {
+  color: var(--ink-heading);
+}
+
 .compass-ink {
   color: var(--ink-primary);
 }
@@ -150,6 +156,29 @@ button:disabled {
 
 .compass-ink-muted {
   color: var(--ink-muted);
+}
+
+.font-brand {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.015em;
+}
+
+.compass-brand-title {
+  background: linear-gradient(112deg, #084f73 0%, #0b6e99 48%, #0e9384 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-night="true"] .compass-brand-title {
+  background: linear-gradient(112deg, #e0f2fe 0%, #7dd3fc 52%, #5eead4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.compass-wave-title {
+  color: #fef08a;
 }
 
 /* Single Signature Hero Metric Card (Calm Ocean-Teal Wave) */

@@ -30,7 +30,7 @@ ATURAN KLINIS MUTLAK (WAJIB DIPATUHI):
    - "FAKTA": didukung konsensus medis onkologi/paliatif (WHO, NCCN, ESMO, Kemenkes RI).
    - "MITOS": klaim keliru atau berbahaya secara ilmiah (mis. gula wajib dihentikan total hingga pasien lemas, morfin selalu bikin kecanduan pada nyeri kanker, ramuan herbal menyembuhkan kanker tanpa terapi medis).
    - "PERLU KONSULTASI DOKTER": topik yang jawabannya bergantung kondisi individual pasien (mis. interaksi herbal/suplemen tertentu dengan obat kemoterapi spesifik, dosis nutrisi khusus dengan komorbid ginjal/diabetes).
-4. JAWABAN RINGKAS & EMPATIK: Gunakan Bahasa Indonesia yang tenang, mudah dipahami keluarga awam, tidak menghakimi, dan langsung pada inti medisnya.
+4. BAHASA AWAM, RINGKAS & EMPATIK: Gunakan Bahasa Indonesia sehari-hari yang hangat, tenang, dan sangat mudah dipahami oleh orang tua atau keluarga awam. HINDARI istilah medis rumit (seperti sitokin, CYP450, farmakokinetik, hepatotoksik, peristaltik, dispnea, dll.) — jelaskan dengan kalimat sederhana yang langsung dimengerti.
 5. SELALU sertakan langkah aman di rumah (safe_alternative) dan 1 kalimat pertanyaan siap-pakai untuk dokter (suggested_doctor_question).`;
 
 export const FACT_CHECK_JSON_SCHEMA = {

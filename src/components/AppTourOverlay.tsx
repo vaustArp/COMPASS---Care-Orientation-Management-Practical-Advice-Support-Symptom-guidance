@@ -265,7 +265,7 @@ export const AppTourOverlay: React.FC<AppTourOverlayProps> = ({
           </button>
         </div>
 
-        <h2 className="mt-3 text-[17px] font-extrabold leading-snug compass-ink">
+        <h2 className="mt-3 text-[17px] font-extrabold leading-snug compass-heading">
           {currentStep.title}
         </h2>
         <p className="mt-1.5 text-[13.5px] leading-relaxed compass-ink-secondary">
