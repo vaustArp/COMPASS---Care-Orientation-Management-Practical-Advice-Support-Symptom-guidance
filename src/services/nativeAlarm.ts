@@ -1,6 +1,15 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import type { MedicationSchedule } from '../types/clinical';
+
+interface CompassSpeechPluginContract {
+  listen(options?: {
+    language?: string;
+    prompt?: string;
+  }): Promise<{ text: string; cancelled?: boolean }>;
+}
+
+const CompassSpeech = registerPlugin<CompassSpeechPluginContract>('CompassSpeech');
 
 /**
  * Permanent GitHub Releases direct download URL for the latest auto-built Android APK.
@@ -10,7 +19,8 @@ export const ANDROID_APK_DOWNLOAD_URL =
   'https://github.com/vaustArp/COMPASS---Care-Orientation-Management-Practical-Advice-Support-Symptom-guidance/releases/latest/download/COMPASS-Android.apk';
 
 const DEFAULT_PRODUCTION_API_ORIGIN = 'https://compass-care-orientation-management.vercel.app';
-const ALARM_CHANNEL_ID = 'compass_med_alarm';
+const ALARM_CHANNEL_ID = 'compass_med_alarm_ring_v2';
+const ALARM_SOUND_FILE = 'compass_alarm_ring.wav';
 const ALARM_ID_BASE = 10_000;
 const TEST_ALARM_ID = 9_999;
 
@@ -53,17 +63,24 @@ function parseHourMinute(hhmm: string): { hour: number; minute: number } {
 }
 
 async function ensureAlarmChannelAndPermission(): Promise<{ granted: boolean; message?: string }> {
+  // MainActivity.java pre-creates `compass_med_alarm_ring_v2` with AudioAttributes.USAGE_ALARM
+  // and bundled `compass_alarm_ring.wav`. Only create via JS fallback if missing.
   try {
-    await LocalNotifications.createChannel({
-      id: ALARM_CHANNEL_ID,
-      name: 'Alarm Obat COMPASS',
-      description: 'Pengingat jadwal minum obat harian langsung di layar terkunci',
-      importance: 5, // MAX — heads-up + sound + vibration on locked screen
-      visibility: 1, // PUBLIC — visible on lockscreen
-      vibration: true,
-      lights: true,
-      lightColor: '#0b6e99',
-    });
+    const existing = await LocalNotifications.listChannels();
+    const hasNativeAlarmChannel = existing.channels.some((ch) => ch.id === ALARM_CHANNEL_ID);
+    if (!hasNativeAlarmChannel) {
+      await LocalNotifications.createChannel({
+        id: ALARM_CHANNEL_ID,
+        name: 'Alarm Obat COMPASS (Dering Alarm)',
+        description: 'Pengingat jadwal minum obat berbunyi keras di layar terkunci',
+        importance: 5,
+        visibility: 1,
+        sound: ALARM_SOUND_FILE,
+        vibration: true,
+        lights: true,
+        lightColor: '#0b6e99',
+      });
+    }
   } catch {
     // Channel creation is Android-only; safe to ignore on iOS
   }
@@ -143,6 +160,7 @@ export async function syncNativeMedicationAlarms(
     return {
       id: stableNumericId(sched.schedule_id, idx),
       channelId: ALARM_CHANNEL_ID,
+      sound: ALARM_SOUND_FILE,
       title: `Waktunya Obat (${sched.time_hhmm}) — ${patientNickname}`,
       body: `${sched.med_name} · ${sched.dose_label}`,
       schedule: {
@@ -193,8 +211,9 @@ export async function scheduleTestNativeAlarm5s(
       {
         id: TEST_ALARM_ID,
         channelId: ALARM_CHANNEL_ID,
+        sound: ALARM_SOUND_FILE,
         title: `Uji Alarm COMPASS — ${patientNickname}`,
-        body: 'Alarm obat native berhasil aktif! Pengingat akan tetap berbunyi meski HP terkunci & offline.',
+        body: 'Dering alarm obat COMPASS aktif! Pengingat tetap bunyi meski HP terkunci & offline.',
         schedule: {
           at: fireAt,
           allowWhileIdle: true,
@@ -207,4 +226,38 @@ export async function scheduleTestNativeAlarm5s(
     ok: true,
     message: 'Uji alarm dijadwalkan 5 detik lagi — silakan kunci layar HP untuk mengetes bunyinya.',
   };
+}
+
+/**
+ * Invokes Android's native Speech Recognizer (id-ID) via CompassSpeechPlugin
+ * with automatic runtime RECORD_AUDIO permission prompting.
+ */
+export async function startNativeAndroidSpeech(): Promise<{
+  ok: boolean;
+  text?: string;
+  cancelled?: boolean;
+  error?: string;
+}> {
+  if (!isNativeCapacitorApp()) {
+    return { ok: false, error: 'Bukan aplikasi Android.' };
+  }
+  try {
+    const res = await CompassSpeech.listen({
+      language: 'id-ID',
+      prompt: 'Ceritakan keluhan pasien...',
+    });
+    return {
+      ok: true,
+      text: (res.text ?? '').trim(),
+      cancelled: Boolean(res.cancelled),
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : 'Izin mikrofon belum diberikan. Aktifkan izin Mikrofon COMPASS di Pengaturan HP.',
+    };
+  }
 }

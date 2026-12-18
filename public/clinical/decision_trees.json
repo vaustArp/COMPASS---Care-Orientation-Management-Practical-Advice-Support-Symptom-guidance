@@ -380,7 +380,7 @@
     {
       "tree_id": "delirium",
       "symptom_label": "Delirium / Gelisah",
-      "short_desc": "Kebingungan baru, bicara melantur, halusinasi, atau gelisah malam hari",
+      "short_desc": "Bingung mendadak, bicara melantur, atau gelisah",
       "icon": "brain",
       "accent": "violet",
       "initial_node": "Q1_RED_FLAGS",

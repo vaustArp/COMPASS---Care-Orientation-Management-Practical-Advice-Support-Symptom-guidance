@@ -18,46 +18,46 @@ export const CAREGIVER_MICRO_GUIDES: MicroGuide[] = [
     subtitle: 'Untuk pasien yang banyak berbaring di tempat tidur',
     accent: 'emerald',
     items: [
-      { id: 'dek-1', text: 'Ubah posisi miring kiri / telentang / miring kanan setiap 2 jam dengan gerakan mengangkat (jangan menyeret kulit di seprai).' },
-      { id: 'dek-2', text: 'Selipkan bantal lembut di antara kedua lutut dan mata kaki agar tulang tidak saling menekan.' },
-      { id: 'dek-3', text: 'Pastikan kain seprai selalu kering, bersih, dan tidak terlipat mengganjal punggung atau bokong.' },
-      { id: 'dek-4', text: 'Periksa kemerahan kulit di area tulang ekor, tumit, dan pinggul setiap pagi; oleskan pelembap lembut (jangan memijat area kulit yang sudah memerah).' },
+      { id: 'dek-1', text: 'Ganti posisi tidur tiap 2 jam dengan mengangkat, bukan menyeret.' },
+      { id: 'dek-2', text: 'Selipkan bantal lembut di antara lutut dan mata kaki.' },
+      { id: 'dek-3', text: 'Pastikan seprai selalu kering, bersih, dan tidak terlipat.' },
+      { id: 'dek-4', text: 'Cek kemerahan kulit tiap pagi; oles pelembap tanpa memijat.' },
     ],
   },
   {
     guide_id: 'oral_care',
-    title: 'Perawatan Mulut & Bibir Kering (Oral Care)',
-    subtitle: 'Menjaga kenyamanan mulut saat asupan makan/minum berkurang',
+    title: 'Perawatan Mulut & Bibir Kering',
+    subtitle: 'Menjaga mulut tetap nyaman saat makan/minum berkurang',
     accent: 'sky',
     items: [
-      { id: 'ora-1', text: 'Bersihkan rongga mulut dan lidah 2–3 kali sehari menggunakan sikat gigi berbulu ekstra lembut atau kasa basah bersih.' },
-      { id: 'ora-2', text: 'Gunakan larutan kumur air matang hangat + sejumput garam (hindari obat kumur beralkohol karena perih dan mengeringkan mukosa).' },
-      { id: 'ora-3', text: 'Oleskan pelembap bibir berbahan dasar air/lanolin tipis-tipis agar bibir tidak pecah-pecah.' },
-      { id: 'ora-4', text: 'Jika muncul bercak putih tebal di lidah (curiga jamur) atau sariawan nyeri menelan, catat untuk dilaporkan ke dokter.' },
+      { id: 'ora-1', text: 'Bersihkan mulut & lidah 2–3x sehari pakai sikat lembut atau kasa basah.' },
+      { id: 'ora-2', text: 'Kumur air hangat + sedikit garam (hindari obat kumur beralkohol).' },
+      { id: 'ora-3', text: 'Oles pelembap bibir tipis-tipis agar tidak pecah-pecah.' },
+      { id: 'ora-4', text: 'Catat ke dokter jika muncul bercak putih tebal atau sariawan nyeri.' },
     ],
   },
   {
     guide_id: 'posisi_tidur',
-    title: 'Posisi Tidur & Pernapasan Nyaman',
+    title: 'Posisi Tidur & Napas Nyaman',
     subtitle: 'Mengurangi sesak malam hari dan risiko tersedak',
     accent: 'violet',
     items: [
-      { id: 'pos-1', text: 'Gunakan susunan 2–3 bantal membentuk sudut bersandar 30°–45° (semi-Fowler) bila pasien mudah sesak atau mual.' },
-      { id: 'pos-2', text: 'Topang kedua lengan bawah dengan bantal samping agar otot bahu rileks dan rongga dada lebih lega.' },
-      { id: 'pos-3', text: 'Pertahankan posisi kepala lebih tinggi minimal 30–45 menit setelah pasien minum atau makan.' },
-      { id: 'pos-4', text: 'Siapkan lampu tidur redup hangat dan bel/panggilan mudah dijangkau tangan pasien saat malam.' },
+      { id: 'pos-1', text: 'Susun 2–3 bantal posisi bersandar 30°–45° saat sesak atau mual.' },
+      { id: 'pos-2', text: 'Topang kedua lengan dengan bantal agar bahu dan dada rileks.' },
+      { id: 'pos-3', text: 'Jaga kepala tetap tinggi 30–45 menit setelah makan atau minum.' },
+      { id: 'pos-4', text: 'Siapkan lampu tidur redup dan bel panggilan di dekat tangan pasien.' },
     ],
   },
   {
     guide_id: 'konstipasi_opioid',
-    title: 'Manajemen Konstipasi Pendamping Opioid',
-    subtitle: 'Pendampingan harian selama pasien mengonsumsi morfin/opioid',
+    title: 'Atasi Sembelit Saat Minum Obat Nyeri',
+    subtitle: 'Pendampingan harian selama konsumsi obat nyeri resep',
     accent: 'amber',
     items: [
-      { id: 'kon-1', text: 'Pastikan obat pencahar pendamping dari resep dokter diminum rutin sesuai jadwal (jangan menunggu perut keras).' },
-      { id: 'kon-2', text: 'Tawarkan tegukan air hangat atau kuah sup/jus buah lembut di pagi hari sesuai toleransi menelan pasien.' },
-      { id: 'kon-3', text: 'Jaga privasi dan bantu posisi duduk/setengah jongkok yang nyaman bila pasien masih kuat ke kursi komod.' },
-      { id: 'kon-4', text: 'Catat hari terakhir BAB; hubungi dokter bila belum BAB > 3 hari atau disertai nyeri perut melilit dan muntah.' },
+      { id: 'kon-1', text: 'Minum obat pencahar resep secara rutin, jangan tunggu perut keras.' },
+      { id: 'kon-2', text: 'Tawarkan air hangat, kuah sup, atau jus lembut di pagi hari.' },
+      { id: 'kon-3', text: 'Bantu posisi duduk nyaman dengan privasi saat pasien ingin BAB.' },
+      { id: 'kon-4', text: 'Hubungi dokter jika belum BAB > 3 hari atau perut nyeri melilit.' },
     ],
   },
 ];
@@ -108,10 +108,10 @@ export const CONVERSATION_STARTERS: ConversationStarter[] = [
 ];
 
 export const ZARIT_4_QUESTIONS: string[] = [
-  'Apakah Anda merasa tidak memiliki cukup waktu untuk diri sendiri karena waktu tersita merawat pasien?',
-  'Apakah Anda merasa stres atau tertekan saat harus membagi tanggung jawab merawat pasien dengan pekerjaan atau keluarga lain?',
-  'Apakah Anda merasa tidak yakin mengenai apa yang harus dilakukan untuk membantu kenyamanan pasien?',
-  'Secara keseluruhan, seberapa berat beban fisik dan emosional yang Anda rasakan dalam merawat pasien minggu ini?',
+  'Apakah waktu untuk diri sendiri terasa berkurang saat merawat pasien?',
+  'Apakah Anda merasa tertekan membagi waktu merawat pasien & urusan lain?',
+  'Apakah Anda kadang bingung harus berbuat apa demi kenyamanan pasien?',
+  'Seberapa berat beban fisik & batin Anda merawat pasien minggu ini?',
 ];
 
 export const ZARIT_SCALE_OPTIONS: Array<{ value: number; label: string }> = [
@@ -132,7 +132,7 @@ export function interpretZaritScore(total: number): {
       level: 'Beban Ringan',
       badgeColor: 'emerald',
       recommendation:
-        'Ketahanan Anda terjaga baik. Pertahankan waktu istirahat tidur singkat, hidrasi cukup, dan apresiasi diri Anda setiap hari.',
+        'Kondisi Anda terjaga baik. Tetap jaga waktu istirahat dan minum cukup setiap hari.',
     };
   }
   if (total <= 10) {
@@ -140,14 +140,14 @@ export function interpretZaritScore(total: number): {
       level: 'Beban Sedang',
       badgeColor: 'amber',
       recommendation:
-        'Mulai tampak tanda kelelahan pendamping. Jadwalkan jeda istirahat 2–3 jam tanpa gangguan minggu ini dan gunakan skrip pembagian jadwal keluarga di atas.',
+        'Mulai muncul tanda lelah. Jadwalkan istirahat 2–3 jam minggu ini dan bagi giliran jaga.',
     };
   }
   return {
     level: 'Beban Tinggi',
     badgeColor: 'rose',
     recommendation:
-      'Anda menanggung beban sangat tinggi—kesehatan Anda sama pentingnya dengan kenyamanan pasien. Segera minta anggota keluarga lain mengambil alih giliran jaga malam dan bicarakan dukungan perawat homecare/paliatif saat kontrol dokter.',
+      'Beban Anda sangat berat. Minta keluarga berbagi jaga malam dan konsultasikan dukungan perawat.',
   };
 }
 

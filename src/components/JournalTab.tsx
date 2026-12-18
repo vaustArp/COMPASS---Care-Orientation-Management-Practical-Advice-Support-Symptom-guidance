@@ -782,13 +782,15 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                         : 'compass-subtle'
                     }`}
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-extrabold">{schedule.time_hhmm}</span>
-                          <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700">
-                            {schedule.category}
-                          </span>
+                    <div className="space-y-2.5">
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-sm font-extrabold">{schedule.time_hhmm}</span>
+                            <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                              {schedule.category}
+                            </span>
+                          </div>
                           <span
                             className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
                               status === 'DONE'
@@ -808,23 +810,23 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                             {status === 'UPCOMING' && 'Terjadwal'}
                           </span>
                         </div>
-                        <p className="mt-1 text-sm font-bold">{schedule.med_name}</p>
-                        <p className="text-xs opacity-80">{schedule.dose_label}</p>
+                        <p className="mt-1.5 text-sm font-bold leading-snug">{schedule.med_name}</p>
+                        <p className="mt-0.5 text-xs leading-snug opacity-80">{schedule.dose_label}</p>
                         {guardrailWarning && (
-                          <p className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-rose-100 px-3 py-1.5 text-xs font-extrabold text-rose-900 border border-rose-300">
+                          <p className="mt-2 flex items-center gap-1.5 rounded-xl border border-rose-300 bg-rose-100 px-3 py-1.5 text-xs font-extrabold text-rose-900">
                             <AlertTriangle className="h-4 w-4 shrink-0" />
                             <span>{guardrailWarning}</span>
                           </p>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         {status !== 'DONE' && (
                           <>
                             <button
                               type="button"
                               onClick={() => onMarkMedTaken(schedule)}
-                              className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white"
+                              className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white"
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" />
                               Diminum
@@ -832,15 +834,15 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                             <button
                               type="button"
                               onClick={() => onSnoozeMed15m(schedule)}
-                              className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800"
+                              className="inline-flex min-h-10 items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800"
                             >
                               <Clock className="h-3.5 w-3.5" />
-                              15m
+                              15 mnt
                             </button>
                           </>
                         )}
                         {pendingDeleteKey === `sched:${schedule.schedule_id}` ? (
-                          <div className="flex items-center gap-1">
+                          <div className="ml-auto flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => void handleDeleteSchedule(schedule.schedule_id)}
@@ -861,7 +863,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                             type="button"
                             onClick={() => setPendingDeleteKey(`sched:${schedule.schedule_id}`)}
                             aria-label={`Hapus jadwal ${schedule.med_name}`}
-                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-rose-600 hover:bg-rose-100/60"
+                            className="ml-auto inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl text-rose-600 hover:bg-rose-100/60"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>

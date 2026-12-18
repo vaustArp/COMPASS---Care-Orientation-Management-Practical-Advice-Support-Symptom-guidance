@@ -471,55 +471,55 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </div>
 
           {/* Native APK Locked-Screen Alarm Card */}
-          <div className="mt-3 rounded-2xl border border-[#D8ECFF] bg-[#F4F9FF] p-3 dark:border-sky-800/60 dark:bg-sky-950/40">
+          <div className="mt-3 rounded-2xl border border-[#D8ECFF] bg-[#F4F9FF] p-3.5 dark:border-sky-800/60 dark:bg-sky-950/40">
             {!isNativeApp ? (
-              <div className="flex items-center justify-between gap-2.5">
-                <div className="min-w-0 flex-1">
+              <div className="space-y-2.5">
+                <div>
                   <p className="text-xs font-extrabold compass-heading">
                     Alarm Obat Saat HP Terkunci
                   </p>
-                  <p className="mt-0.5 text-[11px] leading-snug compass-ink-secondary">
-                    Download aplikasi Android (.apk) agar alarm aktif saat terkunci.
+                  <p className="mt-0.5 text-[11.5px] leading-snug compass-ink-secondary">
+                    Download aplikasi Android (.apk) agar alarm aktif saat layar terkunci.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={onOpenInstallSheet}
-                  className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#0b6e99] px-3 py-2 text-[11px] font-bold text-white"
+                  className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0b6e99] px-3.5 py-2 text-xs font-bold text-white"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  Unduh APK
+                  Unduh Aplikasi Android (.apk)
                 </button>
               </div>
             ) : (
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2.5">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-extrabold compass-heading">
-                      Alarm Obat Layar Terkunci
-                    </p>
-                    <p className="mt-0.5 text-[11px] leading-snug compass-ink-secondary">
-                      Bunyi langsung dari COMPASS meski HP terkunci &amp; offline.
-                    </p>
-                  </div>
+                <div>
+                  <p className="text-xs font-extrabold compass-heading">
+                    Alarm Obat Layar Terkunci
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] leading-snug compass-ink-secondary">
+                    Berbunyi keras seperti alarm HP meski layar terkunci &amp; offline.
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={onSyncCalendarAlarm}
-                    className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-bold text-white"
+                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white"
                   >
                     <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
-                    Aktifkan
+                    Aktifkan Alarm
                   </button>
+                  {onTestNativeAlarm && (
+                    <button
+                      type="button"
+                      onClick={onTestNativeAlarm}
+                      className="compass-subtle inline-flex min-h-10 items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs font-bold compass-heading"
+                    >
+                      Uji Alarm (5 dtk)
+                    </button>
+                  )}
                 </div>
-                {onTestNativeAlarm && (
-                  <button
-                    type="button"
-                    onClick={onTestNativeAlarm}
-                    className="compass-subtle inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-bold compass-heading"
-                  >
-                    Uji Bunyi Alarm (5 Detik — Kunci Layar HP)
-                  </button>
-                )}
               </div>
             )}
           </div>

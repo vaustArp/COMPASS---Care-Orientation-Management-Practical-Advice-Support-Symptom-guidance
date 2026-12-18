@@ -16,7 +16,7 @@ const config: CapacitorConfig = {
     LocalNotifications: {
       smallIcon: 'ic_stat_compass',
       iconColor: '#0b6e99',
-      sound: 'default',
+      sound: 'compass_alarm_ring.wav',
     },
   },
 };
