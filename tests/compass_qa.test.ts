@@ -34,6 +34,12 @@ import {
 import { buildMedicationCalendarIcs } from '../src/services/calendarAlarm';
 import { deleteEsasLogLocalAndCloud, saveEsasLogLocalAndCloud } from '../src/services/cloudSync';
 import {
+  formatCaregiverDisplay,
+  formatPatientNickname,
+  parseCaregiverDisplay,
+  parsePatientNickname,
+} from '../src/services/caregiverRoster';
+import {
   normalizeAudioMimeType,
   pickFastThinkingLevel,
   SlidingWindowRateLimiter,
@@ -635,5 +641,19 @@ describe('COMPASS v2.0 Clinical Guardrails, Backend & QA Suite', () => {
       return new Response(JSON.stringify({ message: 'Invalid JWT' }), { status: 401 });
     });
     expect(invalidAuth.authorized).toBe(false);
+  });
+
+  it('12. Caregiver Roster parses & formats caregiver handoff identities and patient age cleanly', () => {
+    expect(parseCaregiverDisplay('Farros (Anak)')).toEqual({
+      name: 'Farros',
+      relationship: 'Anak',
+    });
+    expect(formatCaregiverDisplay('Marsinah', 'Adik', 'caregiver')).toBe('Marsinah (Adik)');
+    expect(formatCaregiverDisplay('Ibu Siti', 'Anak', 'patient_self')).toBe('Ibu Siti (Mandiri)');
+
+    const parsedPat = parsePatientNickname('Ibu Siti (62 thn)', '62');
+    expect(parsedPat).toEqual({ baseName: 'Ibu Siti', age: '62' });
+    expect(formatPatientNickname(parsedPat.baseName, parsedPat.age)).toBe('Ibu Siti (62 thn)');
+    expect(formatPatientNickname('Bapak Hendra', '')).toBe('Bapak Hendra');
   });
 });

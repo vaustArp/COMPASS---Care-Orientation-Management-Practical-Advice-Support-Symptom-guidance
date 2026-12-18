@@ -42,6 +42,11 @@ export const HandoffCard: React.FC<HandoffCardProps> = ({ profile }) => {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
 
+  // Selaraskan otomatis jika pengurus aktif diubah lewat tab Perawat
+  useEffect(() => {
+    setGiverName(getDeviceGiverName(profile.caregiver_name));
+  }, [profile.caregiver_name]);
+
   // Bersihkan entri nama untuk kejadian yang sudah tidak ada, hanya saat data sudah terisi
   useEffect(() => {
     if (!events || events.length === 0) return;

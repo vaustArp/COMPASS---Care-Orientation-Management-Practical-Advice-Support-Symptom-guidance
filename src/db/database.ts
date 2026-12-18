@@ -14,6 +14,8 @@ import type {
 } from '../types/clinical';
 import { subtractDaysDateKey } from '../utils/dateUtils';
 import { generateEntityId } from '../utils/idUtils';
+import { CAREGIVER_ROSTER_STORAGE_KEY } from '../services/caregiverRoster';
+import { GIVER_NAME_STORAGE_KEY } from '../services/handoffLog';
 
 export type SyncDeletableTable =
   | 'compass_esas_logs'
@@ -184,6 +186,8 @@ export function clearEducationLocalStorage(): void {
   try {
     localStorage.removeItem(EDUCATION_CHECKLIST_STORAGE_KEY);
     localStorage.removeItem(EDUCATION_ZARIT_STORAGE_KEY);
+    localStorage.removeItem(CAREGIVER_ROSTER_STORAGE_KEY);
+    localStorage.removeItem(GIVER_NAME_STORAGE_KEY);
   } catch {
     // Ignore storage restrictions
   }

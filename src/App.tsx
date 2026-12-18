@@ -7,6 +7,7 @@ import {
   BookOpen,
   ClipboardList,
   Compass,
+  HeartHandshake,
   Home,
   Loader2,
   PhoneCall,
@@ -39,7 +40,8 @@ import {
 } from './services/medicationEngine';
 import { downloadMedicationAlarmIcs } from './services/calendarAlarm';
 import { runClinicalAnalytics } from './services/analyticsEngine';
-import { recordMedGiver } from './services/handoffLog';
+import { recordMedGiver, setDeviceGiverName } from './services/handoffLog';
+import { parseCaregiverDisplay, upsertCaregiverPreset } from './services/caregiverRoster';
 import { getLocalDateKey } from './utils/dateUtils';
 import { generateEntityId } from './utils/idUtils';
 import { AuthScreen } from './components/AuthScreen';
@@ -48,6 +50,7 @@ import { HomeTab } from './components/HomeTab';
 import { TriageTab } from './components/TriageTab';
 import { JournalTab, type JournalSubTab } from './components/JournalTab';
 import { EducationTab } from './components/EducationTab';
+import { CaregiverTab } from './components/CaregiverTab';
 import { HeadsUpMedBanner } from './components/HeadsUpMedBanner';
 import { SettingsModal } from './components/SettingsModal';
 import {
@@ -57,7 +60,7 @@ import {
 import { FirstRunDisclaimerModal } from './components/FirstRunDisclaimerModal';
 import { DoctorBriefPrintSheet } from './components/DoctorBriefPrintSheet';
 
-type MainTab = 'home' | 'triage' | 'journal' | 'education';
+type MainTab = 'home' | 'triage' | 'journal' | 'education' | 'caregiver';
 
 const CONSENT_STORAGE_KEY = 'compass_prototype_consent_v2';
 
@@ -370,6 +373,13 @@ export function App() {
 
   const handleCompleteOnboarding = async (newProfile: PatientProfile) => {
     await saveProfileLocalAndCloud(newProfile);
+    setDeviceGiverName(newProfile.caregiver_name);
+    const parsedCg = parseCaregiverDisplay(newProfile.caregiver_name, newProfile.relationship);
+    upsertCaregiverPreset({
+      name: parsedCg.name,
+      relationship: newProfile.relationship || parsedCg.relationship,
+      account_role: newProfile.account_role ?? 'caregiver',
+    });
     const syncCheck = await pushAllLocalDataToCloud();
     if (syncCheck.schemaMissing) {
       setSchemaMissing(true);
@@ -575,6 +585,7 @@ export function App() {
     { id: 'triage', label: 'Tanggap', Icon: Activity },
     { id: 'journal', label: 'Jurnal', Icon: ClipboardList },
     { id: 'education', label: 'Pustaka', Icon: BookOpen },
+    { id: 'caregiver', label: 'Perawat', Icon: HeartHandshake },
   ];
 
   // 4. Main Authenticated & Onboarded Smartphone Application
@@ -703,13 +714,27 @@ export function App() {
               />
             </div>
           )}
+
+          {activeTab === 'caregiver' && (
+            <div className="pt-safe-top px-3.5">
+              <CaregiverTab
+                profile={profile}
+                userEmail={session?.user?.email ?? null}
+                isOnline={isOnline}
+                onToggleNightMode={handleToggleNightMode}
+                onOpenSettings={() => setIsSettingsOpen(true)}
+                onSignOut={handleSignOut}
+                onShowToast={showToast}
+              />
+            </div>
+          )}
         </main>
 
         <nav
           aria-label="Navigasi bawah smartphone"
-          className="compass-surface pb-safe-nav fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t px-2 pt-1.5 backdrop-blur-lg"
+          className="compass-surface pb-safe-nav fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t px-1.5 pt-1.5 backdrop-blur-lg"
         >
-          <div className="grid grid-cols-4 gap-1">
+          <div className="grid grid-cols-5 gap-0.5">
             {navItems.map(({ id, label, Icon }) => {
               const active = activeTab === id;
               return (
@@ -721,20 +746,20 @@ export function App() {
                     triggerHaptic();
                     setActiveTab(id);
                   }}
-                  className={`flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[11px] font-bold transition active:scale-95 ${
+                  className={`flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1 text-[10.5px] font-bold transition active:scale-95 ${
                     active
                       ? 'text-[#0b6e99] dark:text-sky-300'
                       : 'compass-ink-muted'
                   }`}
                 >
                   <span
-                    className={`flex h-7 w-11 items-center justify-center rounded-full transition ${
+                    className={`flex h-7 w-10 items-center justify-center rounded-full transition ${
                       active ? 'bg-[#EFF7FF] dark:bg-sky-400/20' : ''
                     }`}
                   >
                     <Icon className="h-[19px] w-[19px]" aria-hidden="true" />
                   </span>
-                  <span>{label}</span>
+                  <span className="truncate">{label}</span>
                 </button>
               );
             })}
