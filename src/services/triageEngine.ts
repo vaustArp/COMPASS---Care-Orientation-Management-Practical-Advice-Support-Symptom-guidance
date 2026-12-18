@@ -582,7 +582,7 @@ export interface HybridTriageOutcome {
 
 function buildDiagnosticHint(status?: number, code?: string, upstreamStatus?: number | null): string {
   if (code === 'TIMEOUT') {
-    return 'Koneksi ke server AI melebihi batas waktu (timeout 14,5 detik).';
+    return 'Koneksi ke server AI melebihi batas waktu (timeout 25 detik).';
   }
   if (status === 503 || code === 'API_KEY_MISSING') {
     return 'Kunci layanan AI belum aktif di server (HTTP 503).';
@@ -636,7 +636,7 @@ export async function submitHybridTriage(
 
   if (isOnline && (trimmedText.length > 0 || hasAudio)) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 14_500);
+    const timeoutId = setTimeout(() => controller.abort(), 25_000);
     let failureHint: string | undefined;
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };

@@ -9,7 +9,7 @@ import { GoogleGenAI } from '@google/genai';
 export const GEMINI_MODEL = 'gemini-4-hydrogen';
 export const MAX_AUDIO_BASE64_CHARS = 1_450_000; // ~1 MB raw binary
 export const MAX_TEXT_CHARS = 2000;
-export const GEMINI_TIMEOUT_MS = 12_000;
+export const GEMINI_TIMEOUT_MS = 22_000;
 
 export function getActiveGeminiModel(): string {
   const override = process.env.GEMINI_MODEL?.trim();
@@ -516,6 +516,9 @@ export async function invokeGeminiTriage(
         system_instruction: CLINICAL_SYSTEM_INSTRUCTION,
         store: false,
         input: parts,
+        generation_config: {
+          thinking_level: 'low',
+        },
         response_format: {
           type: 'text',
           mime_type: 'application/json',

@@ -5,8 +5,8 @@
   "outputDirectory": "dist",
   "functions": {
     "api/triage.ts": {
-      "maxDuration": 15,
-      "memory": 256
+      "maxDuration": 30,
+      "memory": 512
     }
   },
   "headers": [
