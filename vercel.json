@@ -8,6 +8,10 @@
     "api/triage.ts": {
       "maxDuration": 30,
       "memory": 512
+    },
+    "api/fact-check.ts": {
+      "maxDuration": 25,
+      "memory": 512
     }
   },
   "headers": [

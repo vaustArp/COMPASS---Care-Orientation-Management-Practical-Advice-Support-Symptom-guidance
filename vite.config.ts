@@ -58,7 +58,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,json,woff2}'],
         runtimeCaching: [
           {
-            urlPattern: /\/api\/triage/,
+            urlPattern: /\/api\/(?:triage|fact-check)/,
             handler: 'NetworkOnly',
           },
           {

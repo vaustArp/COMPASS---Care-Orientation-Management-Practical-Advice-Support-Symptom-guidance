@@ -1,14 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  AlertCircle,
   BookOpen,
   Check,
   ClipboardCopy,
   HeartHandshake,
+  Loader2,
   MessageCircle,
   PhoneCall,
   Plus,
   Search,
   ShieldCheck,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import type { FactCheckArticle, PatientProfile } from '../types/clinical';
@@ -21,6 +24,7 @@ import {
   updateProfileFieldsLocalAndCloud,
 } from '../services/cloudSync';
 import { searchFactChecksFuzzy } from '../services/fuzzyFactCheck';
+import { requestAiFactCheck, type AiFactCheckResult } from '../services/aiFactCheck';
 import {
   generateEntityId,
   sanitizePhoneForTel,
@@ -67,6 +71,13 @@ export const EducationTab: React.FC<EducationTabProps> = ({
   const [query, setQuery] = useState(initialSearchQuery);
   const [category, setCategory] = useState<FactCheckArticle['category'] | 'SEMUA'>('SEMUA');
 
+  // Hybrid AI Fact-Checker state
+  const [isCheckingAi, setIsCheckingAi] = useState(false);
+  const [aiFactResult, setAiFactResult] = useState<AiFactCheckResult | null>(null);
+  const [aiFromCache, setAiFromCache] = useState(false);
+  const [aiFactError, setAiFactError] = useState<string | null>(null);
+  const aiResultRef = useRef<HTMLDivElement | null>(null);
+
   // Micro-Guides persisted checklist state
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>(() => {
     try {
@@ -101,9 +112,36 @@ export const EducationTab: React.FC<EducationTabProps> = ({
     if (initialSearchQuery) {
       setSubTab('facts');
       setQuery(initialSearchQuery);
+      setAiFactResult(null);
+      setAiFactError(null);
       onClearInitialQuery();
     }
   }, [initialSearchQuery]);
+
+  const handleRunAiFactCheck = async (targetQuery?: string) => {
+    const q = (targetQuery ?? query).trim();
+    if (q.length < 3) {
+      setAiFactError('Ketik minimal 3 karakter topik atau klaim yang ingin diperiksa.');
+      return;
+    }
+    setAiFactError(null);
+    setIsCheckingAi(true);
+    try {
+      const res = await requestAiFactCheck(q);
+      if (res.ok) {
+        setAiFactResult(res.data);
+        setAiFromCache(res.fromCache);
+        window.setTimeout(() => {
+          aiResultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+      } else {
+        setAiFactResult(null);
+        setAiFactError(res.error);
+      }
+    } finally {
+      setIsCheckingAi(false);
+    }
+  };
 
   const toggleChecklist = (itemId: string) => {
     setCheckedItems((prev) => {
@@ -210,20 +248,35 @@ export const EducationTab: React.FC<EducationTabProps> = ({
         </div>
       </div>
 
-      {/* SUB-TAB 1: FUZZY FACT-CHECKER */}
+      {/* SUB-TAB 1: HYBRID FUZZY + GEMINI AI FACT-CHECKER */}
       {subTab === 'facts' && (
         <section className="compass-surface rounded-3xl p-4 sm:p-5">
-          <div className="compass-subtle flex items-center gap-2 rounded-2xl px-3.5 py-1.5">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (query.trim().length >= 3 && scoredFacts.length === 0) {
+                void handleRunAiFactCheck(query);
+              }
+            }}
+            className="compass-subtle flex items-center gap-2 rounded-2xl px-3.5 py-1.5"
+          >
             <Search className="h-4 w-4 shrink-0 compass-ink-muted" />
             <input
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ketik kata awam: morpin ketagihan, daun sirsak, sesek kipas, pantang gula..."
-              aria-label="Pencarian fuzzy cek fakta paliatif"
+              onChange={(e) => {
+                const next = e.target.value;
+                setQuery(next);
+                if (!next.trim()) {
+                  setAiFactResult(null);
+                  setAiFactError(null);
+                }
+              }}
+              placeholder="Ketik klaim/pertanyaan: morfin, daun sirsak, madu, suplemen..."
+              aria-label="Pencarian cek fakta paliatif lokal dan Gemini AI"
               className="min-h-10 w-full bg-transparent text-xs compass-ink focus:outline-none"
             />
-          </div>
+          </form>
 
           <div className="mt-3 flex flex-wrap gap-1.5">
             {CATEGORIES.map((cat) => (
@@ -242,76 +295,216 @@ export const EducationTab: React.FC<EducationTabProps> = ({
             ))}
           </div>
 
+          {/* Quick Gemini AI Fact-Check bar right below search whenever user types >= 3 chars */}
+          {query.trim().length >= 3 && scoredFacts.length > 0 && (
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-[#D8ECFF] bg-[#F4F9FF] px-3 py-2.5 dark:border-sky-800/60 dark:bg-sky-950/40">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-bold compass-ink">
+                  Tanya Gemini AI: &ldquo;{query.trim()}&rdquo;
+                </p>
+                <p className="text-[10.5px] compass-ink-secondary">
+                  Penjelasan lebih luas &amp; spesifik berpagar klinis
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={isCheckingAi}
+                onClick={() => void handleRunAiFactCheck(query)}
+                className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0b6e99] px-3 py-2 text-xs font-extrabold text-white active:scale-[0.98] disabled:opacity-55"
+              >
+                {isCheckingAi ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Cek...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    Tanya AI
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+
+          {/* AI Fact-Check Result Card (shown above local results when requested) */}
+          <div ref={aiResultRef} className="scroll-mt-4">
+            {aiFactError && (
+              <div
+                role="alert"
+                className="mt-3.5 flex items-start gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <span>{aiFactError}</span>
+              </div>
+            )}
+
+            {aiFactResult && (
+              <article
+                aria-label="Hasil Cek Fakta Gemini AI"
+                className="mt-4 space-y-2.5 rounded-2xl border-2 border-sky-300 bg-sky-50/70 p-4 text-slate-900 dark:border-sky-700/70 dark:bg-sky-950/40 dark:text-slate-100"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    className={`rounded-full px-3 py-0.5 text-xs font-extrabold ${
+                      aiFactResult.status_badge === 'FAKTA'
+                        ? 'bg-emerald-600 text-white'
+                        : aiFactResult.status_badge === 'MITOS'
+                          ? 'bg-amber-400 text-slate-950'
+                          : 'bg-violet-600 text-white'
+                    }`}
+                  >
+                    {aiFactResult.status_badge}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-sky-300 bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#0b6e99] dark:border-sky-700 dark:bg-slate-900 dark:text-sky-300">
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                    Analisis Gemini AI · Konfirmasi Dokter
+                    {aiFromCache ? ' (Cepat)' : ''}
+                  </span>
+                </div>
+
+                <h3 className="text-sm font-extrabold leading-snug">
+                  &ldquo;{aiFactResult.claim_text}&rdquo;
+                </h3>
+                <p className="text-xs leading-relaxed opacity-90">{aiFactResult.summary}</p>
+
+                <div className="rounded-xl border border-sky-200/90 bg-white/90 p-3 text-xs text-slate-900">
+                  <p>
+                    <strong>Alasan Klinis:</strong> {aiFactResult.clinical_reason}
+                  </p>
+                  <p className="mt-1.5 text-emerald-900">
+                    <strong>Langkah Aman:</strong> {aiFactResult.safe_alternative}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void handleAddAgendaFromStarter(aiFactResult.suggested_doctor_question)
+                    }
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#0b6e99] px-3.5 py-2 text-xs font-extrabold text-white active:scale-[0.98]"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Masukkan ke Agenda Dokter
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAiFactResult(null)}
+                    className="min-h-9 px-2 text-[11px] font-semibold opacity-70 underline"
+                  >
+                    Tutup hasil AI
+                  </button>
+                </div>
+
+                <p className="text-[10.5px] leading-snug opacity-75">
+                  {aiFactResult.caution_note}
+                </p>
+              </article>
+            )}
+          </div>
+
           <div className="mt-4 space-y-3">
             {scoredFacts.length === 0 ? (
               <div className="compass-subtle rounded-2xl p-5 text-center">
                 <p className="text-sm font-bold compass-ink">
-                  Topik &ldquo;{query}&rdquo; belum ada di pustaka lokal.
+                  Topik &ldquo;{query}&rdquo; belum ada di pustaka lokal offline.
                 </p>
                 <p className="mt-1 text-xs compass-ink-secondary">
-                  Tambahkan klaim tersebut langsung ke Agenda Pertanyaan Dokter agar dibahas aman saat kontrol.
+                  Periksa langsung dengan Gemini AI berpagar klinis, atau simpan ke Agenda Dokter agar dibahas saat kontrol.
                 </p>
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleAddAgendaFromStarter(
-                      `Mohon penjelasan medis Dokter mengenai keamanan/kebenaran klaim: "${query}"`
-                    )
-                  }
-                  className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-sky-700 px-4 py-2 text-xs font-extrabold text-white"
-                >
-                  + Masukkan ke Agenda Dokter
-                </button>
+                <div className="mt-3.5 flex flex-col gap-2 sm:flex-row sm:justify-center">
+                  <button
+                    type="button"
+                    disabled={isCheckingAi || query.trim().length < 3}
+                    onClick={() => void handleRunAiFactCheck(query)}
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#0b6e99] px-4 py-2.5 text-xs font-extrabold text-white shadow-xs active:scale-[0.98] disabled:opacity-55"
+                  >
+                    {isCheckingAi ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Memeriksa dengan Gemini AI...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-4 w-4" aria-hidden="true" />
+                        Cek Fakta dengan Gemini AI
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void handleAddAgendaFromStarter(
+                        `Mohon penjelasan medis Dokter mengenai keamanan/kebenaran klaim: "${query}"`
+                      )
+                    }
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 active:scale-[0.98]"
+                  >
+                    + Masukkan ke Agenda Dokter
+                  </button>
+                </div>
               </div>
             ) : (
-              scoredFacts.map(({ article }) => {
-                const badgeStyle =
-                  article.status_badge === 'FAKTA'
-                    ? 'bg-emerald-600 text-white'
-                    : article.status_badge === 'MITOS'
-                      ? 'bg-amber-400 text-slate-950'
-                      : 'bg-rose-600 text-white';
+              <>
+                {scoredFacts.map(({ article }) => {
+                  const badgeStyle =
+                    article.status_badge === 'FAKTA'
+                      ? 'bg-emerald-600 text-white'
+                      : article.status_badge === 'MITOS'
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'bg-rose-600 text-white';
 
-                return (
-                  <article
-                    key={article.article_id}
-                    className="compass-subtle rounded-2xl p-4 space-y-2.5"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className={`rounded-full px-3 py-0.5 text-xs font-extrabold ${badgeStyle}`}>
-                        {article.status_badge}
-                      </span>
-                      <span className="text-[11px] font-semibold compass-ink-muted">
-                        {article.category}
-                      </span>
-                    </div>
+                  return (
+                    <article
+                      key={article.article_id}
+                      className="compass-subtle rounded-2xl p-4 space-y-2.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`rounded-full px-3 py-0.5 text-xs font-extrabold ${badgeStyle}`}
+                          >
+                            {article.status_badge}
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200">
+                            <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                            Terkurasi Klinis · Offline
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-semibold compass-ink-muted">
+                          {article.category}
+                        </span>
+                      </div>
 
-                    <h3 className="text-sm font-extrabold compass-ink leading-snug">
-                      &ldquo;{article.claim_text}&rdquo;
-                    </h3>
-                    <p className="text-xs leading-relaxed compass-ink-secondary">
-                      {article.summary}
-                    </p>
-
-                    <div className="rounded-xl border border-sky-200/80 bg-sky-50/75 p-3 text-xs text-slate-900">
-                      <p>
-                        <strong>Alasan Klinis:</strong> {article.clinical_reason}
+                      <h3 className="text-sm font-extrabold compass-ink leading-snug">
+                        &ldquo;{article.claim_text}&rdquo;
+                      </h3>
+                      <p className="text-xs leading-relaxed compass-ink-secondary">
+                        {article.summary}
                       </p>
-                      <p className="mt-1.5 text-emerald-900">
-                        <strong>Langkah Aman:</strong> {article.safe_alternative}
-                      </p>
-                    </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] compass-ink-muted">
-                      <span className="inline-flex items-center gap-1">
-                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                        Penelaah: {article.clinical_reviewer} · Berlaku s/d {article.review_expiry_date}
-                      </span>
-                      <span>Ref: {article.references[0]}</span>
-                    </div>
-                  </article>
-                );
-              })
+                      <div className="rounded-xl border border-sky-200/80 bg-sky-50/75 p-3 text-xs text-slate-900">
+                        <p>
+                          <strong>Alasan Klinis:</strong> {article.clinical_reason}
+                        </p>
+                        <p className="mt-1.5 text-emerald-900">
+                          <strong>Langkah Aman:</strong> {article.safe_alternative}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] compass-ink-muted">
+                        <span className="inline-flex items-center gap-1">
+                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                          Penelaah: {article.clinical_reviewer} · Berlaku s/d{' '}
+                          {article.review_expiry_date}
+                        </span>
+                        <span>Ref: {article.references[0]}</span>
+                      </div>
+                    </article>
+                  );
+                })}
+              </>
             )}
           </div>
         </section>

@@ -47,6 +47,11 @@ import {
   validateTriageRequestBody,
   verifyTriageAuthHeader,
 } from '../api/_lib/triageCore';
+import {
+  FACT_CHECK_CAUTION_NOTE,
+  validateAndSanitizeFactCheckOutput,
+  validateFactCheckRequestBody,
+} from '../api/_lib/factCheckCore';
 import type {
   DecisionTreesPayload,
   EsasLog,
@@ -655,5 +660,40 @@ describe('COMPASS v2.0 Clinical Guardrails, Backend & QA Suite', () => {
     expect(parsedPat).toEqual({ baseName: 'Ibu Siti', age: '62' });
     expect(formatPatientNickname(parsedPat.baseName, parsedPat.age)).toBe('Ibu Siti (62 thn)');
     expect(formatPatientNickname('Bapak Hendra', '')).toBe('Bapak Hendra');
+  });
+
+  it('13. Backend AI Fact-Checker validates bounds and enforces clinical safety disclaimers', () => {
+    expect(validateFactCheckRequestBody({}).ok).toBe(false);
+    expect(validateFactCheckRequestBody({ query: 'ab' }).ok).toBe(false);
+    expect(validateFactCheckRequestBody({ query: 'x'.repeat(305) }).ok).toBe(false);
+
+    const valid = validateFactCheckRequestBody({
+      query: 'Bolehkah pasien kanker minum madu saat kemoterapi?',
+    });
+    expect(valid.ok).toBe(true);
+
+    // Invalid status badge must be rejected
+    expect(
+      validateAndSanitizeFactCheckOutput(
+        { status_badge: 'BEBAS', summary: 'Tes' },
+        'madu'
+      )
+    ).toBeNull();
+
+    // Valid output always enforces doctor consultation guardrail & AI caution note
+    const sanitized = validateAndSanitizeFactCheckOutput(
+      {
+        status_badge: 'PERLU KONSULTASI DOKTER',
+        claim_text: 'Madu saat kemoterapi',
+        summary: 'Madu murni pasteurisasi umumnya boleh dikonsumsi secukupnya bila tidak ada alergi.',
+        clinical_reason: 'Pasien neutropenia perlu menghindari madu mentah yang tidak dipasteurisasi.',
+        safe_alternative: 'Pilih madu kemasan terpasteurisasi dalam porsi kecil.',
+        suggested_doctor_question: 'Apakah pasien aman mengonsumsi madu selama siklus kemo ini, Dok?',
+      },
+      'madu saat kemoterapi'
+    );
+    expect(sanitized).not.toBeNull();
+    expect(sanitized?.safe_alternative).toMatch(/dokter|paliatif/i);
+    expect(sanitized?.caution_note).toBe(FACT_CHECK_CAUTION_NOTE);
   });
 });
