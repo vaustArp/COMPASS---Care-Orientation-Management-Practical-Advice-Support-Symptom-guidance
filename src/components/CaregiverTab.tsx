@@ -360,7 +360,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
                       onClick={() => void handleQuickSwitchPreset(preset)}
                       className="inline-flex min-h-10 items-center gap-1.5 px-3 py-1.5 text-xs font-bold active:scale-[0.98] disabled:cursor-default"
                     >
-                      {active && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                      {active && <Check className="compass-check-pop h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                       <span>
                         {preset.name}{' '}
                         <span className="font-medium opacity-80">({preset.relationship})</span>
@@ -438,7 +438,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
                 onChange={(e) => setCustomRel(e.target.value)}
                 placeholder="Tulis hubungan (mis. Menantu, Keponakan, Tetangga)"
                 aria-label="Hubungan khusus dengan pasien"
-                className="compass-btn-ink mt-2 min-h-11 w-full rounded-[12px] bg-white px-3 text-[#1e1b2e]"
+                className="compass-btn-ink compass-panel-reveal mt-2 min-h-11 w-full rounded-[12px] bg-white px-3 text-[#1e1b2e]"
               />
             )}
           </div>
@@ -555,12 +555,12 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
           >
             {profile.dark_mode_2am ? (
               <>
-                <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                <Sun key="sun" className="compass-theme-icon h-4 w-4 text-amber-400" aria-hidden="true" />
                 Mode Siang
               </>
             ) : (
               <>
-                <Moon className="h-4 w-4 text-[#0b6e99]" aria-hidden="true" />
+                <Moon key="moon" className="compass-theme-icon h-4 w-4 text-[#0b6e99]" aria-hidden="true" />
                 Mode Malam 2 AM
               </>
             )}
@@ -623,7 +623,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
 
         <div className="border-t border-slate-200/70 pt-2.5 dark:border-[#2a2639]">
           {confirmLogout ? (
-            <div className="compass-outline-ink rounded-[16px] bg-[#fff5f6] p-3 text-xs text-rose-950 dark:bg-[#4d0218]/50 dark:text-rose-100">
+            <div className="compass-outline-ink compass-panel-reveal rounded-[16px] bg-[#fff5f6] p-3 text-xs text-rose-950 dark:bg-[#4d0218]/50 dark:text-rose-100">
               <p className="font-bold">Keluar dari akun {userEmail || 'ini'}?</p>
               <p className="mt-0.5 text-[11px] opacity-85">
                 Data Anda tetap aman di Cloud dan akan pulih kembali saat masuk lagi.

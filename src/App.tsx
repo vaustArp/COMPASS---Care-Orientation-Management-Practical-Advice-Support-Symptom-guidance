@@ -828,8 +828,10 @@ export function App() {
                   }`}
                 >
                   <span
-                    className={`flex h-7 w-10 items-center justify-center rounded-full transition-[background-color,transform] duration-180 ${
-                      active ? 'bg-[#E6F3FB] scale-105 dark:bg-[#052f4a]/80' : 'scale-100'
+                    className={`flex h-7 w-10 items-center justify-center rounded-full transition-[background-color,transform] duration-180 ease-[var(--ease-out)] ${
+                      active
+                        ? 'bg-[#E6F3FB] scale-105 -translate-y-[1px] dark:bg-[#052f4a]/80'
+                        : 'scale-95 translate-y-0'
                     }`}
                   >
                     <Icon className="h-[19px] w-[19px]" aria-hidden="true" />

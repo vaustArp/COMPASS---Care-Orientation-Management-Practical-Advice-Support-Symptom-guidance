@@ -21,11 +21,11 @@ export const HeadsUpMedBanner: React.FC<HeadsUpMedBannerProps> = ({
     <div
       role="alert"
       aria-live="polite"
-      className="compass-surface-elevated no-print fixed top-3 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-[406px] -translate-x-1/2 rounded-[16px] p-3.5"
+      className="compass-surface-elevated compass-banner-enter no-print fixed top-3 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-[406px] -translate-x-1/2 rounded-[16px] p-3.5"
     >
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] bg-gradient-to-br from-[#00a6f4] to-[#00bba7] text-white">
-          <BellRing className="h-5 w-5" aria-hidden="true" />
+          <BellRing className="compass-bell-ring h-5 w-5" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">

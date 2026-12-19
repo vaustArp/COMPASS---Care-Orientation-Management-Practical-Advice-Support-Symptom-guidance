@@ -238,7 +238,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 backdrop-blur-xs overscroll-contain"
+      className="compass-backdrop-enter no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 backdrop-blur-xs overscroll-contain"
     >
       <div className="compass-sheet-enter compass-surface-elevated pb-safe-sheet sheet-scroll max-h-[88dvh] w-full max-w-[430px] rounded-t-[28px] px-4 pt-3 shadow-2xl">
         <div className="sticky top-0 z-10 -mx-4 bg-[var(--bg-surface-elevated)] px-4 pt-0.5">
@@ -472,7 +472,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="compass-subtle space-y-2.5 rounded-2xl p-3.5">
             <h3 className="text-xs font-extrabold compass-ink">Manajemen Data Perawatan</h3>
             {confirmClearLogs ? (
-              <div className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-950">
+              <div className="compass-panel-reveal rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-950">
                 <p className="font-bold">
                   Yakin ingin menghapus seluruh log ESAS-R, jadwal obat, sesi triase, dan agenda?
                 </p>

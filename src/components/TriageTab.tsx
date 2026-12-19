@@ -624,7 +624,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
       <div
         role="region"
         aria-label={`Hasil Triase ${data.urgency_level}`}
-        className={`mt-4 rounded-3xl border-2 p-5 shadow-md ${
+        className={`${isRed ? '' : 'compass-card-pop '}mt-4 rounded-3xl border-2 p-5 shadow-md ${
           isRed
             ? 'border-rose-500 bg-rose-50 text-slate-950'
             : isYellow
@@ -775,13 +775,23 @@ export const TriageTab: React.FC<TriageTabProps> = ({
           </div>
         </div>
 
-        <div className="compass-seg-track mt-3 grid grid-cols-2 gap-2 rounded-[16px] p-1">
+        <div className="compass-seg-track relative mt-3 grid grid-cols-2 gap-1 rounded-[16px] p-1">
+          <span
+            aria-hidden="true"
+            className="compass-seg-indicator compass-btn-teal-grad"
+            style={{
+              transform:
+                subMode === 'hybrid'
+                  ? 'translateX(0)'
+                  : 'translateX(calc(100% + 4px))',
+            }}
+          />
           <button
             type="button"
             onClick={() => setSubMode('hybrid')}
-            className={`min-h-11 rounded-[12px] px-3 py-2 text-xs font-bold transition ${
+            className={`relative z-10 min-h-11 rounded-[12px] px-3 py-2 text-xs font-bold transition-colors duration-180 ${
               subMode === 'hybrid'
-                ? 'compass-btn-teal-grad text-white'
+                ? 'text-white'
                 : 'text-[#314158] dark:text-[#e2e8f0]'
             }`}
           >
@@ -790,9 +800,9 @@ export const TriageTab: React.FC<TriageTabProps> = ({
           <button
             type="button"
             onClick={() => setSubMode('fsm')}
-            className={`min-h-11 rounded-[12px] px-3 py-2 text-xs font-bold transition ${
+            className={`relative z-10 min-h-11 rounded-[12px] px-3 py-2 text-xs font-bold transition-colors duration-180 ${
               subMode === 'fsm'
-                ? 'compass-btn-teal-grad text-white'
+                ? 'text-white'
                 : 'text-[#314158] dark:text-[#e2e8f0]'
             }`}
           >
@@ -833,7 +843,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
                 <button
                   type="button"
                   onClick={handleStopDictation}
-                  className="compass-btn-rose inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-[16px] px-4 py-2.5 text-xs font-extrabold text-white"
+                  className="compass-btn-rose compass-mic-pulse inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-[16px] px-4 py-2.5 text-xs font-extrabold text-white"
                 >
                   <Square className="h-4 w-4" />
                   Mendengarkan... Ketuk Bila Selesai
@@ -852,7 +862,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
               <button
                 type="button"
                 onClick={handleStopRecording}
-                className="compass-btn-rose inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-[16px] px-4 py-2.5 text-xs font-extrabold text-white"
+                className="compass-btn-rose compass-mic-pulse inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-[16px] px-4 py-2.5 text-xs font-extrabold text-white"
               >
                 <Square className="h-4 w-4" />
                 Hentikan Rekaman ({recordSeconds}/60 dtk)
@@ -1019,7 +1029,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
                 Pilih salah satu keluhan di bawah untuk langkah penanganan yang aman.
               </p>
 
-              <div className="mt-4 grid grid-cols-1 gap-2.5">
+              <div className="compass-stagger mt-4 grid grid-cols-1 gap-2.5">
                 {isLoadingTrees ? (
                   <div className="compass-subtle flex items-center justify-center gap-2 rounded-2xl p-6 text-xs font-semibold compass-ink-secondary">
                     <Loader2 className="h-4 w-4 animate-spin text-sky-700" />
@@ -1057,10 +1067,10 @@ export const TriageTab: React.FC<TriageTabProps> = ({
                         key={tree.tree_id}
                         type="button"
                         onClick={() => startFsmTree(tree)}
-                        className="compass-subtle flex min-h-20 items-center gap-3.5 rounded-2xl p-3.5 text-left transition active:scale-[0.99]"
+                        className="compass-subtle compass-icon-tile flex min-h-20 items-center gap-3.5 rounded-2xl p-3.5 text-left"
                       >
                         <div
-                          className={`compass-icon-outline flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] ${vis.pastelBg}`}
+                          className={`compass-tile-icon compass-icon-outline flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] ${vis.pastelBg}`}
                         >
                           <Icon className="h-8 w-8" />
                         </div>

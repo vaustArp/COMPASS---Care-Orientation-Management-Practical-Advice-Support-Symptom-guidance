@@ -153,16 +153,26 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         <div className="-mt-6 px-4 relative z-20">
           <div className="compass-surface rounded-[24px] p-5">
             {/* Mode Switcher */}
-            <div className="compass-seg-track grid grid-cols-2 gap-1.5 rounded-[16px] p-1">
+            <div className="compass-seg-track relative grid grid-cols-2 gap-1 rounded-[16px] p-1">
+              <span
+                aria-hidden="true"
+                className="compass-seg-indicator compass-btn-teal-grad"
+                style={{
+                  transform:
+                    mode === 'login'
+                      ? 'translateX(0)'
+                      : 'translateX(calc(100% + 4px))',
+                }}
+              />
               <button
                 type="button"
                 onClick={() => {
                   setMode('login');
                   setErrorMsg(null);
                 }}
-                className={`min-h-10 rounded-[12px] text-xs font-bold transition ${
+                className={`relative z-10 min-h-10 rounded-[12px] text-xs font-bold transition-colors duration-180 ${
                   mode === 'login'
-                    ? 'compass-btn-teal-grad text-white'
+                    ? 'text-white'
                     : 'text-[#314158]'
                 }`}
               >
@@ -175,9 +185,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   setErrorMsg(null);
                   setInfoMsg(null);
                 }}
-                className={`min-h-10 rounded-[12px] text-xs font-bold transition ${
+                className={`relative z-10 min-h-10 rounded-[12px] text-xs font-bold transition-colors duration-180 ${
                   mode === 'register'
-                    ? 'compass-btn-teal-grad text-white'
+                    ? 'text-white'
                     : 'text-[#314158]'
                 }`}
               >
@@ -207,7 +217,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
               {mode === 'register' && (
-                <div>
+                <div className="compass-panel-reveal">
                   <label htmlFor="auth-fullname" className="block text-xs font-bold compass-ink">
                     Nama Lengkap Anda
                   </label>

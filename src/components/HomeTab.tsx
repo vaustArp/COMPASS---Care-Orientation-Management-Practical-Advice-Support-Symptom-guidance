@@ -181,9 +181,9 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 }`}
               >
                 {isNight ? (
-                  <Sun className="h-4 w-4" aria-hidden="true" />
+                  <Sun key="sun" className="compass-theme-icon h-4 w-4" aria-hidden="true" />
                 ) : (
-                  <Moon className="h-4 w-4" aria-hidden="true" />
+                  <Moon key="moon" className="compass-theme-icon h-4 w-4" aria-hidden="true" />
                 )}
               </button>
 
@@ -246,8 +246,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         </div>
       </section>
 
-      {/* MAIN CONTENT STACK (Calm White & Soft Pastel Hierarchy) */}
-      <div className="mt-3.5 space-y-3.5 px-3.5">
+      {/* MAIN CONTENT STACK (Calm Tactile Hierarchy with Subtle Non-Blocking Stagger) */}
+      <div className="compass-stagger mt-3.5 space-y-3.5 px-3.5">
         {/* 1. BANTUAN GEJALA CEPAT (5 Soft-Pastel Duotone Squircles) */}
         <section
           data-tour="symptoms"
@@ -266,10 +266,10 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 key={id}
                 type="button"
                 onClick={() => onNavigateToTree(id)}
-                className="flex min-h-19 flex-col items-center justify-start gap-1.5 rounded-2xl py-1 text-center transition active:scale-95"
+                className="compass-icon-tile flex min-h-19 flex-col items-center justify-start gap-1.5 rounded-2xl py-1 text-center"
               >
                 <span
-                  className={`compass-icon-outline flex h-12 w-12 items-center justify-center rounded-[16px] ${pastelBg}`}
+                  className={`compass-tile-icon compass-icon-outline flex h-12 w-12 items-center justify-center rounded-[16px] ${pastelBg}`}
                 >
                   <Icon className="h-8 w-8" />
                 </span>
@@ -287,11 +287,11 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             type="button"
             onClick={onNavigateToMeds}
             aria-label="Peringatan jadwal obat terlewat — buka jadwal obat"
-            className="compass-surface-elevated flex w-full flex-col gap-2.5 rounded-[16px] px-4 py-3.5 text-left active:scale-[0.99]"
+            className="compass-surface-elevated compass-card-press flex w-full flex-col gap-2.5 rounded-[16px] px-4 py-3.5 text-left"
           >
             <div className="flex w-full items-center gap-1.5">
               <span
-                className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#d9233f] dark:bg-[#ff6b81]"
+                className="compass-dot-pulse h-[7px] w-[7px] shrink-0 rounded-full bg-[#d9233f] dark:bg-[#ff6b81]"
                 aria-hidden="true"
               />
               <span className="min-w-0 flex-1 text-[10px] font-bold tracking-[0.06em] text-[#d9233f] dark:text-[#ff6b81]">
@@ -429,27 +429,33 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <button
               type="button"
               onClick={onNavigateToTriageVoice}
-              className="compass-hover-lift compass-icon-outline flex min-h-22 flex-col justify-between rounded-[16px] bg-[#F3F9FD] p-3 text-left dark:bg-[#052f4a]/40"
+              className="compass-hover-lift compass-icon-tile compass-icon-outline flex min-h-22 flex-col justify-between rounded-[16px] bg-[#F3F9FD] p-3 text-left dark:bg-[#052f4a]/40"
             >
-              <DuotoneVoiceTriageIcon className="h-8 w-8" />
+              <span className="compass-tile-icon inline-flex">
+                <DuotoneVoiceTriageIcon className="h-8 w-8" />
+              </span>
               <p className="mt-2.5 text-xs font-extrabold leading-snug compass-heading">Lapor Keluhan</p>
             </button>
 
             <button
               type="button"
               onClick={onNavigateToEsasForm}
-              className="compass-hover-lift compass-icon-outline flex min-h-22 flex-col justify-between rounded-[16px] bg-[#F1FAF8] p-3 text-left dark:bg-[#022f2e]/40"
+              className="compass-hover-lift compass-icon-tile compass-icon-outline flex min-h-22 flex-col justify-between rounded-[16px] bg-[#F1FAF8] p-3 text-left dark:bg-[#022f2e]/40"
             >
-              <DuotoneJournalChartIcon className="h-8 w-8" />
+              <span className="compass-tile-icon inline-flex">
+                <DuotoneJournalChartIcon className="h-8 w-8" />
+              </span>
               <p className="mt-2.5 text-xs font-extrabold leading-snug compass-heading">Jurnal Harian</p>
             </button>
 
             <button
               type="button"
               onClick={onNavigateToBrief}
-              className="compass-hover-lift compass-icon-outline flex min-h-22 flex-col justify-between rounded-[16px] bg-[#F3F9FD] p-3 text-left dark:bg-[#052f4a]/40"
+              className="compass-hover-lift compass-icon-tile compass-icon-outline flex min-h-22 flex-col justify-between rounded-[16px] bg-[#F3F9FD] p-3 text-left dark:bg-[#052f4a]/40"
             >
-              <DuotoneDoctorBriefIcon className="h-8 w-8" />
+              <span className="compass-tile-icon inline-flex">
+                <DuotoneDoctorBriefIcon className="h-8 w-8" />
+              </span>
               <p className="mt-2.5 text-xs font-extrabold leading-snug compass-heading">Laporan Konsultasi</p>
             </button>
           </div>
@@ -539,7 +545,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                       </span>
                     </div>
                     <span
-                      className={`shrink-0 rounded-[6px] px-2 py-0.5 text-[10px] font-bold ${
+                      key={status}
+                      className={`compass-badge-pop shrink-0 rounded-[6px] px-2 py-0.5 text-[10px] font-bold transition-colors duration-180 ${
                         status === 'DONE'
                           ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/70 dark:text-emerald-200'
                           : status === 'OVERDUE_30'

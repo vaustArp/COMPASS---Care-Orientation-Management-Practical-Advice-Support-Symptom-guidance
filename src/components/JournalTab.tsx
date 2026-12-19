@@ -346,7 +346,18 @@ export const JournalTab: React.FC<JournalTabProps> = ({
           Catat keluhan harian, jadwal obat, dan ringkasan untuk kontrol dokter
         </p>
 
-        <div className="compass-seg-track mt-3 grid grid-cols-2 gap-1.5 rounded-[16px] p-1">
+        <div className="compass-seg-track relative mt-3 grid grid-cols-2 grid-rows-2 gap-1.5 rounded-[16px] p-1">
+          <span
+            aria-hidden="true"
+            className="compass-seg-indicator-2x2 compass-btn-sky"
+            style={{
+              transform: `translate3d(${
+                activeSubTab === 'meds' || activeSubTab === 'brief' ? 'calc(100% + 6px)' : '0'
+              }, ${
+                activeSubTab === 'notes' || activeSubTab === 'brief' ? 'calc(100% + 6px)' : '0'
+              }, 0)`,
+            }}
+          />
           {(
             [
               { id: 'esas', label: 'Keluhan Harian' },
@@ -359,9 +370,9 @@ export const JournalTab: React.FC<JournalTabProps> = ({
               key={tab.id}
               type="button"
               onClick={() => onChangeSubTab(tab.id)}
-              className={`min-h-11 rounded-[12px] px-2.5 py-2 text-xs font-bold transition ${
+              className={`relative z-10 min-h-11 rounded-[12px] px-2.5 py-2 text-xs font-bold transition-colors duration-180 ${
                 activeSubTab === tab.id
-                  ? 'compass-btn-sky text-white'
+                  ? 'text-white'
                   : 'text-[#314158] dark:text-[#e2e8f0]'
               }`}
             >
@@ -441,7 +452,8 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                         {dim.label}
                       </label>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${badgeClass}`}
+                        key={val}
+                        className={`compass-badge-pop rounded-full px-2.5 py-0.5 text-xs font-extrabold transition-colors duration-150 ${badgeClass}`}
                       >
                         {val}/10
                       </span>
@@ -476,7 +488,10 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                     placeholder="Gejala tambahan (mis. Sembelit)"
                     className="w-full border-b border-slate-300 bg-transparent text-xs font-bold compass-ink focus:outline-none"
                   />
-                  <span className="shrink-0 rounded-full bg-slate-700 px-2.5 py-0.5 text-xs font-extrabold text-white">
+                  <span
+                    key={scores.other_score}
+                    className="compass-badge-pop shrink-0 rounded-full bg-slate-700 px-2.5 py-0.5 text-xs font-extrabold text-white"
+                  >
                     {scores.other_score}/10
                   </span>
                 </div>
@@ -652,7 +667,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
             {showAddSchedule && (
               <form
                 onSubmit={handleAddSchedule}
-                className="compass-subtle mt-3.5 space-y-3 rounded-2xl p-4"
+                className="compass-subtle compass-panel-reveal mt-3.5 space-y-3 rounded-2xl p-4"
               >
                 <p className="text-xs font-bold text-sky-800">
                   Salin nama obat dan aturan pakai persis sesuai etiket resep dokter.
@@ -758,7 +773,8 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                             </span>
                           </div>
                           <span
-                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                            key={status}
+                            className={`compass-badge-pop rounded-full px-2.5 py-0.5 text-[11px] font-extrabold transition-colors duration-180 ${
                               status === 'DONE'
                                 ? 'bg-emerald-600 text-white'
                                 : status === 'OVERDUE_30'
@@ -1043,7 +1059,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                       : 'border-slate-400 bg-white'
                   }`}
                 >
-                  {note.is_discussed && <Check className="h-4 w-4" />}
+                  {note.is_discussed && <Check key="checked" className="compass-check-pop h-4 w-4" />}
                 </button>
                 <div className="min-w-0 flex-1">
                   <p

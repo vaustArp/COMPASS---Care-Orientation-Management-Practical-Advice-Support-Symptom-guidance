@@ -220,7 +220,18 @@ export const EducationTab: React.FC<EducationTabProps> = ({
           Cek kebenaran info obat, herbal, serta panduan merawat pasien di rumah
         </p>
 
-        <div className="compass-seg-track mt-3 grid grid-cols-2 gap-1.5 rounded-[16px] p-1">
+        <div className="compass-seg-track relative mt-3 grid grid-cols-2 grid-rows-2 gap-1.5 rounded-[16px] p-1">
+          <span
+            aria-hidden="true"
+            className="compass-seg-indicator-2x2 compass-btn-sky"
+            style={{
+              transform: `translate3d(${
+                subTab === 'guides' || subTab === 'burnout' ? 'calc(100% + 6px)' : '0'
+              }, ${
+                subTab === 'scripts' || subTab === 'burnout' ? 'calc(100% + 6px)' : '0'
+              }, 0)`,
+            }}
+          />
           {(
             [
               { id: 'facts', label: 'Cek Fakta' },
@@ -236,9 +247,9 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                 setSubTab(tab.id);
                 window.scrollTo(0, 0);
               }}
-              className={`min-h-11 rounded-[12px] px-2.5 py-2 text-xs font-bold transition ${
+              className={`relative z-10 min-h-11 rounded-[12px] px-2.5 py-2 text-xs font-bold transition-colors duration-180 ${
                 subTab === tab.id
-                  ? 'compass-btn-sky text-white'
+                  ? 'text-white'
                   : 'text-[#314158] dark:text-[#e2e8f0]'
               }`}
             >
@@ -297,7 +308,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
 
           {/* Quick Gemini AI Fact-Check bar right below search whenever user types >= 3 chars */}
           {query.trim().length >= 3 && scoredFacts.length > 0 && (
-            <div className="compass-inner-callout mt-3 flex items-center justify-between gap-2 rounded-[16px] px-3 py-2.5">
+            <div className="compass-inner-callout compass-panel-reveal mt-3 flex items-center justify-between gap-2 rounded-[16px] px-3 py-2.5">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-bold compass-heading">
                   Tanya AI: &ldquo;{query.trim()}&rdquo;
@@ -332,7 +343,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
             {aiFactError && (
               <div
                 role="alert"
-                className="mt-3.5 flex items-start gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950"
+                className="compass-panel-reveal mt-3.5 flex items-start gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                 <span>{aiFactError}</span>
@@ -342,7 +353,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
             {aiFactResult && (
               <article
                 aria-label="Hasil Cek Fakta Gemini AI"
-                className="mt-4 space-y-2.5 rounded-2xl border-2 border-sky-300 bg-sky-50/70 p-4 text-slate-900 dark:border-sky-700/70 dark:bg-sky-950/40 dark:text-slate-100"
+                className="compass-card-pop mt-4 space-y-2.5 rounded-2xl border-2 border-sky-300 bg-sky-50/70 p-4 text-slate-900 dark:border-sky-700/70 dark:bg-sky-950/40 dark:text-slate-100"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
@@ -552,7 +563,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                               : 'border-slate-400 bg-white'
                           }`}
                         >
-                          {checked && <Check className="h-3.5 w-3.5" />}
+                          {checked && <Check key="checked" className="compass-check-pop h-3.5 w-3.5" />}
                         </span>
                         <span
                           className={`leading-relaxed ${
@@ -660,7 +671,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
             </div>
 
             <div
-              className={`mt-4 rounded-2xl border p-4 ${
+              className={`mt-4 rounded-2xl border p-4 transition-colors duration-200 ${
                 zaritEval.badgeColor === 'rose'
                   ? 'border-rose-300 bg-rose-50 text-rose-950'
                   : zaritEval.badgeColor === 'amber'
