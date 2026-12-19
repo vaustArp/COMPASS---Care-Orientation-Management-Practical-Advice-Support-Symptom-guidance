@@ -686,7 +686,7 @@ export function App() {
           <div
             role="status"
             aria-live="polite"
-            className="compass-toast-enter pointer-events-none fixed bottom-22 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[390px] -translate-x-1/2 rounded-2xl bg-slate-900/94 px-4 py-3 text-center text-xs font-semibold text-white shadow-xl backdrop-blur-xs"
+            className="compass-toast compass-toast-enter pointer-events-none fixed bottom-22 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[390px] -translate-x-1/2 rounded-2xl px-4 py-3 text-center text-xs font-semibold"
           >
             {toastMessage}
           </div>
@@ -806,7 +806,7 @@ export function App() {
 
         <nav
           aria-label="Navigasi bawah smartphone"
-          className="compass-surface pb-safe-nav fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t px-1.5 pt-1.5 backdrop-blur-lg"
+          className="compass-bottom-nav pb-safe-nav fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 px-1.5 pt-1.5"
         >
           <div className="grid grid-cols-5 gap-0.5">
             {navItems.map(({ id, label, Icon }) => {
@@ -823,13 +823,13 @@ export function App() {
                   }}
                   className={`flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1 text-[10.5px] font-bold ${
                     active
-                      ? 'text-[#0b6e99] dark:text-sky-300'
+                      ? 'text-[#0b6e99] dark:text-[#74d4ff]'
                       : 'compass-ink-muted'
                   }`}
                 >
                   <span
                     className={`flex h-7 w-10 items-center justify-center rounded-full transition-[background-color,transform] duration-180 ${
-                      active ? 'bg-[#E6F3FB] scale-105 dark:bg-sky-400/20' : 'scale-100'
+                      active ? 'bg-[#E6F3FB] scale-105 dark:bg-[#052f4a]/80' : 'scale-100'
                     }`}
                   >
                     <Icon className="h-[19px] w-[19px]" aria-hidden="true" />

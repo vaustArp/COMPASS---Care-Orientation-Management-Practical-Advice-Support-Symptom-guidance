@@ -121,13 +121,13 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
         <button
           type="button"
           onClick={() => setRole('caregiver')}
-          className={`flex flex-col items-start rounded-[20px] border p-3.5 text-left transition active:scale-[0.98] ${
+          className={`flex flex-col items-start rounded-[20px] p-3.5 text-left transition ${
             role === 'caregiver'
-              ? 'border-[#0b6e99] bg-[#EFF7FF] shadow-2xs'
+              ? 'compass-btn-ink bg-[#EFF7FF]'
               : 'compass-surface'
           }`}
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-[#0b6e99] border border-[#D8ECFF]">
+          <div className="compass-icon-outline flex h-10 w-10 items-center justify-center rounded-[16px] bg-white text-[#0b6e99]">
             <HeartHandshake className="h-5 w-5" aria-hidden="true" />
           </div>
           <p className="mt-2.5 text-xs font-extrabold compass-heading">
@@ -141,13 +141,13 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
         <button
           type="button"
           onClick={() => setRole('patient_self')}
-          className={`flex flex-col items-start rounded-[20px] border p-3.5 text-left transition active:scale-[0.98] ${
+          className={`flex flex-col items-start rounded-[20px] p-3.5 text-left transition ${
             role === 'patient_self'
-              ? 'border-[#0b6e99] bg-[#EFF7FF] shadow-2xs'
+              ? 'compass-btn-ink bg-[#EEFBF4]'
               : 'compass-surface'
           }`}
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-emerald-700 border border-[#D1F4E1]">
+          <div className="compass-icon-outline flex h-10 w-10 items-center justify-center rounded-[16px] bg-white text-emerald-700">
             <UserCheck className="h-5 w-5" aria-hidden="true" />
           </div>
           <p className="mt-2.5 text-xs font-extrabold compass-heading">
@@ -297,7 +297,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
         <button
           type="submit"
           disabled={isSaving}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0b6e99] px-4 py-3 text-xs font-extrabold text-white shadow-xs active:scale-[0.99] disabled:opacity-60"
+          className="compass-btn-ocean inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-xs font-extrabold text-white disabled:opacity-60"
         >
           {isSaving ? (
             <>

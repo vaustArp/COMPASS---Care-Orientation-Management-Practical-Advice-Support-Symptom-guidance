@@ -220,7 +220,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
           Cek kebenaran info obat, herbal, serta panduan merawat pasien di rumah
         </p>
 
-        <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800">
+        <div className="compass-seg-track mt-3 grid grid-cols-2 gap-1.5 rounded-[16px] p-1">
           {(
             [
               { id: 'facts', label: 'Cek Fakta' },
@@ -236,10 +236,10 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                 setSubTab(tab.id);
                 window.scrollTo(0, 0);
               }}
-              className={`min-h-11 rounded-xl px-2.5 py-2 text-xs font-bold transition ${
+              className={`min-h-11 rounded-[12px] px-2.5 py-2 text-xs font-bold transition ${
                 subTab === tab.id
-                  ? 'bg-sky-700 text-white shadow-xs'
-                  : 'text-slate-700 dark:text-slate-200'
+                  ? 'compass-btn-sky text-white'
+                  : 'text-[#314158] dark:text-[#e2e8f0]'
               }`}
             >
               {tab.label}
@@ -286,8 +286,8 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                 onClick={() => setCategory(cat)}
                 className={`min-h-9 rounded-full px-3 py-1 text-xs font-bold ${
                   category === cat
-                    ? 'bg-sky-700 text-white'
-                    : 'compass-subtle compass-ink-secondary'
+                    ? 'compass-btn-sky text-white'
+                    : 'compass-btn-ink bg-white text-[#485b72] dark:bg-[#1d1a2a] dark:text-[#cbd5e1]'
                 }`}
               >
                 {cat}
@@ -297,7 +297,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
 
           {/* Quick Gemini AI Fact-Check bar right below search whenever user types >= 3 chars */}
           {query.trim().length >= 3 && scoredFacts.length > 0 && (
-            <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-[#D8ECFF] bg-[#F4F9FF] px-3 py-2.5 dark:border-sky-800/60 dark:bg-sky-950/40">
+            <div className="compass-inner-callout mt-3 flex items-center justify-between gap-2 rounded-[16px] px-3 py-2.5">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-bold compass-heading">
                   Tanya AI: &ldquo;{query.trim()}&rdquo;
@@ -310,7 +310,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                 type="button"
                 disabled={isCheckingAi}
                 onClick={() => void handleRunAiFactCheck(query)}
-                className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0b6e99] px-3 py-2 text-xs font-extrabold text-white active:scale-[0.98] disabled:opacity-55"
+                className="compass-btn-ocean inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-[12px] px-3 py-2 text-xs font-extrabold text-white disabled:opacity-55"
               >
                 {isCheckingAi ? (
                   <>
@@ -467,7 +467,7 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                           >
                             {article.status_badge}
                           </span>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200">
+                          <span className="compass-icon-outline inline-flex items-center gap-1 rounded-full bg-[#ecfdf5] px-2 py-0.5 text-[10px] font-bold text-[#006045] dark:bg-emerald-950/60 dark:text-emerald-200">
                             <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                             Info Terverifikasi
                           </span>
@@ -484,11 +484,11 @@ export const EducationTab: React.FC<EducationTabProps> = ({
                         {article.summary}
                       </p>
 
-                      <div className="space-y-2 rounded-xl border border-sky-200/80 bg-sky-50/75 p-3.5 text-xs leading-relaxed text-slate-900">
+                      <div className="compass-icon-outline space-y-2 rounded-[12px] bg-[#f0f9ff]/75 p-3.5 text-xs leading-relaxed text-[#1e1b2e] dark:bg-[#052f4a]/45 dark:text-[#f1f5f9]">
                         <p className="text-justify">
                           <strong>Penjelasan Singkat:</strong> {article.clinical_reason}
                         </p>
-                        <p className="text-justify text-emerald-900">
+                        <p className="text-justify text-[#004f3b] dark:text-emerald-300">
                           <strong>Langkah Aman:</strong> {article.safe_alternative}
                         </p>
                       </div>

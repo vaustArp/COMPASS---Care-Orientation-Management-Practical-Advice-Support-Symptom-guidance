@@ -2,46 +2,52 @@
 @custom-variant dark (&:where([data-night="true"], [data-night="true"] *));
 
 :root {
-  --bg-outer: #dde7f0;
-  --bg-canvas: #edf3f8;
-  --bg-surface: #ffffff;
+  --bg-outer: #f3ece0;
+  --bg-canvas: #fbf6ee;
+  --bg-surface: #f9fcff;
+  --bg-surface-mist: #edf5fb;
+  --bg-surface-elevated: #ffffff;
   --bg-subtle: #f4f8fc;
   --border-card: #dce7f1;
-  --ink-heading: #0a567a;
-  --ink-primary: #122033;
+  --border-ink: #1e1b2e;
+  --ink-heading: #1e1b2e;
+  --ink-primary: #1e1b2e;
   --ink-secondary: #485b72;
   --ink-muted: #687c94;
   --brand-primary: #0b6e99;
   --brand-cyan: #0ea5e9;
-  --brand-teal: #0e9384;
+  --brand-teal: #129087;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --shadow-card: 0 1px 2px rgba(11, 46, 77, 0.03), 0 8px 20px -10px rgba(11, 46, 77, 0.08);
+  --shadow-card: 0 3px 0 0 #00767f;
 }
 
 [data-night="true"] {
-  --bg-outer: #050a12;
-  --bg-canvas: #09111d;
-  --bg-surface: #121e31;
-  --bg-subtle: #17263d;
-  --border-card: #1f334f;
+  --bg-outer: #0a0810;
+  --bg-canvas: #110f1a;
+  --bg-surface: #0f1b2d;
+  --bg-surface-mist: #101e32;
+  --bg-surface-elevated: #1d1a2a;
+  --bg-subtle: #1d1a2a;
+  --border-card: #2a2639;
+  --border-ink: #050409;
   --ink-heading: #7dd3fc;
   --ink-primary: #f1f5f9;
   --ink-secondary: #cbd5e1;
   --ink-muted: #8ea0b8;
-  --brand-primary: #38bdf8;
-  --brand-cyan: #0284c7;
-  --brand-teal: #14b8a6;
-  --shadow-card: 0 10px 26px -10px rgba(0, 0, 0, 0.5);
+  --brand-primary: #74d4ff;
+  --brand-cyan: #2b8fd1;
+  --brand-teal: #22b3a3;
+  --shadow-card: 0 3px 0 0 #050409;
 }
 
 ::selection {
-  background-color: rgba(11, 110, 153, 0.18);
+  background-color: rgba(18, 144, 135, 0.2);
   color: var(--ink-primary);
 }
 
 [data-night="true"] ::selection {
-  background-color: rgba(56, 189, 248, 0.28);
+  background-color: rgba(116, 212, 255, 0.28);
 }
 
 input,
@@ -98,7 +104,10 @@ body {
 
 @media (min-width: 451px) {
   .smartphone-shell {
-    box-shadow: 0 0 0 1px var(--border-card), 0 24px 56px -14px rgba(12, 32, 58, 0.18);
+    box-shadow: 0 0 0 1px rgba(30, 27, 46, 0.14), 0 24px 56px -14px rgba(12, 32, 58, 0.2);
+  }
+  [data-night="true"] .smartphone-shell {
+    box-shadow: 0 0 0 1px #2a2639, 0 24px 56px -14px rgba(0, 0, 0, 0.65);
   }
 }
 
@@ -143,6 +152,7 @@ a,
   cursor: pointer;
   transition:
     transform 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out),
     background-color 140ms ease,
     border-color 140ms ease,
     color 140ms ease;
@@ -150,70 +160,243 @@ a,
 
 button:not(:disabled):active,
 [role="button"]:active {
-  transform: scale(0.975);
+  transform: scale(0.98);
 }
 
 button:disabled {
   cursor: not-allowed;
 }
 
-/* Cohesive Monochromatic Ceramic-Porcelain & Ocean-Dew Card Surfaces */
+/* ============================================================================
+   COMPASS Figma Tactile-Craft Surface System (Mode Siang & Mode Malam 2 AM)
+   ============================================================================ */
+
+/* Primary Outer Section Card (#F9FCFF + 1.5px Teal Gradient Border + 3px Lip) */
 .compass-surface {
-  background-color: var(--bg-surface);
-  background-image: linear-gradient(168deg, #ffffff 0%, #f9fcff 100%);
-  border: 1px solid var(--border-card);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    var(--shadow-card);
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#f9fcff, #f9fcff) padding-box,
+    linear-gradient(180deg, #129087 0%, #0e7397 100%) border-box;
+  box-shadow: 0 3px 0 0 #00767f;
 }
 
+/* Focal Secondary Section Card (#EDF5FB + 1.5px Teal Gradient Border + 3px Lip) */
 .compass-surface-mist {
-  background-color: #f3f9fd;
-  background-image:
-    radial-gradient(circle at 98% 2%, rgba(14, 147, 132, 0.055) 0%, transparent 50%),
-    linear-gradient(168deg, #f6fbfe 0%, #edf5fb 100%);
-  border: 1px solid #d0e2f0;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    var(--shadow-card);
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#edf5fb, #edf5fb) padding-box,
+    linear-gradient(180deg, #129087 0%, #0e7397 100%) border-box;
+  box-shadow: 0 3px 0 0 #00767f;
+}
+
+/* Elevated White/Violet Card (Overdue Med Card, HeadsUpMedBanner, Floating Sheets) */
+.compass-surface-elevated {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(180deg, #129087 0%, #0e7397 100%) border-box;
+  box-shadow: 0 3px 0 0 #00767f;
 }
 
 [data-night="true"] .compass-surface {
-  background-image: linear-gradient(168deg, #132136 0%, #0f1b2d 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    var(--shadow-card);
+  background:
+    linear-gradient(#0f1b2d, #0f1b2d) padding-box,
+    linear-gradient(180deg, #22b3a3 0%, #2b8fd1 100%) border-box;
+  box-shadow: 0 3px 0 0 #050409;
 }
 
 [data-night="true"] .compass-surface-mist {
-  background-color: #14243a;
-  background-image:
-    radial-gradient(circle at 98% 2%, rgba(20, 184, 166, 0.08) 0%, transparent 50%),
-    linear-gradient(168deg, #15263d 0%, #101e32 100%);
-  border-color: #233c5c;
-  box-shadow:
-    inset 0 1px 0 rgba(125, 211, 252, 0.06),
-    var(--shadow-card);
+  background:
+    linear-gradient(#101e32, #101e32) padding-box,
+    linear-gradient(180deg, #22b3a3 0%, #2b8fd1 100%) border-box;
+  box-shadow: 0 3px 0 0 #050409;
 }
 
+[data-night="true"] .compass-surface-elevated {
+  background:
+    linear-gradient(#1d1a2a, #1d1a2a) padding-box,
+    linear-gradient(180deg, #22b3a3 0%, #2b8fd1 100%) border-box;
+  box-shadow: 0 3px 0 0 #050409;
+}
+
+/* Fixed Bottom Navigation Bar (Clean hairline top border, no outer lip) */
+.compass-bottom-nav {
+  background-color: #f9fcff;
+  border-top: 1px solid #dce7f1;
+}
+
+[data-night="true"] .compass-bottom-nav {
+  background-color: #1d1a2a;
+  border-top: 1px solid #2a2639;
+}
+
+/* Inner Cards & Form Panels (Crisp 1.5px Dark Ink Border) */
 .compass-subtle {
-  background-color: var(--bg-subtle);
-  border: 1px solid #dfe9f3;
+  background-color: #f4f8fc;
+  border: 1.5px solid #1e1b2e;
 }
 
 .compass-surface-mist .compass-subtle {
   background-color: #ffffff;
-  border-color: #d6e6f2;
+  border: 1.5px solid #1e1b2e;
 }
 
-[data-night="true"] .compass-subtle {
-  background-color: #17263d;
-  border-color: #253b58;
-}
-
+[data-night="true"] .compass-subtle,
 [data-night="true"] .compass-surface-mist .compass-subtle {
-  background-color: #0f1c2e;
-  border-color: #243b59;
+  background-color: #1d1a2a;
+  border: 1.5px solid #050409;
+}
+
+/* Soft Blue Inner Callout Box (Pengingat Obat, Nama Saya di HP ini) */
+.compass-inner-callout {
+  background-color: #f4f9ff;
+  border: 1.5px solid #1e1b2e;
+}
+
+[data-night="true"] .compass-inner-callout {
+  background-color: rgba(5, 47, 74, 0.4);
+  border: 1.5px solid #050409;
+}
+
+/* Segmented Control Track (Tanggap, Jurnal, Pustaka) */
+.compass-seg-track {
+  background-color: rgba(226, 232, 240, 0.7);
+  border: 1.5px solid #1e1b2e;
+}
+
+[data-night="true"] .compass-seg-track {
+  background-color: #2a2639;
+  border: 1.5px solid #050409;
+}
+
+/* Crisp Outlines for Icon Boxes, Inputs & Secondary Elements */
+.compass-icon-outline {
+  border: 1.25px solid #1e1b2e;
+}
+
+[data-night="true"] .compass-icon-outline {
+  border: 1.25px solid #050409;
+}
+
+.compass-outline-ink {
+  border: 1.5px solid #1e1b2e;
+}
+
+[data-night="true"] .compass-outline-ink {
+  border: 1.5px solid #050409;
+}
+
+/* Tactile Pressable Buttons & Inputs (Exact 1.5px Border + 2px Solid Bottom Lip) */
+.compass-btn-ink {
+  border: 1.5px solid #1e1b2e;
+  box-shadow: 0 2px 0 0 #1e1b2e;
+}
+
+[data-night="true"] .compass-btn-ink {
+  border: 1.5px solid #050409;
+  box-shadow: 0 2px 0 0 #050409;
+}
+
+.compass-btn-ocean {
+  background-color: #0b6e99;
+  border: 1.5px solid #07445f;
+  box-shadow: 0 2px 0 0 #07445f;
+}
+
+[data-night="true"] .compass-btn-ocean {
+  background-color: #0b6e99;
+  border: 1.5px solid #063d54;
+  box-shadow: 0 2px 0 0 #063d54;
+}
+
+.compass-btn-sky {
+  background-color: #0069a8;
+  border: 1.5px solid #004168;
+  box-shadow: 0 2px 0 0 #004168;
+}
+
+[data-night="true"] .compass-btn-sky {
+  background-color: #0069a8;
+  border: 1.5px solid #003a5d;
+  box-shadow: 0 2px 0 0 #003a5d;
+}
+
+.compass-btn-emerald {
+  background-color: #009966;
+  border: 1.5px solid #005f3f;
+  box-shadow: 0 2px 0 0 #005f3f;
+}
+
+[data-night="true"] .compass-btn-emerald {
+  background-color: #009966;
+  border: 1.5px solid #005438;
+  box-shadow: 0 2px 0 0 #005438;
+}
+
+.compass-btn-teal-grad {
+  background: linear-gradient(180deg, #0e7397 0%, #129086 100%);
+  border: 1.5px solid #00767f;
+  box-shadow: 0 2px 0 0 #00767f;
+}
+
+[data-night="true"] .compass-btn-teal-grad {
+  background: #0069a8;
+  border: 1.5px solid #003a5d;
+  box-shadow: 0 2px 0 0 #003a5d;
+}
+
+.compass-btn-rose {
+  background-color: #ec003f;
+  border: 1.5px solid #9f002a;
+  box-shadow: 0 2px 0 0 #9f002a;
+}
+
+button.compass-btn-ink:not(:disabled):active,
+button.compass-btn-ocean:not(:disabled):active,
+button.compass-btn-sky:not(:disabled):active,
+button.compass-btn-emerald:not(:disabled):active,
+button.compass-btn-teal-grad:not(:disabled):active,
+button.compass-btn-rose:not(:disabled):active,
+a.compass-btn-ocean:active,
+a.compass-btn-sky:active,
+a.compass-btn-emerald:active,
+a.compass-btn-rose:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 0.5px 0 0 currentColor;
+}
+
+/* Signature Ocean Wave Metric Card (Ringkasan Hari Ini & Perawat Hero) */
+.compass-wave-card {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#0b5f84, #0b5f84) padding-box,
+    linear-gradient(180deg, #129087 0%, #0e7397 100%) border-box;
+  color: #ffffff;
+  box-shadow: 0 3px 0 0 #00767f;
+}
+
+[data-night="true"] .compass-wave-card {
+  background:
+    linear-gradient(#0c5c70, #0c5c70) padding-box,
+    linear-gradient(180deg, #22b3a3 0%, #2b8fd1 100%) border-box;
+  box-shadow: 0 3px 0 0 #07333e;
+}
+
+/* Toast Notification Banner */
+.compass-toast {
+  background-color: #1e1b2e;
+  border: 1.5px solid #129087;
+  box-shadow: 0 3px 0 0 #00767f;
+  color: #ffffff;
+}
+
+[data-night="true"] .compass-toast {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#1d1a2a, #1d1a2a) padding-box,
+    linear-gradient(180deg, #22b3a3 0%, #2b8fd1 100%) border-box;
+  box-shadow: 0 3px 0 0 #050409;
+  color: #ffffff;
 }
 
 /* Lightweight GPU-Only Motion (transform & opacity only) */
@@ -231,11 +414,11 @@ button:disabled {
 @keyframes compassToastEnter {
   from {
     opacity: 0;
-    transform: translate(-50%, 10px) scale(0.97);
+    transform: translateY(10px) scale(0.97);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, 0) scale(1);
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -302,37 +485,33 @@ button:disabled {
 .font-brand {
   font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
   letter-spacing: -0.015em;
+  font-variation-settings: "SOFT" 0, "WONK" 1;
+}
+
+.font-subtitle {
+  font-family: 'Poppins', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .compass-brand-title {
-  background: linear-gradient(112deg, #084f73 0%, #0b6e99 48%, #0e9384 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #1e1b2e;
+  font-weight: 900;
 }
 
 [data-night="true"] .compass-brand-title {
-  background: linear-gradient(112deg, #e0f2fe 0%, #7dd3fc 52%, #5eead4 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #f4f1fa;
+  font-weight: 900;
 }
 
 .compass-wave-title {
   color: #fef08a;
 }
 
-/* Single Signature Hero Metric Card (Calm Ocean-Teal Wave) */
-.compass-wave-card {
-  background: linear-gradient(132deg, #0b6e99 0%, #0d859c 55%, #0e9384 100%);
-  color: #ffffff;
-  box-shadow: 0 12px 26px -10px rgba(11, 110, 153, 0.34);
+.compass-summary-title {
+  color: #00dec7;
 }
 
-[data-night="true"] .compass-wave-card {
-  background: linear-gradient(132deg, #0e4a68 0%, #0c5c70 55%, #115e59 100%);
-  border: 1px solid rgba(56, 189, 248, 0.22);
-  box-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.52);
+[data-night="true"] .compass-summary-title {
+  color: #fef08a;
 }
 
 button:focus-visible,

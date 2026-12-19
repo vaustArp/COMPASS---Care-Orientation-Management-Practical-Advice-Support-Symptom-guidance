@@ -55,8 +55,8 @@ export const InstallAppSheet: React.FC<InstallAppSheetProps> = ({
       }}
       className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-xs overscroll-contain"
     >
-      <div className="compass-sheet-enter compass-surface pb-safe-sheet sheet-scroll max-h-[88dvh] w-full max-w-[430px] rounded-t-[28px] px-5 pt-3 shadow-2xl">
-        <div className="sticky top-0 z-10 -mx-5 bg-[var(--bg-surface)] px-5 pb-3 pt-1">
+      <div className="compass-sheet-enter compass-surface-elevated pb-safe-sheet sheet-scroll max-h-[88dvh] w-full max-w-[430px] rounded-t-[28px] px-5 pt-3 shadow-2xl">
+        <div className="sticky top-0 z-10 -mx-5 bg-[var(--bg-surface-elevated)] px-5 pb-3 pt-1">
           <div className="mx-auto mb-3 h-1.5 w-11 rounded-full bg-slate-300 dark:bg-slate-600" />
 
           <div className="flex items-center justify-between gap-2">
@@ -97,7 +97,7 @@ export const InstallAppSheet: React.FC<InstallAppSheetProps> = ({
               <button
                 type="button"
                 onClick={onTriggerAndroidInstall}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0b6e99] px-4 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-[#08597d]"
+                className="compass-btn-ocean inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-sm font-extrabold text-white"
               >
                 <Download className="h-4 w-4" />
                 Pasang di Layar Utama Sekarang

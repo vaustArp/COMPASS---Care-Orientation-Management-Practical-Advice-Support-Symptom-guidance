@@ -7,12 +7,12 @@
   "resources": {
     "decision_trees": {
       "path": "/clinical/decision_trees.json",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "count": 5
     },
     "fact_checks": {
       "path": "/clinical/fact_checks.json",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "count": 12
     }
   }

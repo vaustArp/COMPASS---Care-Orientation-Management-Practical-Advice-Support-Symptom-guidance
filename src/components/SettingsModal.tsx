@@ -240,8 +240,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       }}
       className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 backdrop-blur-xs overscroll-contain"
     >
-      <div className="compass-sheet-enter compass-surface pb-safe-sheet sheet-scroll max-h-[88dvh] w-full max-w-[430px] rounded-t-[28px] px-4 pt-3 shadow-2xl">
-        <div className="sticky top-0 z-10 -mx-4 bg-[var(--bg-surface)] px-4 pt-0.5">
+      <div className="compass-sheet-enter compass-surface-elevated pb-safe-sheet sheet-scroll max-h-[88dvh] w-full max-w-[430px] rounded-t-[28px] px-4 pt-3 shadow-2xl">
+        <div className="sticky top-0 z-10 -mx-4 bg-[var(--bg-surface-elevated)] px-4 pt-0.5">
           <div className="mx-auto mb-2.5 h-1.5 w-11 rounded-full bg-slate-300 dark:bg-slate-600" />
 
           <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
@@ -302,7 +302,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               type="button"
               disabled={isSyncingCloud}
               onClick={handleManualCloudSync}
-              className="mt-2.5 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0b6e99] px-3.5 py-2 text-xs font-bold text-white active:scale-[0.99] disabled:opacity-60"
+              className="compass-btn-ocean mt-2.5 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-[12px] px-3.5 py-2 text-xs font-bold text-white disabled:opacity-60"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isSyncingCloud ? 'animate-spin' : ''}`} />
               <span>{isSyncingCloud ? 'Menyinkronkan...' : 'Sinkronkan Data ke Cloud Sekarang'}</span>
@@ -357,7 +357,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
             <button
               type="submit"
-              className="min-h-11 w-full rounded-xl bg-[#0b6e99] px-4 py-2.5 text-xs font-extrabold text-white active:scale-[0.98]"
+              className="compass-btn-ocean min-h-11 w-full rounded-[12px] px-4 py-2.5 text-xs font-extrabold text-white"
             >
               Simpan Perubahan Profil
             </button>

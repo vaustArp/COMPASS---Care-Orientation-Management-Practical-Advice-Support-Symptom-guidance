@@ -306,7 +306,7 @@ export const AppTourOverlay: React.FC<AppTourOverlayProps> = ({
             <button
               type="button"
               onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-              className="compass-subtle inline-flex min-h-12 items-center justify-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-bold compass-ink active:scale-[0.98]"
+              className="compass-btn-ink inline-flex min-h-12 items-center justify-center gap-1.5 rounded-[16px] bg-white px-4 py-2.5 text-xs font-bold compass-ink dark:bg-[#2a2639]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Kembali
@@ -317,7 +317,7 @@ export const AppTourOverlay: React.FC<AppTourOverlayProps> = ({
             <button
               type="button"
               onClick={() => setStepIndex((i) => Math.min(steps.length - 1, i + 1))}
-              className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[#0b6e99] px-4 py-2.5 text-sm font-extrabold text-white shadow-xs active:scale-[0.99]"
+              className="compass-btn-ocean inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-[16px] px-4 py-2.5 text-sm font-extrabold text-white"
             >
               <span>Lanjut</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -326,7 +326,7 @@ export const AppTourOverlay: React.FC<AppTourOverlayProps> = ({
             <button
               type="button"
               onClick={handleFinish}
-              className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-xs active:scale-[0.99]"
+              className="compass-btn-emerald inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-[16px] px-4 py-2.5 text-sm font-extrabold text-white"
             >
               <Check className="h-4 w-4" aria-hidden="true" />
               <span>Selesai, Mulai Pakai</span>

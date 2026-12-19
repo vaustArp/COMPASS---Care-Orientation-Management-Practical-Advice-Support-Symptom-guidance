@@ -323,7 +323,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
       {/* 2. GANTI PENGURUS / ESTAFET JAGA KELUARGA */}
       <section className="compass-surface-mist rounded-[24px] p-4">
         <div className="flex items-start gap-2.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#D8ECFF] bg-[#EFF7FF] text-[#0b6e99] dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-sky-300">
+          <div className="compass-icon-outline flex h-10 w-10 shrink-0 items-center justify-center rounded-[16px] bg-[#EFF7FF] text-[#0b6e99] dark:bg-[#052f4a]/50 dark:text-[#74d4ff]">
             <Users className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
@@ -348,10 +348,10 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
                 return (
                   <div
                     key={preset.id}
-                    className={`inline-flex items-center rounded-2xl border transition ${
+                    className={`compass-btn-ink inline-flex items-center rounded-[16px] transition ${
                       active
-                        ? 'border-[#0b6e99] bg-[#EFF7FF] text-[#0b6e99] dark:border-sky-500 dark:bg-sky-950/60 dark:text-sky-200'
-                        : 'compass-subtle compass-ink'
+                        ? 'bg-[#EFF7FF] text-[#0b6e99] dark:bg-[#052f4a]/60 dark:text-[#b8e6fe]'
+                        : 'bg-white text-[#1e1b2e] dark:bg-[#1d1a2a] dark:text-[#f1f5f9]'
                     }`}
                   >
                     <button
@@ -405,7 +405,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
               value={newCaregiverName}
               onChange={(e) => setNewCaregiverName(e.target.value)}
               placeholder="Contoh: Marsinah atau Farros"
-              className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-slate-900"
+              className="compass-btn-ink mt-1 min-h-11 w-full rounded-[12px] bg-white px-3 text-[#1e1b2e]"
             />
           </div>
 
@@ -419,10 +419,10 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
                   key={rel}
                   type="button"
                   onClick={() => setSelectedRel(rel)}
-                  className={`min-h-9 rounded-xl border px-3 py-1 text-xs font-bold transition active:scale-95 ${
+                  className={`min-h-9 rounded-[12px] px-3 py-1 text-xs font-bold transition ${
                     selectedRel === rel
-                      ? 'border-[#0b6e99] bg-[#0b6e99] text-white'
-                      : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                      ? 'compass-btn-ocean text-white'
+                      : 'compass-btn-ink bg-white text-[#314158] dark:bg-[#2a2639] dark:text-[#e2e8f0]'
                   }`}
                 >
                   {rel}
@@ -438,7 +438,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
                 onChange={(e) => setCustomRel(e.target.value)}
                 placeholder="Tulis hubungan (mis. Menantu, Keponakan, Tetangga)"
                 aria-label="Hubungan khusus dengan pasien"
-                className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-slate-900"
+                className="compass-btn-ink mt-2 min-h-11 w-full rounded-[12px] bg-white px-3 text-[#1e1b2e]"
               />
             )}
           </div>
@@ -446,7 +446,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
           <button
             type="submit"
             disabled={isSavingCaregiver}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0b6e99] px-4 py-2.5 text-xs font-extrabold text-white shadow-xs active:scale-[0.99] disabled:opacity-60"
+            className="compass-btn-ocean inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[12px] px-4 py-2.5 text-xs font-extrabold text-white disabled:opacity-60"
           >
             <Check className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -459,7 +459,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
       {/* 3. DATA PASIEN YANG DIRAWAT & PERAN AKUN */}
       <section className="compass-surface rounded-[24px] p-4">
         <div className="flex items-start gap-2.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#D1F4E1] bg-[#EEFBF4] text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
+          <div className="compass-icon-outline flex h-10 w-10 shrink-0 items-center justify-center rounded-[16px] bg-[#EEFBF4] text-emerald-700 dark:bg-[#002c22]/50 dark:text-emerald-300">
             <UserCheck className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
@@ -477,10 +477,10 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
             <button
               type="button"
               onClick={() => setAccountRole('caregiver')}
-              className={`min-h-11 rounded-2xl border px-3 py-2 text-xs font-bold transition active:scale-[0.98] ${
+              className={`compass-btn-ink min-h-11 rounded-[16px] px-3 py-2 text-xs font-bold transition ${
                 accountRole === 'caregiver'
-                  ? 'border-[#0b6e99] bg-[#EFF7FF] text-[#0b6e99] dark:border-sky-500 dark:bg-sky-950/50 dark:text-sky-200'
-                  : 'compass-subtle compass-ink-secondary'
+                  ? 'bg-[#EFF7FF] text-[#0b6e99] dark:bg-[#052f4a]/60 dark:text-[#b8e6fe]'
+                  : 'bg-[#f4f8fc] text-[#485b72] dark:bg-[#1d1a2a] dark:text-[#cbd5e1]'
               }`}
             >
               Didampingi Keluarga
@@ -488,10 +488,10 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
             <button
               type="button"
               onClick={() => setAccountRole('patient_self')}
-              className={`min-h-11 rounded-2xl border px-3 py-2 text-xs font-bold transition active:scale-[0.98] ${
+              className={`compass-btn-ink min-h-11 rounded-[16px] px-3 py-2 text-xs font-bold transition ${
                 accountRole === 'patient_self'
-                  ? 'border-emerald-600 bg-[#EEFBF4] text-emerald-800 dark:border-emerald-500 dark:bg-emerald-950/50 dark:text-emerald-200'
-                  : 'compass-subtle compass-ink-secondary'
+                  ? 'bg-[#EEFBF4] text-emerald-800 dark:bg-[#002c22]/60 dark:text-emerald-200'
+                  : 'bg-[#f4f8fc] text-[#485b72] dark:bg-[#1d1a2a] dark:text-[#cbd5e1]'
               }`}
             >
               Pasien Mandiri
@@ -511,7 +511,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
                 value={patientBaseName}
                 onChange={(e) => setPatientBaseName(e.target.value)}
                 placeholder="Contoh: Ibu Siti"
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-slate-900"
+                className="compass-btn-ink mt-1 min-h-11 w-full rounded-[12px] bg-white px-3 text-[#1e1b2e]"
               />
             </div>
             <div>
@@ -526,7 +526,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
                 value={patientAge}
                 onChange={(e) => setPatientAge(e.target.value)}
                 placeholder="62"
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-slate-900"
+                className="compass-btn-ink mt-1 min-h-11 w-full rounded-[12px] bg-white px-3 text-[#1e1b2e]"
               />
             </div>
           </div>
@@ -534,7 +534,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
           <button
             type="submit"
             disabled={isSavingPatient}
-            className="min-h-11 w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-xs active:scale-[0.99] disabled:opacity-60"
+            className="compass-btn-emerald min-h-11 w-full rounded-[12px] px-4 py-2.5 text-xs font-extrabold text-white disabled:opacity-60"
           >
             {isSavingPatient ? 'Menyimpan...' : 'Simpan Data Pasien'}
           </button>
@@ -551,7 +551,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
           <button
             type="button"
             onClick={onToggleNightMode}
-            className="compass-subtle inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold compass-ink active:scale-[0.98]"
+            className="compass-btn-ink inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] bg-white px-3 py-2 text-xs font-bold compass-ink dark:bg-[#1d1a2a]"
           >
             {profile.dark_mode_2am ? (
               <>
@@ -579,7 +579,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
                 )
               )
             }
-            className="compass-subtle inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold compass-ink active:scale-[0.98]"
+            className="compass-btn-ink inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] bg-white px-3 py-2 text-xs font-bold compass-ink dark:bg-[#1d1a2a]"
           >
             <Bell
               className={`h-4 w-4 ${profile.notif_enabled ? 'text-emerald-600' : 'text-slate-400'}`}
@@ -594,7 +594,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
             type="button"
             disabled={isSyncing}
             onClick={() => void handleManualSync()}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#D8ECFF] bg-[#EFF7FF] px-3 py-2 text-xs font-bold text-[#0b6e99] active:scale-[0.98] disabled:opacity-60 dark:border-sky-800/60 dark:bg-sky-950/45 dark:text-sky-200"
+            className="compass-btn-ink inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] bg-[#EFF7FF] px-3 py-2 text-xs font-bold text-[#0b6e99] disabled:opacity-60 dark:bg-[#052f4a]/50 dark:text-[#b8e6fe]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`} aria-hidden="true" />
             {isSyncing ? 'Menyinkronkan...' : 'Sinkron Cloud'}
@@ -603,9 +603,9 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
           <button
             type="button"
             onClick={onOpenSettings}
-            className="compass-subtle inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold compass-ink active:scale-[0.98]"
+            className="compass-btn-ink inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] bg-white px-3 py-2 text-xs font-bold compass-ink dark:bg-[#1d1a2a]"
           >
-            <Settings className="h-3.5 w-3.5 text-[#0b6e99]" aria-hidden="true" />
+            <Settings className="h-3.5 w-3.5 text-[#0b6e99] dark:text-[#74d4ff]" aria-hidden="true" />
             Backup & Hapus Data
           </button>
         </div>
@@ -614,16 +614,16 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
           <button
             type="button"
             onClick={onReplayTour}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#D8ECFF] bg-[#F4F9FF] px-4 py-2 text-xs font-extrabold text-[#0b6e99] active:scale-[0.98] dark:border-sky-800/60 dark:bg-sky-950/45 dark:text-sky-200"
+            className="compass-btn-ink inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[12px] bg-[#F4F9FF] px-4 py-2 text-xs font-extrabold text-[#0b6e99] dark:bg-[#052f4a]/50 dark:text-[#b8e6fe]"
           >
             <Compass className="h-4 w-4" aria-hidden="true" />
             <span>Putar Ulang Panduan Cara Pakai Aplikasi</span>
           </button>
         )}
 
-        <div className="border-t border-slate-200/70 pt-2.5 dark:border-slate-700/70">
+        <div className="border-t border-slate-200/70 pt-2.5 dark:border-[#2a2639]">
           {confirmLogout ? (
-            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-950">
+            <div className="compass-outline-ink rounded-[16px] bg-[#fff5f6] p-3 text-xs text-rose-950 dark:bg-[#4d0218]/50 dark:text-rose-100">
               <p className="font-bold">Keluar dari akun {userEmail || 'ini'}?</p>
               <p className="mt-0.5 text-[11px] opacity-85">
                 Data Anda tetap aman di Cloud dan akan pulih kembali saat masuk lagi.
@@ -632,14 +632,14 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
                 <button
                   type="button"
                   onClick={onSignOut}
-                  className="min-h-10 rounded-xl bg-rose-600 px-3 py-2 text-xs font-extrabold text-white"
+                  className="compass-btn-rose min-h-10 rounded-[12px] px-3 py-2 text-xs font-extrabold text-white"
                 >
                   Ya, Keluar
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmLogout(false)}
-                  className="min-h-10 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800"
+                  className="compass-btn-ink min-h-10 rounded-[12px] bg-white px-3 py-2 text-xs font-bold text-[#1e1b2e] dark:bg-[#2a2639] dark:text-[#e2e8f0]"
                 >
                   Batal
                 </button>
@@ -649,7 +649,7 @@ export const CaregiverTab: React.FC<CaregiverTabProps> = ({
             <button
               type="button"
               onClick={() => setConfirmLogout(true)}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-2 text-xs font-bold text-rose-700 active:scale-[0.98] dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200"
+              className="compass-btn-ink inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[12px] bg-[#fff1f2] px-4 py-2 text-xs font-bold text-[#c70036] dark:bg-[#4d0218]/45 dark:text-[#ffa1ad]"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               <span>Keluar Akun ({userEmail ? userEmail.split('@')[0] : 'Sesi Lokal'})</span>

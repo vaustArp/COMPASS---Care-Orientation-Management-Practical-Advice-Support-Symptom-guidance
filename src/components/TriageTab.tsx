@@ -61,23 +61,23 @@ const TREE_VISUALS: Record<
 > = {
   nyeri_mendadak: {
     Icon: DuotonePainIcon,
-    pastelBg: 'bg-[#FFF1F3] border-[#FFD9DF] dark:bg-rose-950/45 dark:border-rose-800/60',
+    pastelBg: 'bg-white dark:bg-[#4d0218]/45',
   },
   sesak_napas: {
     Icon: DuotoneBreathIcon,
-    pastelBg: 'bg-[#EFF7FF] border-[#D8ECFF] dark:bg-sky-950/45 dark:border-sky-800/60',
+    pastelBg: 'bg-[#EFF7FF] dark:bg-[#052f4a]/45',
   },
   mual_muntah: {
     Icon: DuotoneNauseaIcon,
-    pastelBg: 'bg-[#FFF8EC] border-[#FDE7C0] dark:bg-amber-950/45 dark:border-amber-800/60',
+    pastelBg: 'bg-[#FFF8EC] dark:bg-[#461901]/45',
   },
   delirium: {
     Icon: DuotoneCalmMindIcon,
-    pastelBg: 'bg-[#F4F2FF] border-[#E3DEFF] dark:bg-violet-950/45 dark:border-violet-800/60',
+    pastelBg: 'bg-[#F4F2FF] dark:bg-[#2f0d68]/45',
   },
   demam_infeksi: {
     Icon: DuotoneFeverIcon,
-    pastelBg: 'bg-[#EEFBF4] border-[#D1F4E1] dark:bg-emerald-950/45 dark:border-emerald-800/60',
+    pastelBg: 'bg-[#EEFBF4] dark:bg-[#002c22]/45',
   },
 };
 
@@ -775,14 +775,14 @@ export const TriageTab: React.FC<TriageTabProps> = ({
           </div>
         </div>
 
-        <div className="mt-3 grid grid-cols-2 gap-2 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800">
+        <div className="compass-seg-track mt-3 grid grid-cols-2 gap-2 rounded-[16px] p-1">
           <button
             type="button"
             onClick={() => setSubMode('hybrid')}
-            className={`min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition ${
+            className={`min-h-11 rounded-[12px] px-3 py-2 text-xs font-bold transition ${
               subMode === 'hybrid'
-                ? 'bg-sky-700 text-white shadow-xs'
-                : 'text-slate-700 dark:text-slate-200'
+                ? 'compass-btn-teal-grad text-white'
+                : 'text-[#314158] dark:text-[#e2e8f0]'
             }`}
           >
             Suara & Teks
@@ -790,10 +790,10 @@ export const TriageTab: React.FC<TriageTabProps> = ({
           <button
             type="button"
             onClick={() => setSubMode('fsm')}
-            className={`min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition ${
+            className={`min-h-11 rounded-[12px] px-3 py-2 text-xs font-bold transition ${
               subMode === 'fsm'
-                ? 'bg-sky-700 text-white shadow-xs'
-                : 'text-slate-700 dark:text-slate-200'
+                ? 'compass-btn-teal-grad text-white'
+                : 'text-[#314158] dark:text-[#e2e8f0]'
             }`}
           >
             5 Gejala Cepat
@@ -824,16 +824,16 @@ export const TriageTab: React.FC<TriageTabProps> = ({
                 <button
                   type="button"
                   onClick={handleStartDictation}
-                  className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border border-sky-300 bg-sky-50 px-4 py-2.5 text-xs font-extrabold text-sky-900 shadow-2xs hover:bg-sky-100 active:scale-[0.98]"
+                  className="compass-outline-ink inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-[16px] bg-[#f0f9ff] px-4 py-2.5 text-xs font-extrabold text-[#024a70] hover:bg-sky-100 active:scale-[0.98]"
                 >
-                  <Mic className="h-4 w-4 text-sky-700" />
+                  <Mic className="h-4 w-4 text-[#024a70]" />
                   Bicara Keluhan
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={handleStopDictation}
-                  className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-rose-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm active:scale-[0.98]"
+                  className="compass-btn-rose inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-[16px] px-4 py-2.5 text-xs font-extrabold text-white"
                 >
                   <Square className="h-4 w-4" />
                   Mendengarkan... Ketuk Bila Selesai
@@ -843,16 +843,16 @@ export const TriageTab: React.FC<TriageTabProps> = ({
               <button
                 type="button"
                 onClick={handleStartRecording}
-                className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border border-sky-300 bg-sky-50 px-4 py-2.5 text-xs font-extrabold text-sky-900 hover:bg-sky-100 active:scale-[0.98]"
+                className="compass-outline-ink inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-[16px] bg-[#f0f9ff] px-4 py-2.5 text-xs font-extrabold text-[#024a70] hover:bg-sky-100 active:scale-[0.98]"
               >
-                <Mic className="h-4 w-4 text-sky-700" />
+                <Mic className="h-4 w-4 text-[#024a70]" />
                 Rekam Suara Keluhan
               </button>
             ) : (
               <button
                 type="button"
                 onClick={handleStopRecording}
-                className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-rose-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm active:scale-[0.98]"
+                className="compass-btn-rose inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-[16px] px-4 py-2.5 text-xs font-extrabold text-white"
               >
                 <Square className="h-4 w-4" />
                 Hentikan Rekaman ({recordSeconds}/60 dtk)
@@ -926,7 +926,7 @@ export const TriageTab: React.FC<TriageTabProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-sky-700 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-sky-800 active:scale-[0.99] disabled:opacity-50"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[16px] border-[1.5px] border-[#004168] bg-[#0069a8] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#00588d] active:scale-[0.99] disabled:opacity-50 dark:border-[#003a5d]"
             >
               {isSubmitting ? (
                 <>
@@ -1060,9 +1060,9 @@ export const TriageTab: React.FC<TriageTabProps> = ({
                         className="compass-subtle flex min-h-20 items-center gap-3.5 rounded-2xl p-3.5 text-left transition active:scale-[0.99]"
                       >
                         <div
-                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${vis.pastelBg}`}
+                          className={`compass-icon-outline flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] ${vis.pastelBg}`}
                         >
-                          <Icon className="h-6 w-6" />
+                          <Icon className="h-8 w-8" />
                         </div>
                         <div>
                           <p className="text-sm font-bold compass-ink">{tree.symptom_label}</p>

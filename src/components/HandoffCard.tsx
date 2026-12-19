@@ -137,8 +137,8 @@ export const HandoffCard: React.FC<HandoffCardProps> = ({ profile }) => {
     <section aria-label="Serah-terima pendamping" className="compass-surface rounded-[22px] p-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#D8ECFF] bg-[#EFF7FF] dark:border-sky-800/60 dark:bg-sky-950/50">
-            <Users className="h-5 w-5 text-[#0b6e99] dark:text-sky-300" aria-hidden="true" />
+          <div className="compass-icon-outline flex h-10 w-10 shrink-0 items-center justify-center rounded-[16px] bg-[#EFF7FF] dark:bg-[#052f4a]/50">
+            <Users className="h-5 w-5 text-[#0b6e99] dark:text-[#74d4ff]" aria-hidden="true" />
           </div>
           <div>
             <h2 className="text-[13.5px] font-extrabold compass-heading">Serah-Terima Pendamping</h2>
@@ -212,7 +212,7 @@ export const HandoffCard: React.FC<HandoffCardProps> = ({ profile }) => {
         )}
       </div>
 
-      <div className="mt-3 rounded-2xl border border-[#D8ECFF] bg-[#F4F9FF] p-3 dark:border-sky-800/60 dark:bg-sky-950/40">
+      <div className="compass-inner-callout mt-3 rounded-[16px] p-3">
         <label htmlFor="handoff-giver-name" className="text-xs font-extrabold compass-heading">
           Nama saya di HP ini
         </label>
@@ -228,7 +228,7 @@ export const HandoffCard: React.FC<HandoffCardProps> = ({ profile }) => {
             onChange={(e) => setGiverName(e.target.value)}
             onBlur={handleSaveName}
             placeholder={profile.caregiver_name || 'Nama pendamping'}
-            className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-slate-900"
+            className="compass-btn-ink min-h-11 w-full rounded-[12px] bg-white px-3 text-[#1e1b2e]"
           />
         </div>
       </div>
@@ -238,7 +238,7 @@ export const HandoffCard: React.FC<HandoffCardProps> = ({ profile }) => {
           type="button"
           onClick={handleRefresh}
           disabled={busy}
-          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 active:scale-[0.98] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          className="compass-btn-ink inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[12px] bg-white px-3 py-1.5 text-xs font-semibold text-[#314158] disabled:opacity-60 dark:bg-[#2a2639] dark:text-[#e2e8f0]"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} aria-hidden="true" />
           Segarkan
@@ -246,7 +246,7 @@ export const HandoffCard: React.FC<HandoffCardProps> = ({ profile }) => {
         <button
           type="button"
           onClick={handleShare}
-          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#0b6e99] px-3 py-1.5 text-xs font-bold text-white active:scale-[0.98]"
+          className="compass-btn-ocean inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[12px] px-3 py-1.5 text-xs font-bold text-white"
         >
           <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
           Bagikan Ringkasan

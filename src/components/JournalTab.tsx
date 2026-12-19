@@ -346,7 +346,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
           Catat keluhan harian, jadwal obat, dan ringkasan untuk kontrol dokter
         </p>
 
-        <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800">
+        <div className="compass-seg-track mt-3 grid grid-cols-2 gap-1.5 rounded-[16px] p-1">
           {(
             [
               { id: 'esas', label: 'Keluhan Harian' },
@@ -359,10 +359,10 @@ export const JournalTab: React.FC<JournalTabProps> = ({
               key={tab.id}
               type="button"
               onClick={() => onChangeSubTab(tab.id)}
-              className={`min-h-11 rounded-xl px-2.5 py-2 text-xs font-bold transition ${
+              className={`min-h-11 rounded-[12px] px-2.5 py-2 text-xs font-bold transition ${
                 activeSubTab === tab.id
-                  ? 'bg-sky-700 text-white shadow-xs'
-                  : 'text-slate-700 dark:text-slate-200'
+                  ? 'compass-btn-sky text-white'
+                  : 'text-[#314158] dark:text-[#e2e8f0]'
               }`}
             >
               {tab.label}
@@ -409,10 +409,10 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                     key={role}
                     type="button"
                     onClick={() => setFilledBy(role)}
-                    className={`min-h-11 rounded-xl border px-2.5 py-2 text-xs font-bold ${
+                    className={`min-h-11 rounded-[12px] px-2.5 py-2 text-xs font-bold ${
                       filledBy === role
-                        ? 'border-sky-600 bg-sky-700 text-white'
-                        : 'compass-subtle compass-ink'
+                        ? 'compass-btn-sky text-white'
+                        : 'compass-btn-ink bg-white text-[#1e1b2e] dark:bg-[#1d1a2a] dark:text-[#f1f5f9]'
                     }`}
                   >
                     {role}
@@ -514,7 +514,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
 
             <button
               type="submit"
-              className="min-h-12 w-full rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-emerald-700"
+              className="compass-btn-emerald min-h-12 w-full rounded-[16px] px-5 py-3 text-sm font-extrabold text-white"
             >
               Simpan Catatan Hari Ini
             </button>
@@ -605,7 +605,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                     playSoftMedicationChime();
                     onShowToast('Memutar bunyi lonceng lembut pengingat obat (C5-E5-G5).');
                   }}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#D8ECFF] bg-[#EFF7FF] px-3 py-2 text-xs font-bold text-[#0b6e99]"
+                  className="compass-btn-ink inline-flex min-h-10 items-center gap-1.5 rounded-[12px] bg-[#EFF7FF] px-3 py-2 text-xs font-bold text-[#0b6e99] dark:bg-[#052f4a]/60 dark:text-[#b8e6fe]"
                 >
                   <Volume2 className="h-3.5 w-3.5" />
                   Uji Lonceng
@@ -613,7 +613,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                 <button
                   type="button"
                   onClick={handleRequestBrowserNotif}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
+                  className="compass-btn-ink inline-flex min-h-10 items-center gap-1.5 rounded-[12px] bg-white px-3 py-2 text-xs font-semibold text-[#314158] dark:bg-[#2a2639] dark:text-[#e2e8f0]"
                 >
                   <Bell className="h-3.5 w-3.5" />
                   Izin Notif
@@ -621,7 +621,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAddSchedule((v) => !v)}
-                  className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-[#0b6e99] px-3.5 py-2 text-xs font-bold text-white"
+                  className="compass-btn-ocean inline-flex min-h-10 items-center gap-1 rounded-[12px] px-3.5 py-2 text-xs font-bold text-white"
                 >
                   <Plus className="h-4 w-4" />
                   Tambah Jadwal
@@ -630,7 +630,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
             </div>
 
             {/* In-App Screen & Browser Notification Reminder Card */}
-            <div className="mt-3.5 rounded-2xl border border-[#D8ECFF] bg-[#F4F9FF] p-3.5 dark:border-sky-800/60 dark:bg-sky-950/40">
+            <div className="compass-inner-callout mt-3.5 rounded-[16px] p-3.5">
               <div className="space-y-2">
                 <p className="text-xs font-bold compass-heading">
                   Pengingat Obat di Layar HP
@@ -641,7 +641,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                 <button
                   type="button"
                   onClick={onSyncCalendarAlarm}
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0b6e99] px-4 py-2.5 text-xs font-bold text-white"
+                  className="compass-btn-ocean inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[12px] px-4 py-2.5 text-xs font-bold text-white"
                 >
                   <Bell className="h-4 w-4" />
                   {profile.notif_enabled ? 'Uji & Pastikan Pengingat Aktif' : 'Aktifkan Pengingat & Lonceng'}
@@ -742,9 +742,9 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                 return (
                   <div
                     key={schedule.schedule_id}
-                    className={`rounded-2xl border p-3.5 ${
+                    className={`rounded-[16px] p-3.5 ${
                       status === 'OVERDUE_30'
-                        ? 'border-rose-400 bg-rose-50 text-slate-950'
+                        ? 'compass-outline-ink bg-[#FFF5F6] text-[#1e1b2e] dark:bg-[#4d0218]/50 dark:text-[#ffe4e6]'
                         : 'compass-subtle'
                     }`}
                   >
@@ -792,7 +792,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                             <button
                               type="button"
                               onClick={() => onMarkMedTaken(schedule)}
-                              className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white"
+                              className="compass-btn-emerald inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-[12px] px-3 py-2 text-xs font-bold text-white"
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" />
                               Diminum
@@ -800,7 +800,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
                             <button
                               type="button"
                               onClick={() => onSnoozeMed15m(schedule)}
-                              className="inline-flex min-h-10 items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800"
+                              className="compass-btn-ink inline-flex min-h-10 items-center justify-center gap-1 rounded-[12px] bg-white px-3 py-2 text-xs font-semibold text-[#314158] dark:bg-[#2a2639] dark:text-[#e2e8f0]"
                             >
                               <Clock className="h-3.5 w-3.5" />
                               15 mnt
@@ -913,7 +913,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
 
               <button
                 type="submit"
-                className="min-h-12 w-full rounded-2xl bg-sky-700 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-sky-800"
+                className="compass-btn-sky min-h-12 w-full rounded-[16px] px-4 py-2.5 text-xs font-extrabold text-white"
               >
                 + Catat Pemberian Obat Tambahan
               </button>
@@ -1016,7 +1016,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
             />
             <button
               type="submit"
-              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-sky-700 px-4 py-2.5 text-xs font-extrabold text-white"
+              className="compass-btn-sky inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-[16px] px-4 py-2.5 text-xs font-extrabold text-white"
             >
               <MessageSquarePlus className="h-4 w-4" />
               Tambah Agenda
@@ -1136,7 +1136,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-2xl bg-sky-700 px-3 py-2.5 text-xs font-extrabold text-white shadow-xs active:scale-[0.98]"
+                className="compass-btn-sky inline-flex min-h-12 items-center justify-center gap-1.5 rounded-[16px] px-3 py-2.5 text-xs font-extrabold text-white"
               >
                 <Printer className="h-4 w-4 shrink-0" />
                 Simpan PDF (A4)
@@ -1144,7 +1144,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
               <button
                 type="button"
                 onClick={handleSendWhatsApp}
-                className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 px-3 py-2.5 text-xs font-extrabold text-white shadow-xs active:scale-[0.98]"
+                className="compass-btn-emerald inline-flex min-h-12 items-center justify-center gap-1.5 rounded-[16px] px-3 py-2.5 text-xs font-extrabold text-white"
               >
                 <Send className="h-4 w-4 shrink-0" />
                 Kirim WhatsApp
@@ -1152,7 +1152,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
               <button
                 type="button"
                 onClick={handleNativeShareBrief}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-sky-300 bg-sky-50 px-3 py-2 text-xs font-extrabold text-sky-900 active:scale-[0.98]"
+                className="compass-btn-ink inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[16px] bg-[#eff7ff] px-3 py-2 text-xs font-extrabold text-[#0b6e99] dark:bg-[#052f4a]/60 dark:text-[#b8e6fe]"
               >
                 <Share2 className="h-4 w-4 shrink-0" />
                 Bagikan (iOS/Android)
@@ -1160,7 +1160,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
               <button
                 type="button"
                 onClick={handleCopyWhatsApp}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 active:scale-[0.98]"
+                className="compass-btn-ink inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[16px] bg-white px-3 py-2 text-xs font-bold text-[#1e1b2e] dark:bg-[#2a2639] dark:text-[#e2e8f0]"
               >
                 <ClipboardCopy className="h-4 w-4 shrink-0" />
                 Salin Teks WA

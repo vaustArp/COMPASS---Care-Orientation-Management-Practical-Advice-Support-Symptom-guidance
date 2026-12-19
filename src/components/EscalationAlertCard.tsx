@@ -69,10 +69,10 @@ export const EscalationAlertCard: React.FC<EscalationAlertCardProps> = ({
             key={`${alert.id}:${alert.severity}`}
             role="region"
             aria-label={alert.title}
-            className={`rounded-[20px] border p-3.5 ${
+            className={`compass-surface-elevated rounded-[16px] p-3.5 ${
               urgent
-                ? 'border-[#FECDD3] bg-[#FFF5F6] text-slate-900 dark:border-rose-800/80 dark:bg-rose-950/55 dark:text-rose-100'
-                : 'border-[#FDE68A] bg-[#FFFBEB] text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-100'
+                ? 'text-[#1e1b2e] dark:text-rose-100'
+                : 'text-[#1e1b2e] dark:text-amber-100'
             }`}
           >
             <div className="flex items-start gap-3">
@@ -113,8 +113,8 @@ export const EscalationAlertCard: React.FC<EscalationAlertCardProps> = ({
                   {teamContact ? (
                     <a
                       href={`tel:${teamContact.tel}`}
-                      className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-white active:scale-[0.98] ${
-                        urgent ? 'bg-rose-600' : 'bg-[#0b6e99]'
+                      className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[12px] px-3 py-1.5 text-xs font-bold text-white ${
+                        urgent ? 'compass-btn-rose' : 'compass-btn-ocean'
                       }`}
                     >
                       <Phone className="h-3.5 w-3.5" aria-hidden="true" />
@@ -128,7 +128,7 @@ export const EscalationAlertCard: React.FC<EscalationAlertCardProps> = ({
                   <button
                     type="button"
                     onClick={onNavigateToBrief}
-                    className="inline-flex min-h-10 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="compass-btn-ink inline-flex min-h-10 items-center justify-center gap-1 rounded-[12px] bg-white px-3 py-1.5 text-xs font-semibold text-[#314158] dark:bg-[#2a2639] dark:text-[#e2e8f0]"
                   >
                     Ringkasan Dokter
                     <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />

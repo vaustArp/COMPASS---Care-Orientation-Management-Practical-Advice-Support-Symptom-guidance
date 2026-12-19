@@ -126,24 +126,24 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'linear-gradient(108deg, rgba(244, 249, 255, 0.96) 0%, rgba(242, 248, 255, 0.88) 48%, rgba(235, 246, 252, 0.46) 78%, rgba(11, 110, 153, 0.14) 100%)',
+                'linear-gradient(180deg, rgba(251, 246, 238, 0.55) 0%, #fbf6ee 100%)',
             }}
           />
 
-          <div className="relative z-10 mt-2 inline-flex items-center gap-2 rounded-full bg-white/94 py-1 pl-1.5 pr-3.5 text-xs font-bold text-[#0b6e99] shadow-2xs">
+          <div className="compass-btn-ink relative z-10 mt-2 inline-flex items-center gap-2 rounded-full bg-white/94 py-1 pl-1.5 pr-3.5 text-xs font-bold text-[#0b6e99]">
             <img
               src="/assets/compass-logo-icon.png"
               alt="Logo COMPASS"
-              className="h-7 w-7 rounded-full shadow-2xs"
+              className="h-7 w-7 rounded-full"
             />
-            <span className="font-brand compass-brand-title text-sm font-extrabold">COMPASS</span>
+            <span className="font-brand compass-brand-title text-sm font-black">COMPASS</span>
           </div>
 
           <div className="relative z-10 mt-4">
             <h1 className="text-[22px] font-extrabold tracking-tight compass-heading">
               Selamat Datang
             </h1>
-            <p className="mt-1 max-w-[280px] text-xs leading-relaxed text-slate-600">
+            <p className="font-subtitle mt-1 max-w-[280px] text-xs font-medium leading-relaxed text-[#004e74]">
               Masuk atau daftar akun agar seluruh catatan gejala, jadwal obat, dan laporan dokter tersimpan aman di akun Anda.
             </p>
           </div>
@@ -153,17 +153,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         <div className="-mt-6 px-4 relative z-20">
           <div className="compass-surface rounded-[24px] p-5">
             {/* Mode Switcher */}
-            <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#EEF3F8] p-1">
+            <div className="compass-seg-track grid grid-cols-2 gap-1.5 rounded-[16px] p-1">
               <button
                 type="button"
                 onClick={() => {
                   setMode('login');
                   setErrorMsg(null);
                 }}
-                className={`min-h-10 rounded-xl text-xs font-bold transition ${
+                className={`min-h-10 rounded-[12px] text-xs font-bold transition ${
                   mode === 'login'
-                    ? 'bg-white text-[#0b6e99] shadow-2xs'
-                    : 'text-slate-600'
+                    ? 'compass-btn-teal-grad text-white'
+                    : 'text-[#314158]'
                 }`}
               >
                 Masuk
@@ -175,10 +175,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   setErrorMsg(null);
                   setInfoMsg(null);
                 }}
-                className={`min-h-10 rounded-xl text-xs font-bold transition ${
+                className={`min-h-10 rounded-[12px] text-xs font-bold transition ${
                   mode === 'register'
-                    ? 'bg-white text-[#0b6e99] shadow-2xs'
-                    : 'text-slate-600'
+                    ? 'compass-btn-teal-grad text-white'
+                    : 'text-[#314158]'
                 }`}
               >
                 Daftar Akun Baru
@@ -269,7 +269,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0b6e99] px-4 py-3 text-xs font-extrabold text-white shadow-xs transition active:scale-[0.99] disabled:opacity-60"
+                className="compass-btn-ocean mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-xs font-extrabold text-white disabled:opacity-60"
               >
                 {isLoading ? (
                   <>
