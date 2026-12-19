@@ -55,10 +55,8 @@ interface JournalTabProps {
   onChangeSubTab: (sub: JournalSubTab) => void;
   profile: PatientProfile;
   isStandalone: boolean;
-  isNativeApp?: boolean;
   onOpenInstallSheet: () => void;
   onSyncCalendarAlarm: () => void;
-  onTestNativeAlarm?: () => void;
   esasLogs: EsasLog[];
   evaluatedSchedules: EvaluatedScheduleStatus[];
   medEvents: MedicationEvent[];
@@ -89,10 +87,7 @@ export const JournalTab: React.FC<JournalTabProps> = ({
   activeSubTab,
   onChangeSubTab,
   profile,
-  isNativeApp = false,
-  onOpenInstallSheet,
   onSyncCalendarAlarm,
-  onTestNativeAlarm,
   esasLogs,
   evaluatedSchedules,
   medEvents,
@@ -634,53 +629,24 @@ export const JournalTab: React.FC<JournalTabProps> = ({
               </div>
             </div>
 
-            {/* Native APK Locked-Screen Alarm Activation Card */}
+            {/* In-App Screen & Browser Notification Reminder Card */}
             <div className="mt-3.5 rounded-2xl border border-[#D8ECFF] bg-[#F4F9FF] p-3.5 dark:border-sky-800/60 dark:bg-sky-950/40">
-              {!isNativeApp ? (
-                <div className="space-y-2">
-                  <p className="text-xs font-bold compass-heading">
-                    Aktifkan Alarm Obat Saat HP Terkunci
-                  </p>
-                  <p className="text-xs leading-relaxed compass-ink-secondary">
-                    Download aplikasi Android COMPASS (.apk) agar alarm berbunyi langsung saat terkunci.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={onOpenInstallSheet}
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0b6e99] px-4 py-2.5 text-xs font-bold text-white"
-                  >
-                    Download Aplikasi Android (.apk)
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <p className="text-xs font-bold compass-heading">
-                    Alarm Obat Layar Terkunci (Offline)
-                  </p>
-                  <p className="text-xs leading-relaxed compass-ink-secondary">
-                    Aktifkan alarm harian langsung di HP agar tetap bunyi meski layar terkunci.
-                  </p>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <button
-                      type="button"
-                      onClick={onSyncCalendarAlarm}
-                      className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white"
-                    >
-                      <Bell className="h-4 w-4" />
-                      Aktifkan Semua Alarm
-                    </button>
-                    {onTestNativeAlarm && (
-                      <button
-                        type="button"
-                        onClick={onTestNativeAlarm}
-                        className="compass-subtle inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold compass-heading"
-                      >
-                        Uji Alarm (5 Detik)
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
+              <div className="space-y-2">
+                <p className="text-xs font-bold compass-heading">
+                  Pengingat Obat di Layar HP
+                </p>
+                <p className="text-xs leading-relaxed compass-ink-secondary">
+                  Spanduk &amp; bunyi lonceng muncul otomatis di layar saat jam minum obat tiba.
+                </p>
+                <button
+                  type="button"
+                  onClick={onSyncCalendarAlarm}
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0b6e99] px-4 py-2.5 text-xs font-bold text-white"
+                >
+                  <Bell className="h-4 w-4" />
+                  {profile.notif_enabled ? 'Uji & Pastikan Pengingat Aktif' : 'Aktifkan Pengingat & Lonceng'}
+                </button>
+              </div>
             </div>
 
             {showAddSchedule && (

@@ -9,7 +9,6 @@ import {
   updateTriageSessionLocalAndCloud,
 } from './cloudSync';
 import { supabase } from './supabaseClient';
-import { resolveApiUrl } from './nativeAlarm';
 import { getTimeBlock } from '../utils/dateUtils';
 import { generateEntityId } from '../utils/idUtils';
 
@@ -690,7 +689,7 @@ export async function submitHybridTriage(
         }
       }
 
-      const response = await fetch(resolveApiUrl('/api/triage'), {
+      const response = await fetch('/api/triage', {
         method: 'POST',
         headers,
         body: JSON.stringify({
@@ -871,7 +870,7 @@ export async function requestGeminiTextTriage(
       }
     }
 
-    const response = await fetch(resolveApiUrl('/api/triage'), {
+    const response = await fetch('/api/triage', {
       method: 'POST',
       headers,
       body: JSON.stringify({

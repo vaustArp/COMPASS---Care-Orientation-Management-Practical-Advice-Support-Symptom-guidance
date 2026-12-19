@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
-  Download,
   Moon,
   Plus,
   Search,
@@ -38,14 +37,12 @@ interface HomeTabProps {
   profile: PatientProfile;
   isOnline: boolean;
   isStandalone: boolean;
-  isNativeApp?: boolean;
   analytics: FullClinicalAnalytics;
   evaluatedSchedules: EvaluatedScheduleStatus[];
   onToggleNightMode: () => void;
   onOpenSettings: () => void;
   onOpenInstallSheet: () => void;
   onSyncCalendarAlarm: () => void;
-  onTestNativeAlarm?: () => void;
   onNavigateToTriageVoice: () => void;
   onNavigateToTree: (treeId: DetectedSymptomKey) => void;
   onNavigateToEsasForm: () => void;
@@ -98,14 +95,12 @@ export const HomeTab: React.FC<HomeTabProps> = ({
   profile,
   isOnline,
   isStandalone,
-  isNativeApp = false,
   analytics,
   evaluatedSchedules,
   onToggleNightMode,
   onOpenSettings,
   onOpenInstallSheet,
   onSyncCalendarAlarm,
-  onTestNativeAlarm,
   onNavigateToTriageVoice,
   onNavigateToTree,
   onNavigateToEsasForm,
@@ -470,58 +465,26 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             </button>
           </div>
 
-          {/* Native APK Locked-Screen Alarm Card */}
+          {/* In-App Screen & Browser Notification Reminder Card */}
           <div className="mt-3 rounded-2xl border border-[#D8ECFF] bg-[#F4F9FF] p-3.5 dark:border-sky-800/60 dark:bg-sky-950/40">
-            {!isNativeApp ? (
-              <div className="space-y-2.5">
-                <div>
-                  <p className="text-xs font-extrabold compass-heading">
-                    Alarm Obat Saat HP Terkunci
-                  </p>
-                  <p className="mt-0.5 text-[11.5px] leading-snug compass-ink-secondary">
-                    Download aplikasi Android (.apk) agar alarm aktif saat layar terkunci.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={onOpenInstallSheet}
-                  className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0b6e99] px-3.5 py-2 text-xs font-bold text-white"
-                >
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  Unduh Aplikasi Android (.apk)
-                </button>
+            <div className="space-y-2.5">
+              <div>
+                <p className="text-xs font-extrabold compass-heading">
+                  Pengingat Obat di Layar HP
+                </p>
+                <p className="mt-0.5 text-[11.5px] leading-snug compass-ink-secondary">
+                  Spanduk &amp; lonceng muncul otomatis saat jam minum obat tiba.
+                </p>
               </div>
-            ) : (
-              <div className="space-y-2.5">
-                <div>
-                  <p className="text-xs font-extrabold compass-heading">
-                    Alarm Obat Layar Terkunci
-                  </p>
-                  <p className="mt-0.5 text-[11.5px] leading-snug compass-ink-secondary">
-                    Berbunyi keras seperti alarm HP meski layar terkunci &amp; offline.
-                  </p>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={onSyncCalendarAlarm}
-                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white"
-                  >
-                    <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
-                    Aktifkan Alarm
-                  </button>
-                  {onTestNativeAlarm && (
-                    <button
-                      type="button"
-                      onClick={onTestNativeAlarm}
-                      className="compass-subtle inline-flex min-h-10 items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs font-bold compass-heading"
-                    >
-                      Uji Alarm (5 dtk)
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
+              <button
+                type="button"
+                onClick={onSyncCalendarAlarm}
+                className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0b6e99] px-3.5 py-2 text-xs font-bold text-white"
+              >
+                <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
+                {profile.notif_enabled ? 'Uji & Pastikan Pengingat Aktif' : 'Aktifkan Pengingat & Lonceng'}
+              </button>
+            </div>
           </div>
 
           <div className="mt-3 space-y-2">

@@ -38,7 +38,6 @@ import {
 } from '../services/triageEngine';
 import { formatDateTimeID, getTimeBlock } from '../utils/dateUtils';
 import { generateEntityId, sanitizePhoneForTel } from '../utils/idUtils';
-import { isNativeCapacitorApp, startNativeAndroidSpeech } from '../services/nativeAlarm';
 import { BreathingPacer } from './BreathingPacer';
 import {
   DuotoneBreathIcon,
@@ -129,15 +128,13 @@ export const TriageTab: React.FC<TriageTabProps> = ({
   } | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
-  const isNativeAndroid = isNativeCapacitorApp();
   const hasSpeechRecognition =
-    isNativeAndroid ||
-    (typeof window !== 'undefined' &&
-      Boolean(
-        (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown })
-          .SpeechRecognition ||
-          (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition
-      ));
+    typeof window !== 'undefined' &&
+    Boolean(
+      (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown })
+        .SpeechRecognition ||
+        (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition
+    );
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -396,34 +393,13 @@ export const TriageTab: React.FC<TriageTabProps> = ({
     setIsRecording(false);
   };
 
-  // Primary Speech-to-Text voice capture (id-ID):
-  // - On Android APK: uses native CompassSpeechPlugin (auto-requests RECORD_AUDIO permission cleanly)
-  // - On Web browser: uses Web Speech API (SpeechRecognition)
-  const handleStartDictation = async () => {
+  // Primary Speech-to-Text voice capture (id-ID) — fast, real-time, zero audio upload latency, appends cleanly
+  const handleStartDictation = () => {
     setRecorderError(null);
     setInputHint(null);
     if (isRecording) {
       handleStopRecording();
     }
-
-    if (isNativeAndroid) {
-      setIsDictating(true);
-      try {
-        const res = await startNativeAndroidSpeech();
-        if (res.ok) {
-          if (res.text) {
-            const combined = [complaintText.trim(), res.text].filter(Boolean).join(' ');
-            setComplaintText(combined);
-          }
-        } else if (res.error) {
-          setRecorderError(res.error);
-        }
-      } finally {
-        setIsDictating(false);
-      }
-      return;
-    }
-
     const SpeechRecCtor =
       (window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown })
         .SpeechRecognition ||

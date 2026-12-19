@@ -69,7 +69,7 @@ export function buildAppTourSteps(isStandalone: boolean): TourStepDefinition[] {
       selector: '[data-tour="install"]',
       title: 'Pasang COMPASS di Layar Utama HP',
       description:
-        'Ketuk tombol Pasang ini agar ikon COMPASS ada di layar utama HP seperti aplikasi biasa—lebih mudah dibuka dan bisa mengaktifkan alarm obat saat HP terkunci.',
+        'Ketuk tombol Pasang ini agar ikon COMPASS ada di layar utama HP seperti aplikasi biasa—lebih cepat dibuka setiap hari.',
       isInstallStep: true,
     });
   }

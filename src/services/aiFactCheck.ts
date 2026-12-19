@@ -1,5 +1,4 @@
 import { supabase } from './supabaseClient';
-import { resolveApiUrl } from './nativeAlarm';
 
 export interface AiFactCheckResult {
   query: string;
@@ -97,7 +96,7 @@ export async function requestAiFactCheck(rawQuery: string): Promise<AiFactCheckR
       }
     }
 
-    const res = await fetch(resolveApiUrl('/api/fact-check'), {
+    const res = await fetch('/api/fact-check', {
       method: 'POST',
       headers,
       body: JSON.stringify({ query }),
